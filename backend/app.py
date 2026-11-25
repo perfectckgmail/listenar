@@ -184,6 +184,14 @@ def _configure_cors(application: FastAPI) -> None:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=[
+            # The document reader returns a chunk's sentence timings beside the
+            # audio; the browser can only read them if they are exposed.
+            "X-Voicebox-Timings",
+            "X-Voicebox-Chunk-Index",
+            "X-Voicebox-Duration-Ms",
+            "X-Voicebox-Sample-Rate",
+        ],
     )
 
 

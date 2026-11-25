@@ -946,6 +946,8 @@ class DocumentSpeakRequest(BaseModel):
     language: str | None = None
     seed: int | None = None
     instruct: str | None = Field(None, max_length=500)
+    pitch: float | None = Field(None, ge=-12.0, le=12.0)
+    normalize: bool = True
 
 
 class DocumentSentenceTiming(BaseModel):
@@ -972,6 +974,7 @@ class DocumentProgressRequest(BaseModel):
     doc_id: str
     sentence_index: int = 0
     offset_ms: int = 0
+    total_duration_ms: int | None = None
     profile_id: str | None = None
     rate: float | None = None
     pitch: float | None = None
@@ -1004,3 +1007,55 @@ class DocumentHistoryResponse(BaseModel):
     """The reading history, newest first."""
 
     documents: list[DocumentRecordResponse]
+
+
+class SnippetCreateRequest(BaseModel):
+    """Request to capture an excerpt of a document.
+
+    The excerpt is defined by the sentences it covers; the millisecond range
+    records where it sat in the audio, which is what the reader saw when they
+    pressed the capture shortcut.
+    """
+
+    doc_id: str
+    start_sentence: int = Field(0, ge=0)
+    end_sentence: int = Field(0, ge=0)
+    start_ms: int = Field(0, ge=0)
+    end_ms: int = Field(0, ge=0)
+    voice_profile: str | None = None
+    rate: float | None = Field(None, gt=0.0, le=4.0)
+
+
+class SnippetResponse(BaseModel):
+    """One captured excerpt."""
+
+    id: str
+    doc_id: str | None = None
+    source_title: str
+    file_path: str
+    start_sentence: int
+    end_sentence: int
+    start_ms: int
+    end_ms: int
+    title: str
+    preview: str
+    voice_profile: str | None = None
+    rate: float | None = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class SnippetListResponse(BaseModel):
+    """The captured excerpts, newest first."""
+
+    snippets: list[SnippetResponse]
+
+
+class SnippetTreeNode(BaseModel):
+    """A source document and the excerpts taken from it."""
+
+    source_title: str
+    doc_id: str | None = None
+    snippets: list[SnippetResponse]

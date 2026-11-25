@@ -288,6 +288,61 @@ class MCPClientBinding(Base):
     updated_at = Column(DateTime, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))
 
 
+class Document(Base):
+    """A document the reader has opened.
+
+    The primary key is the document identity -- a hash of path, size and
+    modification time -- so a reading position is never applied to content
+    that has changed since the position was stored.
+
+    The per-document voice settings (``profile_id``, ``rate``, ``pitch``,
+    ``volume``) live here too, which is what makes every document feel
+    remembered the next time it is opened.
+    """
+
+    __tablename__ = "documents"
+
+    # The column is called "id" in SQL but "doc_id" in Python, so the ORM
+    # attribute and the API field always agree.
+    doc_id = Column("id", String, primary_key=True)
+    path = Column(String, nullable=False)
+    title = Column(String, nullable=False, default="")
+    language = Column(String, nullable=False, default="mixed")
+    sentence_index = Column(Integer, nullable=False, default=0)
+    offset_ms = Column(Integer, nullable=False, default=0)
+    total_duration_ms = Column(Integer, nullable=False, default=0)
+    profile_id = Column(String, nullable=True)
+    rate = Column(Float, nullable=True)
+    pitch = Column(Float, nullable=True)
+    volume = Column(Float, nullable=True)
+    customized = Column(Boolean, nullable=False, default=False)
+    last_opened_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
+
+
+class Snippet(Base):
+    """A captured excerpt of a document.
+
+    The Markdown file on disk is the source of truth; this row is only an
+    index, so a missing file can always be detected and the row rebuilt.
+    """
+
+    __tablename__ = "snippets"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    doc_id = Column(String, nullable=True, index=True)
+    source_title = Column(String, nullable=False, default="")
+    file_path = Column(String, nullable=False)
+    start_sentence = Column(Integer, nullable=False, default=0)
+    end_sentence = Column(Integer, nullable=False, default=0)
+    start_ms = Column(Integer, nullable=False, default=0)
+    end_ms = Column(Integer, nullable=False, default=0)
+    title = Column(String, nullable=False, default="")
+    preview = Column(Text, nullable=False, default="")
+    voice_profile = Column(String, nullable=True)
+    rate = Column(Float, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
+
+
 class Capture(Base):
     """A single voice input capture (dictation, recording, or uploaded file).
 

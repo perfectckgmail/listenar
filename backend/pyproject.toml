@@ -72,6 +72,8 @@ ignore = [
 # Full-width CJK punctuation is deliberate in the text-segmentation tables.
 "utils/text_segmentation.py" = ["RUF001", "RUF003"]
 "tests/test_text_segmentation.py" = ["RUF001", "RUF003"]
+# The document fixtures contain Chinese prose with full-width punctuation.
+"tests/test_documents.py" = ["RUF001", "RUF003"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["backend"]

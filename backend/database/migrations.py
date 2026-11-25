@@ -43,6 +43,8 @@ def run_migrations(engine) -> None:
     _migrate_generation_versions(engine, inspector, tables)
     _migrate_capture_settings(engine, inspector, tables)
     _migrate_mcp_bindings(engine, inspector, tables)
+    _migrate_documents(engine, inspector, tables)
+    _migrate_snippets(engine, inspector, tables)
     _normalize_storage_paths(engine, tables)
     _migrate_add_indexes(engine, tables)
 
@@ -305,6 +307,46 @@ def _migrate_mcp_bindings(engine, inspector, tables: set[str]) -> None:
             )
 
 
+def _migrate_documents(engine, inspector, tables: set[str]) -> None:
+    """Bring the ``documents`` table up to the current column set.
+
+    New installs get the table from ``Base.metadata.create_all``; this only
+    matters for databases created before a column existed.
+    """
+    if "documents" not in tables:
+        return
+    columns = _get_columns(inspector, "documents")
+    if "profile_id" not in columns:
+        _add_column(engine, "documents", "profile_id VARCHAR", "profile_id")
+    if "rate" not in columns:
+        _add_column(engine, "documents", "rate FLOAT", "rate")
+    if "pitch" not in columns:
+        _add_column(engine, "documents", "pitch FLOAT", "pitch")
+    if "volume" not in columns:
+        _add_column(engine, "documents", "volume FLOAT", "volume")
+    if "customized" not in columns:
+        _add_column(engine, "documents", "customized BOOLEAN NOT NULL DEFAULT 0", "customized")
+    if "total_duration_ms" not in columns:
+        _add_column(engine, "documents", "total_duration_ms INTEGER NOT NULL DEFAULT 0", "total_duration_ms")
+
+
+def _migrate_snippets(engine, inspector, tables: set[str]) -> None:
+    """Bring the ``snippets`` table up to the current column set."""
+    if "snippets" not in tables:
+        return
+    columns = _get_columns(inspector, "snippets")
+    if "voice_profile" not in columns:
+        _add_column(engine, "snippets", "voice_profile VARCHAR", "voice_profile")
+    if "rate" not in columns:
+        _add_column(engine, "snippets", "rate FLOAT", "rate")
+    if "doc_id" not in columns:
+        _add_column(engine, "snippets", "doc_id VARCHAR", "doc_id")
+    if "start_sentence" not in columns:
+        _add_column(engine, "snippets", "start_sentence INTEGER NOT NULL DEFAULT 0", "start_sentence")
+    if "end_sentence" not in columns:
+        _add_column(engine, "snippets", "end_sentence INTEGER NOT NULL DEFAULT 0", "end_sentence")
+
+
 def _supports_drop_column(engine) -> bool:
     """Whether ``ALTER TABLE … DROP COLUMN`` is supported by the dialect +
     runtime. Non-SQLite dialects (Postgres, MySQL) have supported it for
@@ -339,6 +381,11 @@ def _migrate_add_indexes(engine, tables: set[str]) -> None:
         ("ix_captures_created_at", "captures", "created_at"),
         # channel_device_mappings — looked up per channel
         ("ix_channel_device_mappings_channel_id", "channel_device_mappings", "channel_id"),
+        # documents — the history list is ordered by last opened
+        ("ix_documents_last_opened_at", "documents", "last_opened_at"),
+        # snippets — grouped by the document they came from, ordered by date
+        ("ix_snippets_doc_id", "snippets", "doc_id"),
+        ("ix_snippets_created_at", "snippets", "created_at"),
     ]
 
     with engine.connect() as conn:
@@ -376,6 +423,7 @@ def _normalize_storage_paths(engine, tables: set[str]) -> None:
         ("generation_versions", "audio_path"),
         ("profile_samples", "audio_path"),
         ("profiles", "avatar_path"),
+        ("snippets", "file_path"),
     ]
 
     total_fixed = 0
