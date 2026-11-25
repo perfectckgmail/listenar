@@ -81,11 +81,16 @@ class GenerationRequest(BaseModel):
 
     profile_id: str
     text: str = Field(..., min_length=1, max_length=50000)
-    language: str = Field(default="en", pattern="^(zh|en|ja|ko|de|fr|ru|pt|es|it|he|ar|da|el|fi|hi|ms|nl|no|pl|sv|sw|tr)$")
+    language: str = Field(
+        default="en", pattern="^(zh|en|ja|ko|de|fr|ru|pt|es|it|he|ar|da|el|fi|hi|ms|nl|no|pl|sv|sw|tr)$"
+    )
     seed: Optional[int] = Field(None, ge=0)
     model_size: Optional[str] = Field(default="1.7B", pattern="^(1\\.7B|0\\.6B|1B|3B)$")
     instruct: Optional[str] = Field(None, max_length=500)
-    engine: Optional[str] = Field(default=None, pattern="^(qwen|qwen_custom_voice|qwen_voice_design|luxtts|chatterbox|chatterbox_turbo|tada|kokoro|omnivoice)$")
+    engine: Optional[str] = Field(
+        default=None,
+        pattern="^(qwen|qwen_custom_voice|qwen_voice_design|luxtts|chatterbox|chatterbox_turbo|tada|kokoro|omnivoice)$",
+    )
     personality: bool = Field(
         default=False,
         description="When true and the profile has a personality prompt, the input text is rewritten in-character before TTS.",
@@ -258,12 +263,8 @@ class CaptureSettingsResponse(BaseModel):
     allow_auto_paste: bool = True
     default_playback_voice_id: Optional[str] = None
     hotkey_enabled: bool = False
-    chord_push_to_talk_keys: List[str] = Field(
-        default_factory=default_push_to_talk_chord
-    )
-    chord_toggle_to_talk_keys: List[str] = Field(
-        default_factory=default_toggle_to_talk_chord
-    )
+    chord_push_to_talk_keys: List[str] = Field(default_factory=default_push_to_talk_chord)
+    chord_toggle_to_talk_keys: List[str] = Field(default_factory=default_toggle_to_talk_chord)
     custom_llm_endpoint: Optional[str] = None
     custom_llm_model: Optional[str] = None
     # Provider credential — write-only. The response reports whether one is
@@ -864,3 +865,142 @@ class CloudStatusResponse(BaseModel):
     key_prefix: Optional[str] = None
     connected_at: Optional[datetime] = None
     dashboard_url: str
+
+
+# ─── Document reading ───────────────────────────────────────────────────
+
+
+class DocumentSentence(BaseModel):
+    """One speakable sentence inside a document.
+
+    ``text`` is what the engine speaks; ``display_text`` is the original
+    wording, kept so the reader can highlight the source faithfully.
+    """
+
+    index: int
+    paragraph_index: int
+    chunk_index: int
+    text: str
+    display_text: str
+    language: str
+    weight: float
+
+
+class DocumentChunk(BaseModel):
+    """A synthesis unit: one or more consecutive sentences spoken together.
+
+    Chunk boundaries follow paragraph boundaries so prosody never runs across
+    two unrelated paragraphs.  ``weight`` is the estimated relative duration,
+    used to spread a chunk's real duration across its sentences.
+    """
+
+    index: int
+    first_sentence: int
+    last_sentence: int
+    text: str
+    language: str
+    weight: float
+
+
+class DocumentOutlineEntry(BaseModel):
+    """A heading in the document, pointing at the sentence that follows it."""
+
+    level: int
+    title: str
+    sentence_index: int
+
+
+class DocumentSession(BaseModel):
+    """A document prepared for reading.
+
+    Contains the sentence queue the highlight follows and the chunk queue the
+    engine synthesizes.  Timings are not included here: they only become
+    known once a chunk has been spoken.
+    """
+
+    doc_id: str
+    path: str
+    title: str
+    language: str
+    sentences: list[DocumentSentence]
+    chunks: list[DocumentChunk]
+    outline: list[DocumentOutlineEntry]
+    total_weight: float
+    char_count: int
+
+
+class DocumentExtractRequest(BaseModel):
+    """Request to open a document for reading."""
+
+    path: str
+
+
+class DocumentSpeakRequest(BaseModel):
+    """Request to synthesize one chunk of a document."""
+
+    doc_id: str
+    chunk_index: int
+    profile_id: str | None = None
+    engine: str | None = None
+    model_size: str | None = None
+    language: str | None = None
+    seed: int | None = None
+    instruct: str | None = Field(None, max_length=500)
+
+
+class DocumentSentenceTiming(BaseModel):
+    """Where one sentence sits inside a chunk's audio."""
+
+    index: int
+    start_ms: int
+    end_ms: int
+
+
+class DocumentSpeakResponse(BaseModel):
+    """A synthesized chunk plus the sentence timings inside it."""
+
+    chunk_index: int
+    audio_path: str | None = None
+    duration_ms: int
+    sample_rate: int
+    timings: list[DocumentSentenceTiming]
+
+
+class DocumentProgressRequest(BaseModel):
+    """Request to persist reading position and per-document preferences."""
+
+    doc_id: str
+    sentence_index: int = 0
+    offset_ms: int = 0
+    profile_id: str | None = None
+    rate: float | None = None
+    pitch: float | None = None
+    volume: float | None = None
+    customized: bool | None = None
+
+
+class DocumentRecordResponse(BaseModel):
+    """One entry of the reading history."""
+
+    doc_id: str
+    path: str
+    title: str
+    language: str
+    sentence_index: int
+    offset_ms: int
+    total_duration_ms: int
+    profile_id: str | None = None
+    rate: float | None = None
+    pitch: float | None = None
+    volume: float | None = None
+    customized: bool = False
+    last_opened_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class DocumentHistoryResponse(BaseModel):
+    """The reading history, newest first."""
+
+    documents: list[DocumentRecordResponse]
