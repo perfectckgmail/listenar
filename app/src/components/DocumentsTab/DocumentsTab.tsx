@@ -242,10 +242,15 @@ export function DocumentsTab() {
    * The window is measured on the document's own timeline, so it covers the
    * sentences the voice actually spoke — including the ones in earlier
    * chunks, which are placed by their elapsed time.
+   *
+   * `player.captureWindow` is a stable callback; depending on the whole
+   * `player` object would rebuild this on every render and churn the global
+   * chord listener below.
    */
+  const captureWindow = player.captureWindow;
   const openSnippetPanel = useCallback(() => {
     if (!session) return;
-    const captured = player.captureWindow(rewindSeconds);
+    const captured = captureWindow(rewindSeconds);
     if (!captured) {
       toast({
         title: t('documents.snippetNothingRead'),
@@ -255,7 +260,7 @@ export function DocumentsTab() {
     }
     setSnippetRange(captured);
     setSnippetOpen(true);
-  }, [player, rewindSeconds, session, t, toast]);
+  }, [captureWindow, rewindSeconds, session, t, toast]);
 
   // The global capture chord: the reader keeps the passage it just read
   // without touching the window.
