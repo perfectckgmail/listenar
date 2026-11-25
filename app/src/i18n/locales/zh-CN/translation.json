@@ -1302,6 +1302,9 @@
     "snippetSaved": "片段已保存",
     "forget": "从历史中移除",
     "deleteSnippet": "删除片段",
-    "errorTitle": "出了点问题"
+    "errorTitle": "出了点问题",
+    "voice": "音色",
+    "cloned": "克隆",
+    "memoryWarning": "内存偏紧，合成速度会明显下降、朗读可能跟不上——关掉其他应用会快很多。"
   }
 }

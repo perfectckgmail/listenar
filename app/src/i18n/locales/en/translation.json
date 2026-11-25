@@ -1351,6 +1351,9 @@
     "snippetSaved": "Snippet saved",
     "forget": "Remove from history",
     "deleteSnippet": "Delete snippet",
-    "errorTitle": "Something went wrong"
+    "errorTitle": "Something went wrong",
+    "voice": "Voice",
+    "cloned": "cloned",
+    "memoryWarning": "Memory is tight. Synthesis slows down and reading may fall behind — close other apps to speed it up."
   }
 }

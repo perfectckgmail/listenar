@@ -60,6 +60,7 @@ import type {
   DocumentRecord,
   DocumentSentenceTiming,
   DocumentSession,
+  MemoryPressure,
   Snippet,
   SnippetCreateRequest,
   SnippetListResponse,
@@ -994,7 +995,14 @@ class ApiClient {
     model_size?: string | null;
     language?: string | null;
     pitch?: number | null;
-  }): Promise<{ blob: Blob; timings: DocumentSentenceTiming[]; durationMs: number; chunkIndex: number }> {
+  }): Promise<{
+    blob: Blob;
+    timings: DocumentSentenceTiming[];
+    durationMs: number;
+    chunkIndex: number;
+    engine: string | null;
+    memoryVerdict: string | null;
+  }> {
     const url = `${this.getBaseUrl()}/documents/speak`;
     const response = await fetch(url, {
       method: 'POST',
@@ -1024,7 +1032,13 @@ class ApiClient {
       timings,
       durationMs: Number(response.headers.get('X-Voicebox-Duration-Ms') ?? 0),
       chunkIndex: Number(response.headers.get('X-Voicebox-Chunk-Index') ?? data.chunk_index),
+      engine: response.headers.get('X-Voicebox-Engine'),
+      memoryVerdict: response.headers.get('X-Voicebox-Memory-Verdict'),
     };
+  }
+
+  async getMemoryPressure(): Promise<MemoryPressure> {
+    return this.request<MemoryPressure>('/documents/memory');
   }
 
   async listDocuments(): Promise<DocumentRecord[]> {

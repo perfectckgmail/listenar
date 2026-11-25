@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 from .. import models
 from ..database import Document as DBDocument, VoiceProfile as DBVoiceProfile, get_db
 from ..services import documents, profiles, snippets, tts
+from ..utils import system_memory
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -35,6 +36,9 @@ TIMINGS_HEADER = "X-Voicebox-Timings"
 CHUNK_HEADER = "X-Voicebox-Chunk-Index"
 DURATION_HEADER = "X-Voicebox-Duration-Ms"
 SAMPLE_RATE_HEADER = "X-Voicebox-Sample-Rate"
+ENGINE_HEADER = "X-Voicebox-Engine"
+MEMORY_HEADER = "X-Voicebox-Memory-Free"
+MEMORY_VERDICT_HEADER = "X-Voicebox-Memory-Verdict"
 
 _synthesis_lock = asyncio.Lock()
 
@@ -229,13 +233,28 @@ async def speak_chunk(
     timings = documents.distribute_timings(chunk, chunk_sentences, duration_ms)
     wav_bytes = tts.audio_to_wav_bytes(audio, sample_rate)
 
+    pressure = system_memory.memory_pressure()
     headers = {
         CHUNK_HEADER: str(chunk.index),
         DURATION_HEADER: str(duration_ms),
         SAMPLE_RATE_HEADER: str(sample_rate),
         TIMINGS_HEADER: json.dumps([timing.model_dump() for timing in timings]),
+        ENGINE_HEADER: engine,
+        MEMORY_HEADER: str(pressure.get("free_percent") or ""),
     }
+    if pressure.get("verdict") in ("warning", "critical"):
+        headers[MEMORY_VERDICT_HEADER] = str(pressure["verdict"])
     return Response(content=wav_bytes, media_type="audio/wav", headers=headers)
+
+
+@router.get("/documents/memory")
+async def read_memory_pressure():
+    """Report how much memory the machine has left.
+
+    The reader shows this as a warning when the machine is short on memory:
+    synthesis slows down, and the reader should know why.
+    """
+    return system_memory.memory_pressure()
 
 
 @router.get("/documents/history", response_model=models.DocumentHistoryResponse)

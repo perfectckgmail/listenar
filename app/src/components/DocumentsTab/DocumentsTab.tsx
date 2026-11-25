@@ -8,6 +8,7 @@ import {
   Play,
   Scissors,
   Trash2,
+  TriangleAlert,
   Volume2,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -15,6 +16,13 @@ import { useTranslation } from 'react-i18next';
 import { DocumentText } from '@/components/DocumentsTab/DocumentText';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
@@ -61,6 +69,7 @@ export function DocumentsTab() {
   const [volume, setVolume] = useState(1);
   const [snippetOpen, setSnippetOpen] = useState(false);
   const [snippetRange, setSnippetRange] = useState<{ start: number; end: number } | null>(null);
+  const [customized, setCustomized] = useState(false);
   const progressTimer = useRef<number | null>(null);
 
   const historyQuery = useQuery({
@@ -78,6 +87,15 @@ export function DocumentsTab() {
     queryFn: () => apiClient.listSnippets(),
   });
 
+  const memoryQuery = useQuery({
+    queryKey: ['documents', 'memory'],
+    queryFn: () => apiClient.getMemoryPressure(),
+    refetchInterval: 20_000,
+  });
+
+  const memoryVerdict = memoryQuery.data?.verdict;
+  const memoryFreePercent = memoryQuery.data?.free_percent ?? null;
+
   const saveProgress = useMutation({
     mutationFn: (payload: Parameters<typeof apiClient.saveDocumentProgress>[0]) =>
       apiClient.saveDocumentProgress(payload),
@@ -85,6 +103,9 @@ export function DocumentsTab() {
       void queryClient.invalidateQueries({ queryKey: ['documents', 'history'] });
     },
   });
+
+  const customizedRef = useRef(false);
+  customizedRef.current = customized;
 
   const player = useDocumentPlayer({
     session,
@@ -106,7 +127,7 @@ export function DocumentsTab() {
           rate,
           volume,
           profile_id: profileId,
-          customized: true,
+          customized: customizedRef.current,
         });
       }, 1200);
     },
@@ -328,6 +349,16 @@ export function DocumentsTab() {
                 </span>
               </div>
 
+              {memoryVerdict === 'critical' || memoryVerdict === 'warning' ? (
+                <div className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                  <TriangleAlert className="h-4 w-4 shrink-0" />
+                  <span>
+                    {t('documents.memoryWarning')}
+                    {memoryFreePercent !== null ? ` (${memoryFreePercent}%)` : ''}
+                  </span>
+                </div>
+              ) : null}
+
               <div className="flex flex-wrap items-center gap-4">
                 <Button
                   size="icon"
@@ -345,6 +376,26 @@ export function DocumentsTab() {
                   )}
                 </Button>
 
+                <Select
+                  value={profileId ?? ''}
+                  onValueChange={(value) => {
+                    setProfileId(value);
+                    setCustomized(true);
+                  }}
+                >
+                  <SelectTrigger className="w-[220px]">
+                    <SelectValue placeholder={t('documents.voice')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(profilesQuery.data ?? []).map((profile) => (
+                      <SelectItem key={profile.id} value={profile.id}>
+                        {profile.name}
+                        {profile.voice_type === 'cloned' ? ` · ${t('documents.cloned')}` : ''}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
                 <div className="flex items-center gap-2">
                   <Volume2 className="h-4 w-4 text-muted-foreground" />
                   <Slider
@@ -353,7 +404,10 @@ export function DocumentsTab() {
                     max={100}
                     step={1}
                     className="w-20"
-                    onValueChange={([value]) => setVolume(value / 100)}
+                    onValueChange={([value]) => {
+                      setVolume(value / 100);
+                      setCustomized(true);
+                    }}
                     aria-label={t('documents.volume')}
                   />
                 </div>
@@ -366,7 +420,10 @@ export function DocumentsTab() {
                     max={RATE_MAX * 100}
                     step={RATE_STEP * 100}
                     className="w-28"
-                    onValueChange={([value]) => setRate(value / 100)}
+                    onValueChange={([value]) => {
+                      setRate(value / 100);
+                      setCustomized(true);
+                    }}
                     aria-label={t('documents.rate')}
                   />
                   <span className="w-10 text-xs tabular-nums text-muted-foreground">

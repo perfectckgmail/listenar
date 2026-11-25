@@ -709,3 +709,10 @@ export interface DocumentHistoryResponse {
 export interface SnippetListResponse {
   snippets: Snippet[];
 }
+
+export interface MemoryPressure {
+  free_percent: number | null;
+  swap_used_mb: number | null;
+  verdict: 'ok' | 'warning' | 'critical' | 'unknown';
+  system: string;
+}
