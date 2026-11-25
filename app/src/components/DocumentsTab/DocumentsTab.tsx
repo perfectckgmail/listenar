@@ -67,6 +67,7 @@ export function DocumentsTab() {
   const [profileId, setProfileId] = useState<string | null>(null);
   const [rate, setRate] = useState(1);
   const [volume, setVolume] = useState(1);
+  const [pitch, setPitch] = useState(0);
   const [snippetOpen, setSnippetOpen] = useState(false);
   const [snippetRange, setSnippetRange] = useState<{ start: number; end: number } | null>(null);
   const [customized, setCustomized] = useState(false);
@@ -112,6 +113,7 @@ export function DocumentsTab() {
     profileId,
     rate,
     volume,
+    pitch,
     onError: (message) => {
       toast({ title: t('documents.errorTitle'), description: message, variant: 'destructive' });
     },
@@ -126,6 +128,7 @@ export function DocumentsTab() {
           offset_ms: offsetMs,
           rate,
           volume,
+          pitch,
           profile_id: profileId,
           customized: customizedRef.current,
         });
@@ -144,16 +147,19 @@ export function DocumentsTab() {
     async (path: string) => {
       try {
         const opened = await apiClient.extractDocument(path);
-        setSession(opened);
         player.stop();
+        setSession(opened);
 
         const record = historyQuery.data?.find((item) => item.doc_id === opened.doc_id);
         if (record) {
           setRate(record.rate ?? 1);
           setVolume(record.volume ?? 1);
+          setPitch(record.pitch ?? 0);
           if (record.profile_id) setProfileId(record.profile_id);
+          // The reading position is remembered, not synthesized: the chunk is
+          // produced when the reader presses play.
           if (record.sentence_index > 0) {
-            await player.seekToSentence(record.sentence_index, { play: false });
+            player.markResumeSentence(record.sentence_index, opened);
           }
         }
       } catch (error) {
@@ -428,6 +434,26 @@ export function DocumentsTab() {
                   />
                   <span className="w-10 text-xs tabular-nums text-muted-foreground">
                     {rate.toFixed(2)}×
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="w-14 text-xs text-muted-foreground">{t('documents.pitch')}</span>
+                  <Slider
+                    value={[pitch * 10]}
+                    min={-60}
+                    max={60}
+                    step={1}
+                    className="w-28"
+                    onValueChange={([value]) => {
+                      setPitch(value / 10);
+                      setCustomized(true);
+                    }}
+                    aria-label={t('documents.pitch')}
+                  />
+                  <span className="w-10 text-xs tabular-nums text-muted-foreground">
+                    {pitch > 0 ? '+' : ''}
+                    {pitch.toFixed(1)}
                   </span>
                 </div>
 

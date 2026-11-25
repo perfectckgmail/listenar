@@ -198,6 +198,19 @@ def force_offline_if_cached(is_cached: bool, model_label: str = ""):
                             tf_hub._is_offline_mode = _saved_transformers_const
                         except ImportError:
                             pass
+                    # The HTTP session is cached per thread and was built while
+                    # offline mode was on, so it still carries the offline
+                    # adapter.  Dropping the cache lets the next request
+                    # rebuild a session that can reach the network -- without
+                    # this, any asset fetched after a cached model load
+                    # (a Kokoro voice file, say) fails as "offline mode is
+                    # enabled".
+                    try:
+                        from huggingface_hub.utils import reset_sessions
+
+                        reset_sessions()
+                    except (ImportError, AttributeError):
+                        pass
                     _saved_env = None
                     _saved_hf_const = None
                     _saved_transformers_const = None

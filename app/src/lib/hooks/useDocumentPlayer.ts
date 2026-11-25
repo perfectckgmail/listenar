@@ -6,6 +6,8 @@ interface ChunkAudio {
   buffer: AudioBuffer;
   timings: DocumentSentenceTiming[];
   durationMs: number;
+  /** The pitch the chunk was synthesized with. */
+  pitch: number;
 }
 
 interface ScheduledChunk {
@@ -24,6 +26,8 @@ export interface DocumentPlayerOptions {
   /** Playback speed; 1 is the voice's natural pace. */
   rate: number;
   volume: number;
+  /** Pitch shift in semitones, applied while the chunk is synthesized. */
+  pitch: number;
   onSentenceChange?: (sentenceIndex: number) => void;
   onChunkChange?: (chunkIndex: number) => void;
   onProgress?: (sentenceIndex: number, offsetMs: number) => void;
@@ -40,7 +44,11 @@ export interface DocumentPlayer {
   play: () => Promise<void>;
   pause: () => void;
   stop: () => void;
-  seekToSentence: (sentenceIndex: number, options?: { play?: boolean }) => Promise<void>;
+  seekToSentence: (
+    sentenceIndex: number,
+    options?: { play?: boolean; session?: DocumentSession | null },
+  ) => Promise<void>;
+  markResumeSentence: (sentenceIndex: number, session: DocumentSession) => void;
 }
 
 /**
@@ -64,7 +72,9 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
   const scheduledRef = useRef<ScheduledChunk | null>(null);
   const frameRef = useRef<number | null>(null);
   const playingRef = useRef(false);
-  const pausePositionRef = useRef<{ chunkIndex: number; offsetSeconds: number } | null>(null);
+  const pausePositionRef = useRef<{ chunkIndex: number; offsetSeconds: number; sentenceIndex: number | null } | null>(
+    null,
+  );
   const generationRef = useRef(0);
   const activeSentenceRef = useRef(-1);
   const activeDocIdRef = useRef<string | null>(null);
@@ -99,7 +109,12 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
   const loadChunk = useCallback(
     async (chunkIndex: number): Promise<ChunkAudio> => {
       const cached = cacheRef.current.get(chunkIndex);
-      if (cached) return cached;
+      if (cached) {
+        if (cached.pitch === (optionsRef.current.pitch ?? 0)) return cached;
+        // Pitch is baked into the synthesized audio, so the whole cache
+        // belongs to the previous setting.
+        cacheRef.current.clear();
+      }
 
       const pending = pendingRef.current.get(chunkIndex);
       if (pending) return pending;
@@ -112,6 +127,7 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
           doc_id: currentSession.doc_id,
           chunk_index: chunkIndex,
           profile_id: optionsRef.current.profileId,
+          pitch: optionsRef.current.pitch || null,
         });
 
         const context = ensureContext();
@@ -120,6 +136,7 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
           buffer,
           timings: result.timings,
           durationMs: result.durationMs,
+          pitch: optionsRef.current.pitch ?? 0,
         };
         // A chunk that arrives after the reader moved on must not land in
         // the new document's cache.
@@ -288,12 +305,19 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
 
     const resumePoint = pausePositionRef.current;
     const chunkIndex = resumePoint?.chunkIndex ?? 0;
-    const offsetSeconds = resumePoint?.offsetSeconds ?? 0;
 
     setIsLoading(true);
     try {
-      await loadChunk(chunkIndex);
+      const audio = await loadChunk(chunkIndex);
       if (generationRef.current !== generation) return;
+
+      // A remembered sentence is located inside the chunk that was just
+      // synthesized; a plain pause resumes at the millisecond it stopped.
+      let offsetSeconds = resumePoint?.offsetSeconds ?? 0;
+      if (resumePoint?.sentenceIndex != null) {
+        const timing = audio.timings.find((item) => item.index === resumePoint.sentenceIndex);
+        if (timing) offsetSeconds = timing.start_ms / 1000;
+      }
 
       stopSources();
       scheduledRef.current = null;
@@ -326,6 +350,7 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
       pausePositionRef.current = {
         chunkIndex: scheduled.chunkIndex,
         offsetSeconds: scheduled.offsetSeconds + elapsed * rate,
+        sentenceIndex: activeSentenceRef.current >= 0 ? activeSentenceRef.current : null,
       };
     }
     playingRef.current = false;
@@ -346,8 +371,14 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
   }, [stopSources]);
 
   const seekToSentence = useCallback(
-    async (sentenceIndex: number, seekOptions: { play?: boolean } = {}) => {
-      const currentSession = optionsRef.current.session;
+    async (
+      sentenceIndex: number,
+      seekOptions: { play?: boolean; session?: DocumentSession | null } = {},
+    ) => {
+      // The caller may pass the session explicitly: right after opening a
+      // document the hook still holds the previous one until the next render,
+      // and resuming would then land in the wrong place.
+      const currentSession = seekOptions.session ?? optionsRef.current.session;
       if (!currentSession) return;
 
       const sentence = currentSession.sentences.find((item) => item.index === sentenceIndex);
@@ -372,7 +403,7 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
         const offsetSeconds = timing ? timing.start_ms / 1000 : 0;
 
         scheduledRef.current = null;
-        pausePositionRef.current = { chunkIndex: chunk.index, offsetSeconds };
+        pausePositionRef.current = { chunkIndex: chunk.index, offsetSeconds, sentenceIndex };
         activeSentenceRef.current = sentenceIndex;
         setActiveSentence(sentenceIndex);
 
@@ -394,6 +425,19 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
     },
     [ensureContext, loadChunk, startTicking, stopSources],
   );
+
+  const markResumeSentence = useCallback((sentenceIndex: number, target: DocumentSession) => {
+    const sentence = target.sentences.find((item) => item.index === sentenceIndex);
+    if (!sentence) return;
+    const chunk = target.chunks[sentence.chunk_index];
+    if (!chunk) return;
+
+    // Remembered, not synthesized: the chunk is synthesized when the reader
+    // actually presses play.
+    pausePositionRef.current = { chunkIndex: chunk.index, offsetSeconds: 0, sentenceIndex };
+    activeSentenceRef.current = sentenceIndex;
+    setActiveSentence(sentenceIndex);
+  }, []);
 
   useEffect(() => {
     scheduleRef.current = scheduleChunk;
@@ -434,5 +478,6 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
     pause,
     stop,
     seekToSentence,
+    markResumeSentence,
   };
 }
