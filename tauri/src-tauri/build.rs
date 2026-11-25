@@ -68,7 +68,16 @@ fn main() {
             // A missing or failing actool is survivable for dev builds (the
             // stub block below writes empty Assets.car / partial.plist), but a
             // release bundle must never ship those stubs as its icon catalog.
+            //
+            // ``VOICEBOX_ALLOW_STUB_ICON=1`` is the explicit escape hatch for
+            // build machines that only have the Command Line Tools, where
+            // ``actool`` (Xcode 26+, for the Liquid Glass ``.icon`` catalog)
+            // simply does not exist. The bundle then falls back to the classic
+            // ``voicebox.icns`` — which is generated below with ``sips`` +
+            // ``iconutil`` and is present in the Command Line Tools — and
+            // macOS renders that instead of the catalog.
             let release_build = std::env::var("PROFILE").as_deref() == Ok("release");
+            let allow_stub_icon = std::env::var("VOICEBOX_ALLOW_STUB_ICON").as_deref() == Ok("1");
             match output {
                 Ok(output) => {
                     if !output.status.success() {
@@ -78,7 +87,7 @@ fn main() {
                             .filter(|line| !line.trim().is_empty())
                             .map(|line| line.trim().to_string())
                             .collect::<Vec<_>>();
-                        if release_build {
+                        if release_build && !allow_stub_icon {
                             for line in &detail {
                                 eprintln!("actool: {}", line);
                             }
@@ -86,7 +95,7 @@ fn main() {
                         }
                         println!(
                             "cargo:warning=actool failed (requires full Xcode, not just CLT) — \
-                             stub files will be used for this dev build"
+                             stub files will be used for this build"
                         );
                         for line in &detail {
                             println!("cargo:warning=actool: {}", line);
@@ -96,14 +105,14 @@ fn main() {
                     }
                 }
                 Err(e) => {
-                    if release_build {
+                    if release_build && !allow_stub_icon {
                         eprintln!("Failed to execute xcrun actool: {}", e);
                         panic!("Icon compilation failed (release build requires full Xcode)");
                     }
                     println!(
                         "cargo:warning=xcrun actool not available ({e}) — \
                          install Xcode from the App Store for Liquid Glass icons. \
-                         Stub files will be used for this dev build."
+                         Stub files will be used for this build."
                     );
                 }
             }
