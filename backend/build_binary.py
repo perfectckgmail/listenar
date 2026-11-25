@@ -346,6 +346,13 @@ def build_server(cuda=False, rocm=False):
             # must be collected or Japanese Kokoro voices crash at runtime.
             "--collect-all",
             "unidic_lite",
+            # markitdown builds a magika.Magika() detector when it is constructed.
+            # magika loads its ONNX model from magika/models/standard_v3_3/
+            # next to the module, so the data files must be collected too —
+            # without them the frozen binary raises MagikaError ("model dir not
+            # found") on the first document open and every format fails.
+            "--collect-data",
+            "magika",
             "--hidden-import",
             "loguru",
             # MCP server — Streamable-HTTP endpoint and the 4 voicebox.* tools.
