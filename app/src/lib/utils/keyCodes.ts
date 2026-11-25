@@ -72,7 +72,14 @@ export function canonicalKeyFromEvent(event: KeyboardEvent): string | null {
 const PLATFORM_IS_MAC =
   typeof navigator !== 'undefined' && /mac/i.test(navigator.platform);
 
-export function defaultChordKeys(mode: 'push' | 'toggle'): string[] {
+export function defaultChordKeys(mode: 'push' | 'toggle' | 'snippet'): string[] {
+  if (mode === 'snippet') {
+    // The reader's capture shortcut — left-hand modifiers so it doesn't
+    // collide with the right-hand dictation chords above.
+    return PLATFORM_IS_MAC
+      ? ['MetaLeft', 'ShiftLeft', 'KeyS']
+      : ['ControlLeft', 'ShiftLeft', 'KeyS'];
+  }
   const base = PLATFORM_IS_MAC
     ? ['MetaRight', 'AltGr']
     : ['ControlRight', 'ShiftRight'];

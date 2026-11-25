@@ -937,6 +937,28 @@
           "description": "If a text input is focused in another app, paste directly into it. Voicebox saves and restores whatever was on your clipboard."
         }
       },
+      "snippet": {
+        "title": "Reader snippets",
+        "description": "Keep the passage you just read as a Markdown file, filed under its source document.",
+        "enabled": {
+          "title": "Capture snippets with a shortcut",
+          "description": "Arms the global capture chord. It works without the dictation models, so a reader-only install can keep passages too."
+        },
+        "chord": {
+          "title": "Capture shortcut",
+          "description": "While reading, press this chord to keep the last stretch of text.",
+          "change": "Change"
+        },
+        "rewind": {
+          "title": "How much to keep",
+          "description": "How many seconds back the shortcut reaches when it keeps the passage.",
+          "seconds": "{{seconds}} seconds"
+        },
+        "chordPicker": {
+          "title": "Set capture shortcut",
+          "description": "Hold the keys you want to use, then release and click Save. Pick something that doesn't clash with the dictation shortcuts."
+        }
+      },
       "transcription": {
         "title": "Transcription",
         "description": "Pick which speech-to-text model runs on your captures.",
@@ -1355,6 +1377,14 @@
     "voice": "Voice",
     "cloned": "cloned",
     "memoryWarning": "Memory is tight. Synthesis slows down and reading may fall behind — close other apps to speed it up.",
-    "pitch": "Pitch"
+    "pitch": "Pitch",
+    "snippetNothingRead": "Nothing has been read yet",
+    "snippetNothingReadDescription": "Start playing the document first — the capture keeps the passage that was just read.",
+    "snippetExtendStart": "Include the previous sentence",
+    "snippetShrinkStart": "Drop the first sentence",
+    "snippetShrinkEnd": "Drop the last sentence",
+    "snippetExtendEnd": "Include the next sentence",
+    "openSnippetHint": "Double-click to open the snippet file",
+    "snippetFileHint": "The snippet as it is stored on disk"
   }
 }

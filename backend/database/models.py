@@ -7,6 +7,7 @@ from sqlalchemy import Column, String, Integer, Float, DateTime, Text, ForeignKe
 from sqlalchemy.ext.declarative import declarative_base
 
 from ..utils.capture_chords import (
+    default_capture_snippet_chord,
     default_push_to_talk_chord,
     default_toggle_to_talk_chord,
 )
@@ -218,6 +219,18 @@ class CaptureSettings(Base):
     chord_toggle_to_talk_keys = Column(
         JSON, nullable=False, default=default_toggle_to_talk_chord
     )
+    # The reader's capture chord: keeps the passage that was just read.
+    chord_capture_snippet_keys = Column(
+        JSON, nullable=False, default=default_capture_snippet_chord
+    )
+    # Whether the reader's capture chord is armed. Kept separate from
+    # ``hotkey_enabled`` because the snippet chord needs none of the dictation
+    # models — a reader-only install can capture passages without ever
+    # downloading Whisper.
+    snippet_capture_enabled = Column(Boolean, nullable=False, default=True)
+    # How far back the capture chord reaches when it keeps the passage that
+    # was just read, in seconds.
+    snippet_rewind_seconds = Column(Integer, nullable=False, default=15)
     # Optional OpenAI-compatible endpoint that overrides the built-in Qwen3
     # LLM for refinement / personality rewriting. When ``custom_llm_endpoint``
     # is set, the backend layer delegates every LLM call to this URL instead

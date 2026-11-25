@@ -219,6 +219,16 @@ export interface CaptureSettings {
   chord_push_to_talk_keys: string[];
   /** keytap key names. Toggle adds Space to the platform-specific PTT chord. */
   chord_toggle_to_talk_keys: string[];
+  /** keytap key names for the reader's capture chord. */
+  chord_capture_snippet_keys: string[];
+  /**
+   * Whether the reader's capture chord is armed. Independent from
+   * ``hotkey_enabled`` because the snippet chord needs none of the dictation
+   * models — a reader-only install can capture passages without Whisper.
+   */
+  snippet_capture_enabled: boolean;
+  /** How many seconds back the capture chord reaches when keeping a passage. */
+  snippet_rewind_seconds: number;
   /**
    * Optional OpenAI-compatible endpoint that overrides the built-in Qwen3
    * LLM for refinement / personality rewriting. When set, backend calls hit

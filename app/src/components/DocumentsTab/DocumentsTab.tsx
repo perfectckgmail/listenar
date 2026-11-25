@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { listen } from '@tauri-apps/api/event';
 import { open } from '@tauri-apps/plugin-dialog';
 import {
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   Loader2,
   Pause,
@@ -17,6 +20,13 @@ import { DocumentText } from '@/components/DocumentsTab/DocumentText';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -27,6 +37,7 @@ import { Slider } from '@/components/ui/slider';
 import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
 import type { DocumentSession, Snippet } from '@/lib/api/types';
+import { useCaptureSettings } from '@/lib/hooks/useSettings';
 import { useDocumentPlayer } from '@/lib/hooks/useDocumentPlayer';
 import { cn } from '@/lib/utils/cn';
 import { usePlatform } from '@/platform/PlatformContext';
@@ -50,6 +61,14 @@ const RATE_MIN = 0.5;
 const RATE_MAX = 2;
 const RATE_STEP = 0.05;
 
+/** The passage a capture keeps, expressed both in sentences and in time. */
+interface SnippetRange {
+  start: number;
+  end: number;
+  startMs: number;
+  endMs: number;
+}
+
 function formatClock(milliseconds: number): string {
   const totalSeconds = Math.max(0, Math.round(milliseconds / 1000));
   const minutes = Math.floor(totalSeconds / 60);
@@ -69,9 +88,15 @@ export function DocumentsTab() {
   const [volume, setVolume] = useState(1);
   const [pitch, setPitch] = useState(0);
   const [snippetOpen, setSnippetOpen] = useState(false);
-  const [snippetRange, setSnippetRange] = useState<{ start: number; end: number } | null>(null);
+  const [snippetRange, setSnippetRange] = useState<SnippetRange | null>(null);
+  const [viewingSnippet, setViewingSnippet] = useState<{ title: string; content: string } | null>(
+    null,
+  );
   const [customized, setCustomized] = useState(false);
   const progressTimer = useRef<number | null>(null);
+
+  const { settings: captureSettings } = useCaptureSettings();
+  const rewindSeconds = captureSettings?.snippet_rewind_seconds ?? 15;
 
   const historyQuery = useQuery({
     queryKey: ['documents', 'history'],
@@ -202,6 +227,64 @@ export function DocumentsTab() {
     return [...groups.entries()];
   }, [snippetsQuery.data]);
 
+  const snippetText = useMemo(() => {
+    if (!session || !snippetRange) return '';
+    return session.sentences
+      .slice(snippetRange.start, snippetRange.end + 1)
+      .map((sentence) => sentence.display_text)
+      .join('')
+      .trim();
+  }, [session, snippetRange]);
+
+  /**
+   * Keep the passage that was read during the last `rewindSeconds`.
+   *
+   * The window is measured on the document's own timeline, so it covers the
+   * sentences the voice actually spoke — including the ones in earlier
+   * chunks, which are placed by their elapsed time.
+   */
+  const openSnippetPanel = useCallback(() => {
+    if (!session) return;
+    const captured = player.captureWindow(rewindSeconds);
+    if (!captured) {
+      toast({
+        title: t('documents.snippetNothingRead'),
+        description: t('documents.snippetNothingReadDescription'),
+      });
+      return;
+    }
+    setSnippetRange(captured);
+    setSnippetOpen(true);
+  }, [player, rewindSeconds, session, t, toast]);
+
+  // The global capture chord: the reader keeps the passage it just read
+  // without touching the window.
+  useEffect(() => {
+    if (!platform.metadata.isTauri) return;
+    let active = true;
+    const off = listen('capture-snippet', () => {
+      if (!active) return;
+      openSnippetPanel();
+    });
+    return () => {
+      active = false;
+      void off.then((unlisten) => unlisten());
+    };
+  }, [openSnippetPanel, platform.metadata.isTauri]);
+
+  const adjustSnippetRange = useCallback(
+    (delta: { start?: number; end?: number }) => {
+      setSnippetRange((current) => {
+        if (!current || !session) return current;
+        const lastIndex = session.sentences.length - 1;
+        const start = Math.max(0, Math.min(current.start + (delta.start ?? 0), current.end));
+        const end = Math.min(lastIndex, Math.max(current.end + (delta.end ?? 0), start));
+        return { ...current, start, end };
+      });
+    },
+    [session],
+  );
+
   const captureSnippet = useCallback(async () => {
     if (!session || !snippetRange) return;
     try {
@@ -209,8 +292,8 @@ export function DocumentsTab() {
         doc_id: session.doc_id,
         start_sentence: snippetRange.start,
         end_sentence: snippetRange.end,
-        start_ms: 0,
-        end_ms: 0,
+        start_ms: snippetRange.startMs,
+        end_ms: snippetRange.endMs,
         voice_profile: profileId,
         rate,
       });
@@ -226,6 +309,22 @@ export function DocumentsTab() {
       });
     }
   }, [profileId, queryClient, rate, session, snippetRange, t, toast]);
+
+  const openSnippetFile = useCallback(
+    async (snippet: Snippet) => {
+      try {
+        const content = await apiClient.readSnippet(snippet.id);
+        setViewingSnippet({ title: snippet.source_title, content });
+      } catch (error) {
+        toast({
+          title: t('documents.errorTitle'),
+          description: error instanceof Error ? error.message : String(error),
+          variant: 'destructive',
+        });
+      }
+    },
+    [t, toast],
+  );
 
   const forgetDocument = useCallback(
     async (docId: string) => {
@@ -321,9 +420,17 @@ export function DocumentsTab() {
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
-                        <span className="min-w-0 flex-1 truncate px-1 py-1 text-xs text-foreground/70">
-                          {snippet.preview}
-                        </span>
+                        <button
+                          type="button"
+                          onDoubleClick={() => void openSnippetFile(snippet)}
+                          title={t('documents.openSnippetHint')}
+                          className="min-w-0 flex-1 rounded px-1 py-1 text-left text-xs text-foreground/70 hover:bg-foreground/[0.06]"
+                        >
+                          <span className="block truncate">{snippet.preview}</span>
+                          <span className="block truncate text-[10px] tabular-nums text-muted-foreground/60">
+                            {formatClock(snippet.start_ms)}–{formatClock(snippet.end_ms)}
+                          </span>
+                        </button>
                       </li>
                     ))}
                   </ul>
@@ -460,11 +567,8 @@ export function DocumentsTab() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => {
-                    if (activeSentence < 0) return;
-                    setSnippetRange({ start: activeSentence, end: activeSentence });
-                    setSnippetOpen(true);
-                  }}
+                  onClick={openSnippetPanel}
+                  disabled={activeSentence < 0}
                 >
                   <Scissors className="mr-1.5 h-4 w-4" />
                   {t('documents.captureSnippet')}
@@ -482,21 +586,77 @@ export function DocumentsTab() {
             </div>
 
             {snippetOpen && snippetRange && (
-              <div className="flex items-center justify-between gap-3 border-t border-border py-3">
-                <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-                  {t('documents.snippetRange')}: {snippetRange.start + 1}–{snippetRange.end + 1}
-                </p>
-                <Button size="sm" variant="ghost" onClick={() => setSnippetOpen(false)}>
-                  {t('common.cancel')}
-                </Button>
-                <Button size="sm" onClick={() => void captureSnippet()}>
-                  {t('documents.saveSnippet')}
-                </Button>
+              <div className="flex flex-col gap-3 border-t border-border py-3">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+                    {t('documents.snippetRange')}: {snippetRange.start + 1}–{snippetRange.end + 1}
+                    <span className="ml-2 tabular-nums">
+                      {formatClock(snippetRange.startMs)}–{formatClock(snippetRange.endMs)}
+                    </span>
+                  </p>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => adjustSnippetRange({ start: -1 })}
+                      aria-label={t('documents.snippetExtendStart')}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => adjustSnippetRange({ start: 1 })}
+                      aria-label={t('documents.snippetShrinkStart')}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => adjustSnippetRange({ end: -1 })}
+                      aria-label={t('documents.snippetShrinkEnd')}
+                    >
+                      <ChevronLeft className="h-4 w-4 rotate-180" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => adjustSnippetRange({ end: 1 })}
+                      aria-label={t('documents.snippetExtendEnd')}
+                    >
+                      <ChevronRight className="h-4 w-4 rotate-180" />
+                    </Button>
+                  </div>
+                  <Button size="sm" variant="ghost" onClick={() => setSnippetOpen(false)}>
+                    {t('common.cancel')}
+                  </Button>
+                  <Button size="sm" onClick={() => void captureSnippet()}>
+                    {t('documents.saveSnippet')}
+                  </Button>
+                </div>
+                {snippetText ? (
+                  <p className="max-h-28 overflow-y-auto rounded-lg bg-muted/40 px-3 py-2 text-sm text-foreground/85">
+                    {snippetText}
+                  </p>
+                ) : null}
               </div>
             )}
           </>
         )}
       </section>
+
+      <Dialog open={viewingSnippet !== null} onOpenChange={(open) => !open && setViewingSnippet(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="truncate">{viewingSnippet?.title ?? ''}</DialogTitle>
+            <DialogDescription>{t('documents.snippetFileHint')}</DialogDescription>
+          </DialogHeader>
+          <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap rounded-lg bg-muted/40 p-4 text-sm">
+            {viewingSnippet?.content ?? ''}
+          </pre>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

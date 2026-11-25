@@ -43,11 +43,12 @@ use crate::DICTATE_WINDOW_LABEL;
 
 /// Semantic action a chord can be bound to. `PushToTalk` = hold chord to
 /// record, release to stop. `ToggleToTalk` = press chord to start recording,
-/// press again to stop.
+/// press again to stop. `CaptureSnippet` = keep the passage just read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ChordAction {
     PushToTalk,
     ToggleToTalk,
+    CaptureSnippet,
 }
 
 /// Effect produced after the chord matcher resolves an event. Hosts
@@ -60,6 +61,9 @@ pub enum Effect {
     /// chord mid-hold — hosts may want to discard the captured audio and
     /// restart so the transition moment isn't in the recording.
     RestartRecording(ChordAction),
+    /// The reader's capture chord fired: keep the passage that was just
+    /// read. It is momentary — the release ends nothing.
+    CaptureSnippet,
 }
 
 /// Chord key sets from capture settings. Both actions use the same
@@ -167,6 +171,14 @@ fn build_matcher(bindings: &Bindings) -> Result<ChordMatcher<ChordAction>, keyta
             );
         }
     }
+    if let Some(keys) = bindings.get(&ChordAction::CaptureSnippet) {
+        if !keys.is_empty() {
+            builder = builder.add(
+                ChordAction::CaptureSnippet,
+                Chord::of(keys.iter().copied()),
+            );
+        }
+    }
     builder.build()
 }
 
@@ -194,10 +206,17 @@ fn process_event(
     event: ChordEvent<ChordAction>,
 ) {
     match event {
-        ChordEvent::Start { id, .. } => {
-            apply_effect(app, Effect::StartRecording(id));
-        }
+        ChordEvent::Start { id, .. } => match id {
+            // The capture chord is not a recording: it keeps the passage
+            // that was just read.
+            ChordAction::CaptureSnippet => apply_effect(app, Effect::CaptureSnippet),
+            _ => apply_effect(app, Effect::StartRecording(id)),
+        },
         ChordEvent::End { id: end_id, time: end_time } => {
+            // The capture chord is momentary — its release ends nothing.
+            if end_id == ChordAction::CaptureSnippet {
+                return;
+            }
             // Peek for an immediately-following Start. keytap emits
             // End+Start atomically (same Instant) when the held set
             // transitions between registered chords — our 5 ms window
@@ -285,6 +304,11 @@ fn apply_effect(app: &AppHandle, effect: Effect) {
             if let Some(window) = app.get_webview_window(DICTATE_WINDOW_LABEL) {
                 let _ = window.emit("dictate:restart", ());
             }
+        }
+        Effect::CaptureSnippet => {
+            // Emitted to every window: the reader tab listens for it and
+            // keeps the passage it was reading.
+            let _ = app.emit("capture-snippet", ());
         }
     }
 }

@@ -49,6 +49,9 @@ export interface DocumentPlayer {
     options?: { play?: boolean; session?: DocumentSession | null },
   ) => Promise<void>;
   markResumeSentence: (sentenceIndex: number, session: DocumentSession) => void;
+  captureWindow: (
+    rewindSeconds: number,
+  ) => { start: number; end: number; startMs: number; endMs: number } | null;
 }
 
 /**
@@ -77,7 +80,11 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
   );
   const generationRef = useRef(0);
   const activeSentenceRef = useRef(-1);
+  const lastProgressMsRef = useRef(0);
   const activeDocIdRef = useRef<string | null>(null);
+  // Elapsed audio time (ms) at the start of each chunk, so a sentence can be
+  // placed on the document's timeline.
+  const chunkElapsedRef = useRef<Map<number, number>>(new Map());
 
   // Scheduling and advancing call each other; the refs break the cycle so
   // neither callback has to be declared before the other.
@@ -181,6 +188,7 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
     if (elapsed < 0) return;
 
     const localMs = Math.min(elapsed * 1000 * rate, scheduled.duration * 1000);
+    lastProgressMsRef.current = localMs;
     setProgressMs(localMs);
 
     const timings = scheduled.timings;
@@ -222,6 +230,13 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
 
       const startAt = Math.max(atTime, context.currentTime);
       source.start(startAt, offsetSeconds);
+
+      const previous = scheduledRef.current;
+      const elapsedStart = previous
+        ? (chunkElapsedRef.current.get(previous.chunkIndex) ?? 0) +
+          (previous.duration * 1000) / rate
+        : 0;
+      chunkElapsedRef.current.set(chunkIndex, elapsedStart);
 
       const scheduled: ScheduledChunk = {
         chunkIndex,
@@ -426,6 +441,58 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
     [ensureContext, loadChunk, startTicking, stopSources],
   );
 
+  /**
+   * The passage that was read during the last `rewindSeconds`.
+   *
+   * The sentences of the chunk being played carry exact offsets; earlier
+   * chunks are placed on the timeline by their elapsed time. The result is
+   * the sentence range the reader would expect to keep, plus the same range
+   * expressed in milliseconds so the snippet can carry a timecode.
+   */
+  const captureWindow = useCallback(
+    (rewindSeconds: number): { start: number; end: number; startMs: number; endMs: number } | null => {
+      const currentSession = optionsRef.current.session;
+      const scheduled = scheduledRef.current;
+      if (!currentSession || !scheduled) return null;
+
+      const end = activeSentenceRef.current;
+      if (end < 0) return null;
+
+      const chunkStart = chunkElapsedRef.current.get(scheduled.chunkIndex) ?? 0;
+      const now = chunkStart + lastProgressMsRef.current;
+      const target = now - rewindSeconds * 1000;
+
+      let start = end;
+      let startMs = now;
+      for (let index = end; index >= 0; index -= 1) {
+        const sentence = currentSession.sentences[index];
+        if (!sentence) break;
+
+        const chunk = currentSession.chunks[sentence.chunk_index];
+        const audio = chunk ? cacheRef.current.get(chunk.index) : undefined;
+        const timing = audio?.timings.find((item) => item.index === index);
+
+        let absoluteStart: number;
+        if (timing && audio && chunk) {
+          absoluteStart = (chunkElapsedRef.current.get(chunk.index) ?? 0) + timing.start_ms;
+        } else if (chunk) {
+          // Not synthesized yet: place the sentence by its share of the text.
+          const total = currentSession.total_weight || 1;
+          absoluteStart = (sentence.weight / total) * now;
+        } else {
+          absoluteStart = now;
+        }
+
+        if (absoluteStart < target) break;
+        start = index;
+        startMs = absoluteStart;
+      }
+
+      return { start, end, startMs: Math.max(0, Math.round(startMs)), endMs: Math.max(0, Math.round(now)) };
+    },
+    [],
+  );
+
   const markResumeSentence = useCallback((sentenceIndex: number, target: DocumentSession) => {
     const sentence = target.sentences.find((item) => item.index === sentenceIndex);
     if (!sentence) return;
@@ -479,5 +546,6 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
     stop,
     seekToSentence,
     markResumeSentence,
+    captureWindow,
   };
 }

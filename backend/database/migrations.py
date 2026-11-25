@@ -24,6 +24,7 @@ import sqlite3
 from sqlalchemy import inspect, text
 
 from ..utils.capture_chords import (
+    default_capture_snippet_chord,
     default_push_to_talk_chord,
     default_toggle_to_talk_chord,
 )
@@ -245,6 +246,28 @@ def _migrate_capture_settings(engine, inspector, tables: set[str]) -> None:
             "capture_settings",
             "hotkey_enabled BOOLEAN NOT NULL DEFAULT 0",
             "hotkey_enabled",
+        )
+    if "chord_capture_snippet_keys" not in columns:
+        snippet_default = json.dumps(default_capture_snippet_chord())
+        _add_column(
+            engine,
+            "capture_settings",
+            f"chord_capture_snippet_keys TEXT NOT NULL DEFAULT '{snippet_default}'",
+            "chord_capture_snippet_keys",
+        )
+    if "snippet_capture_enabled" not in columns:
+        _add_column(
+            engine,
+            "capture_settings",
+            "snippet_capture_enabled BOOLEAN NOT NULL DEFAULT 1",
+            "snippet_capture_enabled",
+        )
+    if "snippet_rewind_seconds" not in columns:
+        _add_column(
+            engine,
+            "capture_settings",
+            "snippet_rewind_seconds INTEGER NOT NULL DEFAULT 15",
+            "snippet_rewind_seconds",
         )
     if "custom_llm_endpoint" not in columns:
         _add_column(

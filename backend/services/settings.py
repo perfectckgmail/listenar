@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from ..database import CaptureSettings as DBCaptureSettings
 from ..database import GenerationSettings as DBGenerationSettings
 from ..utils.capture_chords import (
+    default_capture_snippet_chord,
     default_push_to_talk_chord,
     default_toggle_to_talk_chord,
 )
@@ -35,6 +36,7 @@ def _get_or_create_capture_row(db: Session) -> DBCaptureSettings:
             id=SINGLETON_ID,
             chord_push_to_talk_keys=default_push_to_talk_chord(),
             chord_toggle_to_talk_keys=default_toggle_to_talk_chord(),
+            chord_capture_snippet_keys=default_capture_snippet_chord(),
         )
         db.add(row)
         db.commit()

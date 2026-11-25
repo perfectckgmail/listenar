@@ -1029,15 +1029,20 @@ pub struct HotkeyState {
 fn build_chord_bindings(
     push_to_talk: &[String],
     toggle_to_talk: &[String],
+    capture_snippet: &[String],
 ) -> Result<hotkey_monitor::Bindings, String> {
     use hotkey_monitor::{Bindings, ChordAction};
     use keytap::Key;
     use std::collections::HashSet;
 
+    /// Build one chord's key set.
+    ///
+    /// An empty `names` slice means "this action is not armed" — the frontend
+    /// hands over empty key sets for the dictation chords while their model
+    /// gates are red, so the reader's capture chord can stay live on a
+    /// reader-only install. The matcher skips empty sets, so an unbound
+    /// action simply never fires.
     fn build_chord(name: &str, names: &[String]) -> Result<HashSet<Key>, String> {
-        if names.is_empty() {
-            return Err(format!("{name} chord must have at least one key"));
-        }
         let mut chord = HashSet::new();
         for raw in names {
             let key = key_codes::key_from_str(raw)
@@ -1049,10 +1054,12 @@ fn build_chord_bindings(
 
     let push_chord = build_chord("push-to-talk", push_to_talk)?;
     let toggle_chord = build_chord("toggle-to-talk", toggle_to_talk)?;
+    let snippet_chord = build_chord("capture-snippet", capture_snippet)?;
 
     let mut bindings = Bindings::new();
     bindings.insert(ChordAction::PushToTalk, push_chord);
     bindings.insert(ChordAction::ToggleToTalk, toggle_chord);
+    bindings.insert(ChordAction::CaptureSnippet, snippet_chord);
     Ok(bindings)
 }
 
@@ -1071,8 +1078,9 @@ fn enable_hotkey(
     state: State<'_, HotkeyState>,
     push_to_talk: Vec<String>,
     toggle_to_talk: Vec<String>,
+    capture_snippet: Vec<String>,
 ) -> Result<(), String> {
-    let bindings = build_chord_bindings(&push_to_talk, &toggle_to_talk)?;
+    let bindings = build_chord_bindings(&push_to_talk, &toggle_to_talk, &capture_snippet)?;
 
     // Fire the Input Monitoring TCC prompt explicitly from the user's
     // toggle click, before keytap's Tap would do it implicitly via
@@ -1134,8 +1142,9 @@ fn update_chord_bindings(
     state: State<'_, HotkeyState>,
     push_to_talk: Vec<String>,
     toggle_to_talk: Vec<String>,
+    capture_snippet: Vec<String>,
 ) -> Result<(), String> {
-    let bindings = build_chord_bindings(&push_to_talk, &toggle_to_talk)?;
+    let bindings = build_chord_bindings(&push_to_talk, &toggle_to_talk, &capture_snippet)?;
     let mut slot = state.monitor.lock().map_err(|e| e.to_string())?;
     if let Some(monitor) = slot.as_mut() {
         monitor.update_bindings(bindings);

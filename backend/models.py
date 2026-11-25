@@ -7,6 +7,7 @@ from typing import Any, Optional, List
 from datetime import datetime
 
 from .utils.capture_chords import (
+    default_capture_snippet_chord,
     default_push_to_talk_chord,
     default_toggle_to_talk_chord,
 )
@@ -265,6 +266,14 @@ class CaptureSettingsResponse(BaseModel):
     hotkey_enabled: bool = False
     chord_push_to_talk_keys: List[str] = Field(default_factory=default_push_to_talk_chord)
     chord_toggle_to_talk_keys: List[str] = Field(default_factory=default_toggle_to_talk_chord)
+    chord_capture_snippet_keys: list[str] = Field(default_factory=default_capture_snippet_chord)
+    # Whether the reader's capture chord is armed. Independent from
+    # ``hotkey_enabled`` so a reader-only install can capture passages
+    # without downloading the dictation models.
+    snippet_capture_enabled: bool = True
+    # How many seconds back the capture chord reaches when it keeps the
+    # passage that was just read.
+    snippet_rewind_seconds: int = Field(default=15, ge=5, le=300)
     custom_llm_endpoint: Optional[str] = None
     custom_llm_model: Optional[str] = None
     # Provider credential — write-only. The response reports whether one is
@@ -317,6 +326,9 @@ class CaptureSettingsUpdate(BaseModel):
     hotkey_enabled: Optional[bool] = None
     chord_push_to_talk_keys: Optional[List[str]] = Field(default=None, min_length=1, max_length=6)
     chord_toggle_to_talk_keys: Optional[List[str]] = Field(default=None, min_length=1, max_length=6)
+    chord_capture_snippet_keys: list[str] | None = Field(default=None, min_length=1, max_length=6)
+    snippet_capture_enabled: bool | None = None
+    snippet_rewind_seconds: int | None = Field(default=None, ge=5, le=300)
     custom_llm_endpoint: Optional[str] = None
     custom_llm_model: Optional[str] = None
     custom_llm_api_key: Optional[str] = None

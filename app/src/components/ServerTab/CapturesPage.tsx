@@ -141,6 +141,9 @@ export function CapturesPage() {
   const hotkeyEnabled = settings?.hotkey_enabled ?? false;
   const pushToTalkKeys = settings?.chord_push_to_talk_keys ?? defaultChordKeys('push');
   const toggleToTalkKeys = settings?.chord_toggle_to_talk_keys ?? defaultChordKeys('toggle');
+  const snippetKeys = settings?.chord_capture_snippet_keys ?? defaultChordKeys('snippet');
+  const snippetEnabled = settings?.snippet_capture_enabled ?? true;
+  const rewindSeconds = settings?.snippet_rewind_seconds ?? 15;
   const customLlmEndpointSaved = settings?.custom_llm_endpoint ?? '';
   const customLlmModelSaved = settings?.custom_llm_model ?? '';
   // The server no longer returns the API key value; it reports whether one
@@ -149,7 +152,7 @@ export function CapturesPage() {
   const customLlmApiKeyConfigured = Boolean(settings?.custom_llm_api_key_configured);
   const customLlmActive = Boolean(customLlmEndpointSaved && customLlmModelSaved);
 
-  const [chordEditor, setChordEditor] = useState<'push' | 'toggle' | null>(null);
+  const [chordEditor, setChordEditor] = useState<'push' | 'toggle' | 'snippet' | null>(null);
   const [opening, setOpening] = useState(false);
   const [capturesPath, setCapturesPath] = useState<string | null>(null);
   // Drafts persist to the server on blur so we don't fire a PUT + optimistic
@@ -334,6 +337,18 @@ export function CapturesPage() {
           }}
         />
 
+        <ChordPicker
+          open={chordEditor === 'snippet'}
+          title={t('settings.captures.snippet.chordPicker.title')}
+          description={t('settings.captures.snippet.chordPicker.description')}
+          initialKeys={snippetKeys}
+          onCancel={() => setChordEditor(null)}
+          onSave={(keys) => {
+            update({ chord_capture_snippet_keys: keys });
+            setChordEditor(null);
+          }}
+        />
+
         <SettingRow
           title={t('settings.captures.dictation.preview.title')}
           description={t('settings.captures.dictation.preview.description')}
@@ -357,6 +372,67 @@ export function CapturesPage() {
           />
           <AccessibilityNotice />
         </div>
+      </SettingSection>
+
+      <SettingSection
+        title={t('settings.captures.snippet.title')}
+        description={t('settings.captures.snippet.description')}
+      >
+        <SettingRow
+          title={t('settings.captures.snippet.enabled.title')}
+          description={t('settings.captures.snippet.enabled.description')}
+          htmlFor="snippetCaptureEnabled"
+          action={
+            <Toggle
+              id="snippetCaptureEnabled"
+              checked={snippetEnabled}
+              onCheckedChange={(v) => update({ snippet_capture_enabled: v })}
+              disabled={!hotkeyEnabled}
+            />
+          }
+        />
+
+        <SettingRow
+          title={t('settings.captures.snippet.chord.title')}
+          description={t('settings.captures.snippet.chord.description')}
+          action={
+            <div className="flex items-center gap-2">
+              <ChordPreview keys={snippetKeys} />
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!hotkeyEnabled}
+                onClick={() => setChordEditor('snippet')}
+              >
+                <Keyboard className="h-3.5 w-3.5 mr-1.5" />
+                {t('settings.captures.snippet.chord.change')}
+              </Button>
+            </div>
+          }
+        />
+
+        <SettingRow
+          title={t('settings.captures.snippet.rewind.title')}
+          description={t('settings.captures.snippet.rewind.description')}
+          action={
+            <Select
+              value={String(rewindSeconds)}
+              onValueChange={(v) => update({ snippet_rewind_seconds: Number(v) })}
+              disabled={!hotkeyEnabled}
+            >
+              <SelectTrigger className="w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {[5, 10, 15, 30, 60, 120].map((seconds) => (
+                  <SelectItem key={seconds} value={String(seconds)}>
+                    {t('settings.captures.snippet.rewind.seconds', { seconds })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          }
+        />
       </SettingSection>
 
       <SettingSection

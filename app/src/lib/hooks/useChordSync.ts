@@ -23,6 +23,12 @@ import { usePlatform } from '@/platform/PlatformContext';
  *    user finishes downloading Whisper in another tab) so the chord
  *    auto-arms without making the user toggle off/on.
  *
+ * The reader's capture chord is armed independently of the dictation gates:
+ * keeping a passage needs no STT/LLM model, only the same keytap, so a
+ * reader-only install can capture snippets without ever downloading Whisper.
+ * The dictation chords are handed to the monitor as empty key sets while the
+ * gates are red, which leaves them unbound instead of live-but-useless.
+ *
  * Call once from the main app shell.
  */
 export function useChordSync() {
@@ -30,25 +36,44 @@ export function useChordSync() {
   const { settings } = useCaptureSettings();
   const { canRecord } = useDictationReadiness();
   const enabled = settings?.hotkey_enabled;
-  const pushKeys = settings?.chord_push_to_talk_keys;
-  const toggleKeys = settings?.chord_toggle_to_talk_keys;
+  const snippetEnabled = settings?.snippet_capture_enabled ?? true;
+
+  // Chords are carried into the effect as spec strings so a
+  // referentially-new array with the same content doesn't fire a redundant
+  // invoke on every settings refetch.
+  const pushSpec = (settings?.chord_push_to_talk_keys ?? []).join(',');
+  const toggleSpec = (settings?.chord_toggle_to_talk_keys ?? []).join(',');
+  const snippetSpec = (settings?.chord_capture_snippet_keys ?? []).join(',');
 
   useEffect(() => {
     if (!platform.metadata.isTauri) return;
-    if (enabled === undefined || !pushKeys || !toggleKeys) return;
-    const shouldArm = enabled && canRecord;
-    const command = shouldArm ? 'enable_hotkey' : 'disable_hotkey';
-    const args = shouldArm ? { pushToTalk: pushKeys, toggleToTalk: toggleKeys } : {};
-    invoke(command, args).catch((err) => {
-      console.warn(`[chord-sync] ${command} failed:`, err);
+    if (enabled === undefined || !pushSpec || !toggleSpec) return;
+
+    const dictationArmed = enabled && canRecord;
+    const snippetArmed = enabled && snippetEnabled && snippetSpec.length > 0;
+
+    if (!dictationArmed && !snippetArmed) {
+      invoke('disable_hotkey').catch((err) => {
+        console.warn('[chord-sync] disable_hotkey failed:', err);
+      });
+      return;
+    }
+
+    const args = {
+      pushToTalk: dictationArmed ? pushSpec.split(',') : [],
+      toggleToTalk: dictationArmed ? toggleSpec.split(',') : [],
+      captureSnippet: snippetArmed ? snippetSpec.split(',') : [],
+    };
+    invoke('enable_hotkey', args).catch((err) => {
+      console.warn('[chord-sync] enable_hotkey failed:', err);
     });
   }, [
     platform.metadata.isTauri,
     enabled,
     canRecord,
-    // Stringify so a referentially-new array with the same content
-    // doesn't fire a redundant invoke on every settings refetch.
-    pushKeys?.join(','),
-    toggleKeys?.join(','),
+    snippetEnabled,
+    pushSpec,
+    toggleSpec,
+    snippetSpec,
   ]);
 }

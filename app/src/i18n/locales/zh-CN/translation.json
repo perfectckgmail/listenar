@@ -936,6 +936,28 @@
           "description": "如果其他应用中有焦点输入框,则直接粘贴进去。Voicebox 会保存并恢复您剪贴板原有的内容。"
         }
       },
+      "snippet": {
+        "title": "阅读片段",
+        "description": "把刚读过的段落存成 Markdown 文件，按来源文档归档。",
+        "enabled": {
+          "title": "用快捷键捕捉片段",
+          "description": "启用全局捕捉组合键。它不依赖听写模型，纯阅读用户也能保留片段。"
+        },
+        "chord": {
+          "title": "捕捉快捷键",
+          "description": "朗读时按下此组合键，即可保留最近读过的这段文字。",
+          "change": "更改"
+        },
+        "rewind": {
+          "title": "保留长度",
+          "description": "快捷键回溯多少秒来保留片段。",
+          "seconds": "{{seconds}} 秒"
+        },
+        "chordPicker": {
+          "title": "设置捕捉快捷键",
+          "description": "按住您要使用的按键，然后松开并点击「保存」。请选择与听写快捷键不冲突的按键。"
+        }
+      },
       "transcription": {
         "title": "转录",
         "description": "选择捕获时使用哪个语音转文本模型。",
@@ -1306,6 +1328,14 @@
     "voice": "音色",
     "cloned": "克隆",
     "memoryWarning": "内存偏紧，合成速度会明显下降、朗读可能跟不上——关掉其他应用会快很多。",
-    "pitch": "音调"
+    "pitch": "音调",
+    "snippetNothingRead": "还没有朗读内容",
+    "snippetNothingReadDescription": "请先开始朗读文档——片段捕捉会保留刚刚读过的这一段。",
+    "snippetExtendStart": "往前多包含一句",
+    "snippetShrinkStart": "去掉第一句",
+    "snippetShrinkEnd": "去掉最后一句",
+    "snippetExtendEnd": "往后多包含一句",
+    "openSnippetHint": "双击查看片段文件",
+    "snippetFileHint": "片段在磁盘上的原始内容"
   }
 }
