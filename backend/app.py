@@ -365,6 +365,20 @@ async def _run_startup(application: FastAPI) -> None:
     except Exception as e:
         logger.warning("Could not create HuggingFace cache directory: %s", e)
 
+    # The endpoint is resolved in ``backend.config`` — before the Hub library
+    # reads it — but logging is only configured by now, so report it here.
+    # A model download that hangs or fails is almost always the wrong source,
+    # and this line is what tells the user which one is in use.
+    endpoint = os.environ.get("HF_ENDPOINT", "").strip()
+    if not endpoint:
+        try:
+            from huggingface_hub import constants as hf_constants
+
+            endpoint = hf_constants.ENDPOINT
+        except Exception:
+            endpoint = "https://huggingface.co"
+    logger.info("Model downloads will use %s", endpoint)
+
     logger.info("Ready")
 
 
