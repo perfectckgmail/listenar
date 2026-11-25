@@ -15,10 +15,14 @@ automatically when ``HF_ENDPOINT`` points at a mirror (any host other than
 import inspect
 import logging
 import os
+import sys
 
 logger = logging.getLogger(__name__)
 
 _PATCHED = False
+
+OFFICIAL_ENDPOINT = "https://huggingface.co"
+MIRROR_ENDPOINT = "https://hf-mirror.com"
 
 
 def _should_enable() -> bool:
@@ -94,6 +98,66 @@ def _metadata_from_chain(response):
         size=size,
         xet_file_data=None,
     )
+
+
+def _official_reachable(timeout: float) -> bool:
+    """Whether the official Hub answers a trivial request.
+
+    Args:
+        timeout: How long to wait for the answer.
+
+    Returns:
+        ``True`` when the official host responded.
+    """
+    # Keep the test suite hermetic: no network calls while pytest is loaded.
+    if "pytest" in sys.modules:
+        return True
+
+    import requests
+
+    try:
+        response = requests.head(
+            f"{OFFICIAL_ENDPOINT}/api/models/gpt2",
+            timeout=timeout,
+            allow_redirects=True,
+        )
+        return response.status_code < 500
+    except Exception as exc:
+        logger.debug("Official Hugging Face endpoint is not reachable: %s", exc)
+        return False
+
+
+def resolve_endpoint(probe_timeout: float = 3.0) -> str:
+    """Pick a Hub endpoint this machine can actually reach.
+
+    A machine behind a mainland-China network cannot reach
+    ``huggingface.co``. Without a fallback the first model download fails
+    minutes in, with an error that says nothing about the cause. Probe the
+    official host once at startup and fall back to the mirror when it does
+    not answer — the machine that can reach the official host keeps using
+    it, so this costs overseas users nothing.
+
+    An explicit ``VOICEBOX_HF_ENDPOINT`` or ``HF_ENDPOINT`` always wins: the
+    user picked it on purpose.
+
+    Returns:
+        The endpoint that model downloads will use.
+    """
+    explicit = os.environ.get("VOICEBOX_HF_ENDPOINT", "").strip()
+    if explicit:
+        return explicit.rstrip("/")
+
+    current = os.environ.get("HF_ENDPOINT", "").strip()
+    if current:
+        return current.rstrip("/")
+
+    if os.environ.get("VOICEBOX_HF_PROBE", "").strip().lower() in ("0", "false", "no", "off"):
+        return OFFICIAL_ENDPOINT
+
+    if _official_reachable(probe_timeout):
+        return OFFICIAL_ENDPOINT
+
+    return MIRROR_ENDPOINT
 
 
 def enable_redirect_following() -> bool:

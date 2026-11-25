@@ -18,6 +18,20 @@ if _custom_models_dir:
     os.environ["HF_HUB_CACHE"] = _custom_models_dir
     logger.info("Model download path set to: %s", _custom_models_dir)
 
+# Pick a Hugging Face endpoint this machine can reach, and do it before
+# huggingface_hub reads HF_ENDPOINT at import time. A colleague behind a
+# mainland-China network cannot reach huggingface.co, and their first model
+# download would fail with an error that says nothing about the cause.
+from .utils import hf_mirror  # noqa: E402
+
+_hf_endpoint = hf_mirror.resolve_endpoint()
+os.environ["HF_ENDPOINT"] = _hf_endpoint
+if "huggingface.co" not in _hf_endpoint:
+    # The mirror answers metadata requests with absolute redirects, which the
+    # library does not follow on its own.
+    hf_mirror.enable_redirect_following()
+logger.info("Model downloads will use %s", _hf_endpoint)
+
 # Default data directory (used in development)
 _data_dir = Path("data").resolve()
 
