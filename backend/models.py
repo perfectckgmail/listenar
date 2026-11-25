@@ -884,6 +884,8 @@ class DocumentSentence(BaseModel):
     display_text: str
     language: str
     weight: float
+    kind: str = "paragraph"
+    level: int = 0
 
 
 class DocumentChunk(BaseModel):

@@ -1,0 +1,419 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { open } from '@tauri-apps/plugin-dialog';
+import {
+  BookOpen,
+  FileText,
+  Loader2,
+  Pause,
+  Play,
+  Scissors,
+  Trash2,
+  Volume2,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { DocumentText } from '@/components/DocumentsTab/DocumentText';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import { useToast } from '@/components/ui/use-toast';
+import { apiClient } from '@/lib/api/client';
+import type { DocumentSession, Snippet } from '@/lib/api/types';
+import { useDocumentPlayer } from '@/lib/hooks/useDocumentPlayer';
+import { cn } from '@/lib/utils/cn';
+import { usePlatform } from '@/platform/PlatformContext';
+
+const DOCUMENT_EXTENSIONS = [
+  'md',
+  'markdown',
+  'txt',
+  'text',
+  'pdf',
+  'docx',
+  'doc',
+  'pptx',
+  'epub',
+  'html',
+  'htm',
+  'rtf',
+];
+
+const RATE_MIN = 0.5;
+const RATE_MAX = 2;
+const RATE_STEP = 0.05;
+
+function formatClock(milliseconds: number): string {
+  const totalSeconds = Math.max(0, Math.round(milliseconds / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+export function DocumentsTab() {
+  const { t } = useTranslation();
+  const platform = usePlatform();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const [session, setSession] = useState<DocumentSession | null>(null);
+  const [profileId, setProfileId] = useState<string | null>(null);
+  const [rate, setRate] = useState(1);
+  const [volume, setVolume] = useState(1);
+  const [snippetOpen, setSnippetOpen] = useState(false);
+  const [snippetRange, setSnippetRange] = useState<{ start: number; end: number } | null>(null);
+  const progressTimer = useRef<number | null>(null);
+
+  const historyQuery = useQuery({
+    queryKey: ['documents', 'history'],
+    queryFn: () => apiClient.listDocuments(),
+  });
+
+  const profilesQuery = useQuery({
+    queryKey: ['profiles'],
+    queryFn: () => apiClient.listProfiles(),
+  });
+
+  const snippetsQuery = useQuery({
+    queryKey: ['documents', 'snippets'],
+    queryFn: () => apiClient.listSnippets(),
+  });
+
+  const saveProgress = useMutation({
+    mutationFn: (payload: Parameters<typeof apiClient.saveDocumentProgress>[0]) =>
+      apiClient.saveDocumentProgress(payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['documents', 'history'] });
+    },
+  });
+
+  const player = useDocumentPlayer({
+    session,
+    profileId,
+    rate,
+    volume,
+    onError: (message) => {
+      toast({ title: t('documents.errorTitle'), description: message, variant: 'destructive' });
+    },
+    onProgress: (sentenceIndex, offsetMs) => {
+      if (progressTimer.current !== null) return;
+      progressTimer.current = window.setTimeout(() => {
+        progressTimer.current = null;
+        if (!session) return;
+        saveProgress.mutate({
+          doc_id: session.doc_id,
+          sentence_index: Math.max(0, sentenceIndex),
+          offset_ms: offsetMs,
+          rate,
+          volume,
+          profile_id: profileId,
+          customized: true,
+        });
+      }, 1200);
+    },
+  });
+
+  useEffect(() => {
+    const profiles = profilesQuery.data;
+    if (!profiles || profiles.length === 0) return;
+    const cloned = profiles.find((profile) => profile.voice_type === 'cloned') ?? profiles[0];
+    if (!profileId) setProfileId(cloned.id);
+  }, [profileId, profilesQuery.data]);
+
+  const openDocument = useCallback(
+    async (path: string) => {
+      try {
+        const opened = await apiClient.extractDocument(path);
+        setSession(opened);
+        player.stop();
+
+        const record = historyQuery.data?.find((item) => item.doc_id === opened.doc_id);
+        if (record) {
+          setRate(record.rate ?? 1);
+          setVolume(record.volume ?? 1);
+          if (record.profile_id) setProfileId(record.profile_id);
+          if (record.sentence_index > 0) {
+            await player.seekToSentence(record.sentence_index, { play: false });
+          }
+        }
+      } catch (error) {
+        toast({
+          title: t('documents.errorTitle'),
+          description: error instanceof Error ? error.message : String(error),
+          variant: 'destructive',
+        });
+      }
+    },
+    [historyQuery.data, player, t, toast],
+  );
+
+  const pickDocument = useCallback(async () => {
+    if (!platform.metadata.isTauri) return;
+    try {
+      const selected = await open({
+        multiple: false,
+        directory: false,
+        filters: [{ name: t('documents.fileFilter'), extensions: DOCUMENT_EXTENSIONS }],
+      });
+      const path = Array.isArray(selected) ? selected[0] : selected;
+      if (path) await openDocument(path);
+    } catch (error) {
+      toast({
+        title: t('documents.errorTitle'),
+        description: error instanceof Error ? error.message : String(error),
+        variant: 'destructive',
+      });
+    }
+  }, [openDocument, platform.metadata.isTauri, t, toast]);
+
+  const groupedSnippets = useMemo(() => {
+    const groups = new Map<string, Snippet[]>();
+    for (const snippet of snippetsQuery.data ?? []) {
+      const list = groups.get(snippet.source_title) ?? [];
+      list.push(snippet);
+      groups.set(snippet.source_title, list);
+    }
+    return [...groups.entries()];
+  }, [snippetsQuery.data]);
+
+  const captureSnippet = useCallback(async () => {
+    if (!session || !snippetRange) return;
+    try {
+      await apiClient.createSnippet({
+        doc_id: session.doc_id,
+        start_sentence: snippetRange.start,
+        end_sentence: snippetRange.end,
+        start_ms: 0,
+        end_ms: 0,
+        voice_profile: profileId,
+        rate,
+      });
+      setSnippetRange(null);
+      setSnippetOpen(false);
+      void queryClient.invalidateQueries({ queryKey: ['documents', 'snippets'] });
+      toast({ title: t('documents.snippetSaved') });
+    } catch (error) {
+      toast({
+        title: t('documents.errorTitle'),
+        description: error instanceof Error ? error.message : String(error),
+        variant: 'destructive',
+      });
+    }
+  }, [profileId, queryClient, rate, session, snippetRange, t, toast]);
+
+  const forgetDocument = useCallback(
+    async (docId: string) => {
+      await apiClient.forgetDocument(docId);
+      void queryClient.invalidateQueries({ queryKey: ['documents', 'history'] });
+    },
+    [queryClient],
+  );
+
+  const deleteSnippet = useCallback(
+    async (snippetId: string) => {
+      await apiClient.deleteSnippet(snippetId);
+      void queryClient.invalidateQueries({ queryKey: ['documents', 'snippets'] });
+    },
+    [queryClient],
+  );
+
+  const activeSentence = player.activeSentence;
+  const totalSentences = session?.sentences.length ?? 0;
+
+  return (
+    <div className="flex h-full min-h-0">
+      <aside className="flex w-[300px] shrink-0 flex-col gap-4 overflow-y-auto border-r border-border pr-4">
+        <div className="flex items-center justify-between pt-2">
+          <h2 className="px-1 text-lg font-bold">{t('documents.title')}</h2>
+          <Button size="sm" variant="secondary" onClick={pickDocument}>
+            <FileText className="mr-1.5 h-4 w-4" />
+            {t('documents.open')}
+          </Button>
+        </div>
+
+        <section>
+          <h3 className="px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
+            {t('documents.history')}
+          </h3>
+          {(historyQuery.data ?? []).length === 0 ? (
+            <p className="px-1 text-sm text-muted-foreground/70">{t('documents.emptyHistory')}</p>
+          ) : (
+            <ul className="space-y-1">
+              {(historyQuery.data ?? []).map((record) => (
+                <li key={record.doc_id} className="group flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => void openDocument(record.path)}
+                    className={cn(
+                      'flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
+                      session?.doc_id === record.doc_id
+                        ? 'bg-accent/15 text-foreground'
+                        : 'text-foreground/80 hover:bg-foreground/[0.06]',
+                    )}
+                  >
+                    <BookOpen className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1 truncate">{record.title}</span>
+                    {record.sentence_index > 0 && (
+                      <Badge variant="secondary" className="shrink-0 text-[10px]">
+                        {formatClock(record.offset_ms)}
+                      </Badge>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t('documents.forget')}
+                    onClick={() => void forgetDocument(record.doc_id)}
+                    className="shrink-0 rounded p-1.5 text-muted-foreground/50 opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section>
+          <h3 className="px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
+            {t('documents.snippets')}
+          </h3>
+          {groupedSnippets.length === 0 ? (
+            <p className="px-1 text-sm text-muted-foreground/70">{t('documents.emptySnippets')}</p>
+          ) : (
+            <ul className="space-y-2">
+              {groupedSnippets.map(([title, items]) => (
+                <li key={title}>
+                  <p className="px-1 pb-1 text-xs font-medium text-muted-foreground/80">{title}</p>
+                  <ul className="space-y-0.5">
+                    {items.map((snippet) => (
+                      <li key={snippet.id} className="group flex items-start gap-1">
+                        <button
+                          type="button"
+                          onClick={() => void deleteSnippet(snippet.id)}
+                          className="shrink-0 rounded p-1.5 text-muted-foreground/40 opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+                          aria-label={t('documents.deleteSnippet')}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                        <span className="min-w-0 flex-1 truncate px-1 py-1 text-xs text-foreground/70">
+                          {snippet.preview}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </aside>
+
+      <section className="flex min-w-0 flex-1 flex-col">
+        {!session ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-muted-foreground">
+            <BookOpen className="h-10 w-10 opacity-40" />
+            <p className="text-sm">{t('documents.emptyState')}</p>
+            <Button variant="secondary" onClick={pickDocument}>
+              {t('documents.chooseFile')}
+            </Button>
+          </div>
+        ) : (
+          <>
+            <header className="flex flex-col gap-3 border-b border-border py-4">
+              <div className="flex items-center gap-3">
+                <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{session.title}</h1>
+                <Badge variant="secondary">{session.language}</Badge>
+                <span className="text-xs text-muted-foreground">
+                  {totalSentences} {t('documents.sentences')} · {session.chunks.length}{' '}
+                  {t('documents.chunks')}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <Button
+                  size="icon"
+                  variant="secondary"
+                  onClick={() => (player.isPlaying ? player.pause() : void player.play())}
+                  disabled={player.isLoading}
+                  aria-label={player.isPlaying ? t('documents.pause') : t('documents.play')}
+                >
+                  {player.isLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : player.isPlaying ? (
+                    <Pause className="h-4 w-4" />
+                  ) : (
+                    <Play className="h-4 w-4" />
+                  )}
+                </Button>
+
+                <div className="flex items-center gap-2">
+                  <Volume2 className="h-4 w-4 text-muted-foreground" />
+                  <Slider
+                    value={[volume * 100]}
+                    min={0}
+                    max={100}
+                    step={1}
+                    className="w-20"
+                    onValueChange={([value]) => setVolume(value / 100)}
+                    aria-label={t('documents.volume')}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="w-14 text-xs text-muted-foreground">{t('documents.rate')}</span>
+                  <Slider
+                    value={[rate * 100]}
+                    min={RATE_MIN * 100}
+                    max={RATE_MAX * 100}
+                    step={RATE_STEP * 100}
+                    className="w-28"
+                    onValueChange={([value]) => setRate(value / 100)}
+                    aria-label={t('documents.rate')}
+                  />
+                  <span className="w-10 text-xs tabular-nums text-muted-foreground">
+                    {rate.toFixed(2)}×
+                  </span>
+                </div>
+
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    if (activeSentence < 0) return;
+                    setSnippetRange({ start: activeSentence, end: activeSentence });
+                    setSnippetOpen(true);
+                  }}
+                >
+                  <Scissors className="mr-1.5 h-4 w-4" />
+                  {t('documents.captureSnippet')}
+                </Button>
+              </div>
+            </header>
+
+            <div className="min-h-0 flex-1 overflow-y-auto px-2 py-4">
+              <DocumentText
+                sentences={session.sentences}
+                activeSentence={activeSentence}
+                onSelectSentence={(index) => void player.seekToSentence(index)}
+                className="mx-auto max-w-[760px] text-[15px]"
+              />
+            </div>
+
+            {snippetOpen && snippetRange && (
+              <div className="flex items-center justify-between gap-3 border-t border-border py-3">
+                <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+                  {t('documents.snippetRange')}: {snippetRange.start + 1}–{snippetRange.end + 1}
+                </p>
+                <Button size="sm" variant="ghost" onClick={() => setSnippetOpen(false)}>
+                  {t('common.cancel')}
+                </Button>
+                <Button size="sm" onClick={() => void captureSnippet()}>
+                  {t('documents.saveSnippet')}
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

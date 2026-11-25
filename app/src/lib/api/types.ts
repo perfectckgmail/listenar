@@ -587,3 +587,125 @@ export interface CloudStatus {
   connected_at: string | null;
   dashboard_url: string;
 }
+
+/* ─── Document reading ─────────────────────────────────────────────────── */
+
+export interface DocumentSentence {
+  index: number;
+  paragraph_index: number;
+  chunk_index: number;
+  /** What the engine speaks. */
+  text: string;
+  /** The original wording, kept so the reader shows the source faithfully. */
+  display_text: string;
+  language: string;
+  weight: number;
+  /** Block kind: heading, paragraph, list_item or quote. */
+  kind: string;
+  /** Heading depth (1-6); zero for other kinds. */
+  level: number;
+}
+
+export interface DocumentChunk {
+  index: number;
+  first_sentence: number;
+  last_sentence: number;
+  text: string;
+  language: string;
+  weight: number;
+}
+
+export interface DocumentOutlineEntry {
+  level: number;
+  title: string;
+  sentence_index: number;
+}
+
+export interface DocumentSession {
+  doc_id: string;
+  path: string;
+  title: string;
+  language: string;
+  sentences: DocumentSentence[];
+  chunks: DocumentChunk[];
+  outline: DocumentOutlineEntry[];
+  total_weight: number;
+  char_count: number;
+}
+
+export interface DocumentSentenceTiming {
+  index: number;
+  start_ms: number;
+  end_ms: number;
+}
+
+/** A synthesized chunk: the audio plus where each sentence sits inside it. */
+export interface DocumentChunkAudio {
+  chunkIndex: number;
+  durationMs: number;
+  sampleRate: number;
+  timings: DocumentSentenceTiming[];
+  buffer: AudioBuffer;
+}
+
+export interface DocumentRecord {
+  doc_id: string;
+  path: string;
+  title: string;
+  language: string;
+  sentence_index: number;
+  offset_ms: number;
+  total_duration_ms: number;
+  profile_id?: string | null;
+  rate?: number | null;
+  pitch?: number | null;
+  volume?: number | null;
+  customized: boolean;
+  last_opened_at: string;
+}
+
+export interface DocumentProgressUpdate {
+  doc_id: string;
+  sentence_index?: number;
+  offset_ms?: number;
+  total_duration_ms?: number;
+  profile_id?: string | null;
+  rate?: number | null;
+  pitch?: number | null;
+  volume?: number | null;
+  customized?: boolean | null;
+}
+
+export interface Snippet {
+  id: string;
+  doc_id?: string | null;
+  source_title: string;
+  file_path: string;
+  start_sentence: number;
+  end_sentence: number;
+  start_ms: number;
+  end_ms: number;
+  title: string;
+  preview: string;
+  voice_profile?: string | null;
+  rate?: number | null;
+  created_at: string;
+}
+
+export interface SnippetCreateRequest {
+  doc_id: string;
+  start_sentence: number;
+  end_sentence: number;
+  start_ms: number;
+  end_ms: number;
+  voice_profile?: string | null;
+  rate?: number | null;
+}
+
+export interface DocumentHistoryResponse {
+  documents: DocumentRecord[];
+}
+
+export interface SnippetListResponse {
+  snippets: Snippet[];
+}

@@ -55,6 +55,14 @@ import type {
   MCPClientBindingUpsert,
   CloudLoginStartResponse,
   CloudStatus,
+  DocumentHistoryResponse,
+  DocumentProgressUpdate,
+  DocumentRecord,
+  DocumentSentenceTiming,
+  DocumentSession,
+  Snippet,
+  SnippetCreateRequest,
+  SnippetListResponse,
 } from './types';
 
 function formatErrorDetail(detail: unknown, fallback: string): string {
@@ -961,6 +969,105 @@ class ApiClient {
 
   async disconnectCloud(): Promise<CloudStatus> {
     return this.request<CloudStatus>('/cloud/disconnect', { method: 'POST' });
+  }
+
+  // Documents
+  async extractDocument(path: string): Promise<DocumentSession> {
+    return this.request<DocumentSession>('/documents/extract', {
+      method: 'POST',
+      body: JSON.stringify({ path }),
+    });
+  }
+
+  /**
+   * Synthesize one chunk of a document.
+   *
+   * The response body is the chunk's audio; the sentence timings travel in
+   * the X-Voicebox-Timings header so the reader can highlight while the
+   * audio plays instead of waiting for the whole document.
+   */
+  async speakChunk(data: {
+    doc_id: string;
+    chunk_index: number;
+    profile_id?: string | null;
+    engine?: string | null;
+    model_size?: string | null;
+    language?: string | null;
+    pitch?: number | null;
+  }): Promise<{ blob: Blob; timings: DocumentSentenceTiming[]; durationMs: number; chunkIndex: number }> {
+    const url = `${this.getBaseUrl()}/documents/speak`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({
+        detail: response.statusText,
+      }));
+      throw new Error(formatErrorDetail(error.detail, `HTTP error! status: ${response.status}`));
+    }
+
+    const rawTimings = response.headers.get('X-Voicebox-Timings');
+    let timings: DocumentSentenceTiming[] = [];
+    if (rawTimings) {
+      try {
+        timings = JSON.parse(rawTimings) as DocumentSentenceTiming[];
+      } catch {
+        timings = [];
+      }
+    }
+
+    return {
+      blob: await response.blob(),
+      timings,
+      durationMs: Number(response.headers.get('X-Voicebox-Duration-Ms') ?? 0),
+      chunkIndex: Number(response.headers.get('X-Voicebox-Chunk-Index') ?? data.chunk_index),
+    };
+  }
+
+  async listDocuments(): Promise<DocumentRecord[]> {
+    const response = await this.request<DocumentHistoryResponse>('/documents/history');
+    return response.documents;
+  }
+
+  async saveDocumentProgress(data: DocumentProgressUpdate): Promise<DocumentRecord> {
+    return this.request<DocumentRecord>('/documents/progress', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async forgetDocument(docId: string): Promise<void> {
+    await this.request<{ deleted: boolean }>(`/documents/history/${docId}`, { method: 'DELETE' });
+  }
+
+  async createSnippet(data: SnippetCreateRequest): Promise<Snippet> {
+    return this.request<Snippet>('/documents/snippets', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async listSnippets(docId?: string): Promise<Snippet[]> {
+    const query = docId ? `?doc_id=${encodeURIComponent(docId)}` : '';
+    const response = await this.request<SnippetListResponse>(`/documents/snippets${query}`);
+    return response.snippets;
+  }
+
+  async readSnippet(snippetId: string): Promise<string> {
+    const url = `${this.getBaseUrl()}/documents/snippets/${snippetId}`;
+    const response = await fetch(url);
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: response.statusText }));
+      throw new Error(formatErrorDetail(error.detail, `HTTP error! status: ${response.status}`));
+    }
+    return response.text();
+  }
+
+  async deleteSnippet(snippetId: string): Promise<void> {
+    await this.request<{ deleted: boolean }>(`/documents/snippets/${snippetId}`, { method: 'DELETE' });
   }
 }
 

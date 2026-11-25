@@ -11,6 +11,7 @@ and a model config registry that eliminates per-engine dispatch maps.
 # unconditional HuggingFace metadata call that otherwise raises on
 # HF_HUB_OFFLINE=1 and on network failures.
 from ..utils import hf_offline_patch  # noqa: F401
+from ..utils import hf_mirror  # noqa: F401
 
 import asyncio
 import logging

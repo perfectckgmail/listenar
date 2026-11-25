@@ -20,7 +20,8 @@
     "audio": "音频",
     "models": "模型",
     "settings": "设置",
-    "updateBadge": "更新"
+    "updateBadge": "更新",
+    "documents": "文档"
   },
   "captures": {
     "title": "捕获",
@@ -1278,5 +1279,29 @@
     "retry": "重试",
     "retrying": "正在重试…",
     "openSettings": "打开隐私设置"
+  },
+  "documents": {
+    "title": "文档",
+    "open": "打开",
+    "history": "最近阅读",
+    "emptyHistory": "还没有读过文档。",
+    "snippets": "片段",
+    "emptySnippets": "还没有保存片段。",
+    "emptyState": "打开一个文档开始朗读。",
+    "chooseFile": "选择文件",
+    "fileFilter": "文档",
+    "sentences": "句",
+    "chunks": "段",
+    "play": "播放",
+    "pause": "暂停",
+    "rate": "语速",
+    "volume": "音量",
+    "captureSnippet": "截取片段",
+    "snippetRange": "句子",
+    "saveSnippet": "保存",
+    "snippetSaved": "片段已保存",
+    "forget": "从历史中移除",
+    "deleteSnippet": "删除片段",
+    "errorTitle": "出了点问题"
   }
 }

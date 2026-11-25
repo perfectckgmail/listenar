@@ -184,6 +184,8 @@ def build_session(path: str, markdown: str, doc_id: str | None = None) -> Docume
                     display_text=display,
                     language=language,
                     weight=sentence_weight(spoken, language),
+                    kind=block.kind,
+                    level=block.level,
                 )
             )
             if document_language == "mixed" and language != "mixed":

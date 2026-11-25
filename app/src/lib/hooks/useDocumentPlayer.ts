@@ -1,0 +1,438 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { apiClient } from '@/lib/api/client';
+import type { DocumentSentenceTiming, DocumentSession } from '@/lib/api/types';
+
+interface ChunkAudio {
+  buffer: AudioBuffer;
+  timings: DocumentSentenceTiming[];
+  durationMs: number;
+}
+
+interface ScheduledChunk {
+  chunkIndex: number;
+  /** Audio-context time the chunk starts at. */
+  startTime: number;
+  /** Seconds into the chunk where playback actually began. */
+  offsetSeconds: number;
+  timings: DocumentSentenceTiming[];
+  duration: number;
+}
+
+export interface DocumentPlayerOptions {
+  session: DocumentSession | null;
+  profileId: string | null;
+  /** Playback speed; 1 is the voice's natural pace. */
+  rate: number;
+  volume: number;
+  onSentenceChange?: (sentenceIndex: number) => void;
+  onChunkChange?: (chunkIndex: number) => void;
+  onProgress?: (sentenceIndex: number, offsetMs: number) => void;
+  onEnded?: () => void;
+  onError?: (message: string) => void;
+}
+
+export interface DocumentPlayer {
+  isPlaying: boolean;
+  isLoading: boolean;
+  activeSentence: number;
+  activeChunk: number;
+  progressMs: number;
+  play: () => Promise<void>;
+  pause: () => void;
+  stop: () => void;
+  seekToSentence: (sentenceIndex: number, options?: { play?: boolean }) => Promise<void>;
+}
+
+/**
+ * Play a document chunk by chunk while reporting which sentence is being
+ * spoken.
+ *
+ * The engine synthesizes one chunk at a time (a paragraph), so playback is
+ * scheduled on the Web Audio clock: the next chunk is fetched while the
+ * current one plays and is scheduled to start the moment the current one
+ * ends, which keeps the reading gapless.  The sentence timings come back
+ * with the audio, so the highlight follows the voice rather than a timer.
+ */
+export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlayer {
+  const { session, rate, volume } = options;
+
+  const contextRef = useRef<AudioContext | null>(null);
+  const cacheRef = useRef<Map<number, ChunkAudio>>(new Map());
+  const pendingRef = useRef<Map<number, Promise<ChunkAudio>>>(new Map());
+  const sourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const gainRef = useRef<GainNode | null>(null);
+  const scheduledRef = useRef<ScheduledChunk | null>(null);
+  const frameRef = useRef<number | null>(null);
+  const playingRef = useRef(false);
+  const pausePositionRef = useRef<{ chunkIndex: number; offsetSeconds: number } | null>(null);
+  const generationRef = useRef(0);
+  const activeSentenceRef = useRef(-1);
+  const activeDocIdRef = useRef<string | null>(null);
+
+  // Scheduling and advancing call each other; the refs break the cycle so
+  // neither callback has to be declared before the other.
+  const scheduleRef = useRef<
+    (chunkIndex: number, atTime: number, offsetSeconds?: number) => ScheduledChunk | null
+  >(() => null);
+  const advanceRef = useRef<() => Promise<void>>(async () => {});
+
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [activeSentence, setActiveSentence] = useState(-1);
+  const [activeChunk, setActiveChunk] = useState(-1);
+  const [progressMs, setProgressMs] = useState(0);
+
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
+  const ensureContext = useCallback(() => {
+    if (!contextRef.current) {
+      const context = new AudioContext();
+      const gain = context.createGain();
+      gain.connect(context.destination);
+      contextRef.current = context;
+      gainRef.current = gain;
+    }
+    return contextRef.current;
+  }, []);
+
+  const loadChunk = useCallback(
+    async (chunkIndex: number): Promise<ChunkAudio> => {
+      const cached = cacheRef.current.get(chunkIndex);
+      if (cached) return cached;
+
+      const pending = pendingRef.current.get(chunkIndex);
+      if (pending) return pending;
+
+      const request = (async () => {
+        const currentSession = optionsRef.current.session;
+        if (!currentSession) throw new Error('No document is open.');
+
+        const result = await apiClient.speakChunk({
+          doc_id: currentSession.doc_id,
+          chunk_index: chunkIndex,
+          profile_id: optionsRef.current.profileId,
+        });
+
+        const context = ensureContext();
+        const buffer = await context.decodeAudioData(await result.blob.arrayBuffer());
+        const audio: ChunkAudio = {
+          buffer,
+          timings: result.timings,
+          durationMs: result.durationMs,
+        };
+        // A chunk that arrives after the reader moved on must not land in
+        // the new document's cache.
+        if (activeDocIdRef.current === currentSession.doc_id) {
+          cacheRef.current.set(chunkIndex, audio);
+        }
+        return audio;
+      })();
+
+      pendingRef.current.set(chunkIndex, request);
+      try {
+        return await request;
+      } finally {
+        pendingRef.current.delete(chunkIndex);
+      }
+    },
+    [ensureContext],
+  );
+
+  const stopSources = useCallback(() => {
+    if (sourceRef.current) {
+      try {
+        sourceRef.current.onended = null;
+        sourceRef.current.stop();
+      } catch {
+        // The source may already have ended; nothing left to release.
+      }
+      sourceRef.current = null;
+    }
+    if (frameRef.current !== null) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    }
+  }, []);
+
+  const reportProgress = useCallback(() => {
+    const context = contextRef.current;
+    const scheduled = scheduledRef.current;
+    if (!context || !scheduled) return;
+
+    const elapsed = context.currentTime - scheduled.startTime;
+    if (elapsed < 0) return;
+
+    const localMs = Math.min(elapsed * 1000 * rate, scheduled.duration * 1000);
+    setProgressMs(localMs);
+
+    const timings = scheduled.timings;
+    let sentence = timings.length ? timings[timings.length - 1].index : -1;
+    for (const timing of timings) {
+      if (localMs >= timing.start_ms && localMs < timing.end_ms) {
+        sentence = timing.index;
+        break;
+      }
+    }
+    if (sentence >= 0 && sentence !== activeSentenceRef.current) {
+      activeSentenceRef.current = sentence;
+      setActiveSentence(sentence);
+      optionsRef.current.onSentenceChange?.(sentence);
+    }
+    optionsRef.current.onProgress?.(sentence, Math.round(localMs));
+  }, [rate]);
+
+  const scheduleChunk = useCallback(
+    (chunkIndex: number, atTime: number, offsetSeconds = 0): ScheduledChunk | null => {
+      const context = ensureContext();
+      const audio = cacheRef.current.get(chunkIndex);
+      if (!audio) return null;
+
+      const source = context.createBufferSource();
+      source.buffer = audio.buffer;
+      source.playbackRate.value = rate;
+      // A faster voice is a higher voice; detuning by the same amount keeps
+      // the pitch where the reader set it.
+      source.detune.value = -1200 * Math.log2(rate);
+
+      const gain = gainRef.current;
+      if (gain) {
+        gain.gain.value = volume;
+        source.connect(gain);
+      } else {
+        source.connect(context.destination);
+      }
+
+      const startAt = Math.max(atTime, context.currentTime);
+      source.start(startAt, offsetSeconds);
+
+      const scheduled: ScheduledChunk = {
+        chunkIndex,
+        startTime: startAt,
+        offsetSeconds,
+        timings: audio.timings,
+        duration: audio.buffer.duration,
+      };
+      scheduledRef.current = scheduled;
+      sourceRef.current = source;
+      setActiveChunk(chunkIndex);
+      optionsRef.current.onChunkChange?.(chunkIndex);
+
+      source.onended = () => {
+        if (sourceRef.current !== source) return;
+        sourceRef.current = null;
+        void advanceRef.current();
+      };
+
+      return scheduled;
+    },
+    [ensureContext, rate, volume],
+  );
+
+  const advance = useCallback(async () => {
+    const currentSession = optionsRef.current.session;
+    const scheduled = scheduledRef.current;
+    if (!currentSession || !scheduled) return;
+
+    const nextIndex = scheduled.chunkIndex + 1;
+    if (nextIndex >= currentSession.chunks.length) {
+      playingRef.current = false;
+      setIsPlaying(false);
+      optionsRef.current.onEnded?.();
+      return;
+    }
+
+    let audio = cacheRef.current.get(nextIndex);
+    if (!audio) {
+      try {
+        audio = await loadChunk(nextIndex);
+      } catch (error) {
+        playingRef.current = false;
+        setIsPlaying(false);
+        optionsRef.current.onError?.(
+          error instanceof Error ? error.message : 'Could not synthesize the next chunk.',
+        );
+        return;
+      }
+    }
+
+    // Start where the finished chunk ended so the reading has no gap.
+    const endTime = scheduled.startTime + scheduled.duration / rate;
+    scheduleRef.current(nextIndex, endTime);
+
+    void loadChunk(nextIndex + 1).catch(() => {
+      // The next chunk is prefetched opportunistically; failing here only
+      // costs a small pause later.
+    });
+  }, [loadChunk, rate]);
+
+  const startTicking = useCallback(() => {
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    const tick = () => {
+      if (!playingRef.current) return;
+      reportProgress();
+      frameRef.current = requestAnimationFrame(tick);
+    };
+    frameRef.current = requestAnimationFrame(tick);
+  }, [reportProgress]);
+
+  const play = useCallback(async () => {
+    const currentSession = optionsRef.current.session;
+    if (!currentSession || currentSession.chunks.length === 0) return;
+
+    const context = ensureContext();
+    if (context.state === 'suspended') await context.resume();
+
+    const generation = generationRef.current + 1;
+    generationRef.current = generation;
+
+    const resumePoint = pausePositionRef.current;
+    const chunkIndex = resumePoint?.chunkIndex ?? 0;
+    const offsetSeconds = resumePoint?.offsetSeconds ?? 0;
+
+    setIsLoading(true);
+    try {
+      await loadChunk(chunkIndex);
+      if (generationRef.current !== generation) return;
+
+      stopSources();
+      scheduledRef.current = null;
+      scheduleRef.current(chunkIndex, context.currentTime + 0.06, offsetSeconds);
+      playingRef.current = true;
+      setIsPlaying(true);
+      pausePositionRef.current = null;
+
+      void loadChunk(chunkIndex + 1).catch(() => {
+        // Prefetching is best-effort.
+      });
+
+      startTicking();
+    } catch (error) {
+      playingRef.current = false;
+      setIsPlaying(false);
+      optionsRef.current.onError?.(
+        error instanceof Error ? error.message : 'Could not synthesize this part of the document.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [ensureContext, loadChunk, startTicking, stopSources]);
+
+  const pause = useCallback(() => {
+    const scheduled = scheduledRef.current;
+    const context = contextRef.current;
+    if (scheduled && context) {
+      const elapsed = Math.max(0, context.currentTime - scheduled.startTime);
+      pausePositionRef.current = {
+        chunkIndex: scheduled.chunkIndex,
+        offsetSeconds: scheduled.offsetSeconds + elapsed * rate,
+      };
+    }
+    playingRef.current = false;
+    setIsPlaying(false);
+    stopSources();
+  }, [rate, stopSources]);
+
+  const stop = useCallback(() => {
+    playingRef.current = false;
+    pausePositionRef.current = null;
+    setIsPlaying(false);
+    stopSources();
+    scheduledRef.current = null;
+    activeSentenceRef.current = -1;
+    setActiveSentence(-1);
+    setActiveChunk(-1);
+    setProgressMs(0);
+  }, [stopSources]);
+
+  const seekToSentence = useCallback(
+    async (sentenceIndex: number, seekOptions: { play?: boolean } = {}) => {
+      const currentSession = optionsRef.current.session;
+      if (!currentSession) return;
+
+      const sentence = currentSession.sentences.find((item) => item.index === sentenceIndex);
+      if (!sentence) return;
+
+      const chunk = currentSession.chunks[sentence.chunk_index];
+      if (!chunk) return;
+
+      const wasPlaying = playingRef.current;
+      playingRef.current = false;
+      stopSources();
+
+      const generation = generationRef.current + 1;
+      generationRef.current = generation;
+
+      setIsLoading(true);
+      try {
+        const audio = await loadChunk(chunk.index);
+        if (generationRef.current !== generation) return;
+
+        const timing = audio.timings.find((item) => item.index === sentenceIndex);
+        const offsetSeconds = timing ? timing.start_ms / 1000 : 0;
+
+        scheduledRef.current = null;
+        pausePositionRef.current = { chunkIndex: chunk.index, offsetSeconds };
+        activeSentenceRef.current = sentenceIndex;
+        setActiveSentence(sentenceIndex);
+
+        if (seekOptions.play ?? wasPlaying) {
+          const context = ensureContext();
+          if (context.state === 'suspended') await context.resume();
+          scheduleRef.current(chunk.index, context.currentTime + 0.06, offsetSeconds);
+          playingRef.current = true;
+          setIsPlaying(true);
+          startTicking();
+        }
+      } catch (error) {
+        optionsRef.current.onError?.(
+          error instanceof Error ? error.message : 'Could not synthesize that part of the document.',
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [ensureContext, loadChunk, startTicking, stopSources],
+  );
+
+  useEffect(() => {
+    scheduleRef.current = scheduleChunk;
+    advanceRef.current = advance;
+  }, [advance, scheduleChunk]);
+
+  const docId = session?.doc_id;
+
+  useEffect(() => {
+    activeDocIdRef.current = docId ?? null;
+    cacheRef.current.clear();
+    pendingRef.current.clear();
+    stopSources();
+    scheduledRef.current = null;
+    playingRef.current = false;
+    pausePositionRef.current = null;
+    activeSentenceRef.current = -1;
+    setActiveSentence(-1);
+    setActiveChunk(-1);
+    setProgressMs(0);
+    setIsPlaying(false);
+  }, [docId, stopSources]);
+
+  useEffect(() => {
+    return () => {
+      stopSources();
+      void contextRef.current?.close();
+    };
+  }, [stopSources]);
+
+  return {
+    isPlaying,
+    isLoading,
+    activeSentence,
+    activeChunk,
+    progressMs,
+    play,
+    pause,
+    stop,
+    seekToSentence,
+  };
+}
