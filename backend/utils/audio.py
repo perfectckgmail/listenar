@@ -110,6 +110,108 @@ def save_audio(
         raise OSError(f"Failed to save audio to {path}: {e}") from e
 
 
+def detect_speech_span(
+    audio: np.ndarray,
+    sample_rate: int = 24000,
+    frame_ms: int = 20,
+    floor_db: float = -40.0,
+    relative_db: float = -25.0,
+) -> tuple[float, float]:
+    """
+    Locate the speech region of a recording.
+
+    A frame counts as speech when its energy is above either an absolute floor
+    or a level relative to the loudest frame of the clip.  The relative rule is
+    what separates room tone from speech: real room tone sits well below the
+    speech level, while a quiet syllable stays within a few dB of it.
+
+    Args:
+        audio: Input audio array (mono float32)
+        sample_rate: Sample rate in Hz
+        frame_ms: Frame size for RMS energy calculation
+        floor_db: Absolute energy floor in dBFS below which a frame is silence
+        relative_db: Energy below the loudest frame, in dB, that still counts as speech
+
+    Returns:
+        ``(start_seconds, end_seconds)`` of the speech region.  The whole clip
+        is returned when no frame qualifies.
+    """
+    frame_len = int(sample_rate * frame_ms / 1000)
+    total_seconds = len(audio) / sample_rate if sample_rate else 0.0
+    if frame_len == 0 or len(audio) < frame_len:
+        return 0.0, total_seconds
+
+    n_frames = len(audio) // frame_len
+    rms = np.array(
+        [
+            np.sqrt(np.mean(audio[i * frame_len : (i + 1) * frame_len] ** 2))
+            for i in range(n_frames)
+        ]
+    )
+
+    peak = float(rms.max())
+    if peak <= 0:
+        return 0.0, total_seconds
+
+    threshold = max(10 ** (floor_db / 20), peak * 10 ** (relative_db / 20))
+    speech_frames = np.where(rms >= threshold)[0]
+    if len(speech_frames) == 0:
+        return 0.0, total_seconds
+
+    seconds_per_frame = frame_len / sample_rate
+    return float(speech_frames[0]) * seconds_per_frame, float(speech_frames[-1] + 1) * seconds_per_frame
+
+
+def trim_speech_edges(
+    audio: np.ndarray,
+    sample_rate: int = 24000,
+    frame_ms: int = 20,
+    floor_db: float = -40.0,
+    relative_db: float = -25.0,
+    leading_margin_s: float = 0.25,
+    trailing_margin_s: float = 0.05,
+) -> tuple[np.ndarray, float]:
+    """
+    Cut the silence that surrounds the speech of a recording.
+
+    Whisper keeps decoding after the speaker stops and starts hallucinating in
+    the leftover silence.  Removing that silence before transcription removes
+    the room the hallucination happens in.
+
+    Args:
+        audio: Input audio array (mono float32)
+        sample_rate: Sample rate in Hz
+        frame_ms: Frame size for RMS energy calculation
+        floor_db: Absolute energy floor in dBFS below which a frame is silence
+        relative_db: Energy below the loudest frame, in dB, that still counts as speech
+        leading_margin_s: Silence to keep before the first speech frame
+        trailing_margin_s: Silence to keep after the last speech frame
+
+    Returns:
+        Tuple of the trimmed audio and the end of the speech inside it, in
+        seconds measured from the start of the trimmed audio.
+    """
+    if len(audio) == 0:
+        return audio, 0.0
+
+    start, end = detect_speech_span(
+        audio,
+        sample_rate=sample_rate,
+        frame_ms=frame_ms,
+        floor_db=floor_db,
+        relative_db=relative_db,
+    )
+
+    start_index = max(0, int((start - leading_margin_s) * sample_rate))
+    end_index = min(len(audio), int((end + trailing_margin_s) * sample_rate))
+    if end_index <= start_index:
+        return audio, len(audio) / sample_rate
+
+    trimmed = audio[start_index:end_index]
+    speech_end = max(0.0, (end - start_index / sample_rate))
+    return trimmed, speech_end
+
+
 def has_tts_runaway(
     audio: np.ndarray,
     sample_rate: int = 24000,

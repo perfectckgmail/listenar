@@ -343,6 +343,66 @@ class MLXTTSBackend:
         return audio, sample_rate
 
 
+def _extract_transcript(result, model, speech_end: float | None = None) -> str:
+    """
+    Turn a raw Whisper result into text a person can use.
+
+    Whisper leaks its own control tokens into the decoded text (``<|zh|>``,
+    ``【``, ``】``) and, once it starts hallucinating, repeats a phrase until
+    the clip ends.  Both are cleaned up here.
+
+    Args:
+        result: Whatever ``model.generate`` returned
+        model: The loaded Whisper model, used for its tokenizer
+        speech_end: End of the real speech in the audio, in seconds.  Anything
+            the model produced past that point is a hallucination.
+
+    Returns:
+        Cleaned transcript text
+    """
+    from ..services.transcription_cleanup import (
+        clean_transcript,
+        control_token_ids,
+        decode_tokens,
+        filter_tokens_by_time,
+    )
+
+    raw = ""
+    segments = None
+    if isinstance(result, str):
+        raw = result
+    elif isinstance(result, dict):
+        raw = result.get("text", "") or ""
+        segments = result.get("segments")
+    elif hasattr(result, "text"):
+        raw = getattr(result, "text", "") or ""
+        segments = getattr(result, "segments", None)
+    else:
+        raw = str(result)
+
+    # Decoding the segment tokens ourselves is the only way to drop the
+    # control tokens: the tokenizer decodes them into the text as-is.
+    text = ""
+    if segments:
+        try:
+            tokenizer = model.get_tokenizer().hf_tokenizer
+            token_ids = []
+            for segment in segments:
+                for token_id in segment.get("tokens") or []:
+                    token_ids.append(int(token_id))
+            if speech_end is not None:
+                timestamp_begin = tokenizer.convert_tokens_to_ids("<|0.00|>")
+                token_ids = filter_tokens_by_time(token_ids, timestamp_begin, speech_end)
+            text = decode_tokens(tokenizer, token_ids, control_token_ids(tokenizer))
+        except Exception as exc:
+            logger.debug("Could not re-decode Whisper tokens: %s", exc)
+
+    if not text:
+        text = raw
+
+    return clean_transcript(text)
+
+
 class MLXSTTBackend:
     """MLX-based STT backend using mlx-audio Whisper."""
 
@@ -411,6 +471,7 @@ class MLXSTTBackend:
         audio_path: str,
         language: Optional[str] = None,
         model_size: Optional[str] = None,
+        speech_end: float | None = None,
     ) -> str:
         """
         Transcribe audio to text.
@@ -419,6 +480,9 @@ class MLXSTTBackend:
             audio_path: Path to audio file
             language: Optional language hint
             model_size: Optional model size override
+            speech_end: End of the real speech in the audio, in seconds.
+                Content the model produced past that point is a hallucination
+                and gets dropped.
 
         Returns:
             Transcribed text
@@ -435,20 +499,22 @@ class MLXSTTBackend:
                 if language:
                     decode_options["language"] = language
 
+                # Whisper feeds its own previous output back in as the prompt
+                # for the next window.  That is what makes it get stuck in a
+                # repetition loop, and on a short clip it turns the tail of
+                # the recording into the same phrase over and over.
+                decode_options["condition_on_previous_text"] = False
+                # Only try the greedy decode and one mild retry.  The default
+                # ladder goes up to temperature 1.0, and sampling that hot on
+                # a quiet tail produces fluent-looking nonsense.
+                decode_options["temperature"] = (0.0, 0.2)
+
                 # Inference runs with the process's default HF_HUB_OFFLINE
                 # state — see the comment in MLXTTSBackend.generate for the
                 # regression this revert fixes (issue #462).
                 result = model.generate(str(audio_path), **decode_options)
 
-                # Extract text from result
-                if isinstance(result, str):
-                    return result.strip()
-                elif isinstance(result, dict):
-                    return result.get("text", "").strip()
-                elif hasattr(result, "text"):
-                    return result.text.strip()
-                else:
-                    return str(result).strip()
+                return _extract_transcript(result, model, speech_end)
             finally:
                 # Drop the local binding here, inside the frame a propagating
                 # traceback would keep alive, so the caller's drain can

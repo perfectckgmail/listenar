@@ -160,9 +160,14 @@ class STTBackend(Protocol):
         audio_path: str,
         language: Optional[str] = None,
         model_size: Optional[str] = None,
+        speech_end: float | None = None,
     ) -> str:
         """
         Transcribe audio to text.
+
+        ``speech_end`` is the end of the real speech in the audio, in seconds.
+        Whisper keeps decoding past that point and starts hallucinating, so
+        anything the model produces beyond it gets dropped.
 
         Returns:
             Transcribed text

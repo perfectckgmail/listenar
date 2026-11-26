@@ -324,6 +324,7 @@ class PyTorchSTTBackend:
         audio_path: str,
         language: Optional[str] = None,
         model_size: Optional[str] = None,
+        speech_end: float | None = None,
     ) -> str:
         """
         Transcribe audio to text.
@@ -332,6 +333,10 @@ class PyTorchSTTBackend:
             audio_path: Path to audio file
             language: Optional language hint
             model_size: Optional model size override
+            speech_end: End of the real speech in the audio, in seconds.
+                The PyTorch backend cannot cut the transcript at that point, so
+                it is only used to keep the argument compatible with the MLX
+                backend.
 
         Returns:
             Transcribed text
@@ -400,7 +405,12 @@ class PyTorchSTTBackend:
                 skip_special_tokens=True,
             )[0]
 
-            return transcription.strip()
+            # Whisper repeats itself once it starts hallucinating on the
+            # silence at the end of a recording.  Collapse those loops so the
+            # user gets the sentence they actually spoke.
+            from ..services.transcription_cleanup import clean_transcript
+
+            return clean_transcript(transcription)
 
         # Run blocking transcription in thread pool
         return await asyncio.to_thread(_transcribe_sync)
