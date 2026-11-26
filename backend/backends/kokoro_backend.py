@@ -22,6 +22,8 @@ from typing import Optional
 
 import numpy as np
 
+from ..utils.espeak_setup import ensure_espeak_data_path
+from ..utils.language_runs import split_language_runs
 from . import TTSBackend
 from .base import (
     get_torch_device,
@@ -186,6 +188,13 @@ class KokoroTTSBackend:
         if kokoro_lang not in self._pipelines:
             from kokoro import KPipeline
 
+            # The English pipeline needs espeak-ng as a fallback for words the
+            # CMU lexicon does not know.  espeak-ng aborts the process when it
+            # cannot locate its data directory, so make sure it can before the
+            # pipeline is built.
+            if kokoro_lang in ("a", "b"):
+                ensure_espeak_data_path()
+
             # Create pipeline with our existing model (no redundant model loading)
             self._pipelines[kokoro_lang] = KPipeline(
                 lang_code=kokoro_lang,
@@ -264,6 +273,50 @@ class KokoroTTSBackend:
 
         voice_name = voice_prompt.get("preset_voice_id") or voice_prompt.get("kokoro_voice") or KOKORO_DEFAULT_VOICE
 
+        runs = split_language_runs(text)
+        if len({run_language for _run_text, run_language in runs}) > 1:
+            # Chinese and English in the same chunk: a single misaki G2P pass
+            # cannot read both, so every run is synthesized with the pipeline
+            # of its own language and the clips are concatenated afterwards.
+            return await self._generate_mixed(runs, voice_name, seed)
+
+        if language not in LANG_CODE_MAP:
+            # "auto" (or an unknown code): use the language found in the text,
+            # otherwise a Chinese chunk would be read with the English rules.
+            language = runs[0][1] if runs else "en"
+
+        return await self._generate_single(text, language, voice_name, seed)
+
+    async def _generate_mixed(
+        self,
+        runs: list[tuple[str, str]],
+        voice_name: str,
+        seed: str | None,
+    ) -> tuple[np.ndarray, int]:
+        """Synthesize each language run separately and join the clips."""
+        clips: list[np.ndarray] = []
+        sample_rate = KOKORO_SAMPLE_RATE
+
+        for index, (run_text, run_language) in enumerate(runs):
+            if not run_text.strip():
+                continue
+            run_seed = seed + index if seed is not None else None
+            logger.info("Mixed-language run %d/%d (%s): %r", index + 1, len(runs), run_language, run_text[:40])
+            audio, sample_rate = await self._generate_single(run_text, run_language, voice_name, run_seed)
+            clips.append(np.asarray(audio, dtype=np.float32))
+
+        if not clips:
+            return np.zeros(KOKORO_SAMPLE_RATE, dtype=np.float32), KOKORO_SAMPLE_RATE
+
+        return np.concatenate(clips).astype(np.float32), sample_rate
+
+    async def _generate_single(
+        self,
+        text: str,
+        language: str,
+        voice_name: str,
+        seed: str | None,
+    ) -> tuple[np.ndarray, int]:
         def _generate_sync():
             import torch
 

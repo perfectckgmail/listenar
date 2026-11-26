@@ -251,6 +251,23 @@ LLM_ENGINES = {
     "qwen_llm": "Qwen3 LLM",
 }
 
+# Engines that accept the "auto" language: the model runs its own
+# grapheme-to-phoneme conversion and detects the language of every part of
+# the text on its own, so a mixed Chinese/English chunk can be sent in one
+# piece instead of being cut into per-language runs.
+AUTO_LANGUAGE_ENGINES = frozenset(
+    {
+        "qwen",
+        "qwen_custom_voice",
+        "qwen_voice_design",
+    }
+)
+
+
+def engine_supports_auto_language(engine: str) -> bool:
+    """Whether *engine* can read several languages in one pass."""
+    return engine in AUTO_LANGUAGE_ENGINES
+
 
 def _get_qwen_model_configs() -> list[ModelConfig]:
     """Return Qwen model configs with backend-aware HF repo IDs."""

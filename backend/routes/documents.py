@@ -43,6 +43,40 @@ MEMORY_VERDICT_HEADER = "X-Voicebox-Memory-Verdict"
 _synthesis_lock = asyncio.Lock()
 
 
+def _resolve_speech_language(
+    requested: str | None,
+    chunk: models.DocumentChunk,
+    session: models.DocumentSession,
+    engine: str,
+) -> str:
+    """Decide which language rules a chunk should be read with.
+
+    An explicit choice from the client always wins.  Without one the reader
+    works the language out per sentence, because a Chinese paragraph often
+    carries English product names and code identifiers:
+
+    - Engines that detect the language themselves get ``"auto"`` for a mixed
+      chunk, so they read the Chinese and the English with their own rules.
+    - Everything else falls back to the language detected for the chunk.
+      G2P engines (Kokoro) additionally cut mixed chunks into single-language
+      runs themselves, so the chunk language only matters for pure text.
+    """
+    from ..backends import engine_supports_auto_language
+    from ..utils.language_runs import is_mixed_language
+
+    choice = (requested or "").strip().lower()
+    if choice not in ("", "auto", "mixed"):
+        return choice
+
+    if is_mixed_language(chunk.text) and engine_supports_auto_language(engine):
+        return "auto"
+
+    language = chunk.language
+    if language == "mixed":
+        language = session.language if session.language != "mixed" else "en"
+    return language
+
+
 def _load_session(db: Session, doc_id: str) -> models.DocumentSession | None:
     """Return the session for a document, reopening the file if needed.
 
@@ -195,9 +229,11 @@ async def speak_chunk(
 
         runaway_detector = has_tts_runaway
 
-    language = data.language or chunk.language
-    if language == "mixed":
-        language = session.language if session.language != "mixed" else "en"
+    # Language handling.  An explicit choice from the client wins.  Otherwise
+    # the reader works the language out per sentence: engines that detect the
+    # language themselves get "auto" for a mixed chunk, while G2P engines
+    # (Kokoro) split the chunk into single-language runs on their own.
+    language = _resolve_speech_language(data.language, chunk, session, engine)
 
     tts_model = get_tts_backend_for_engine(engine)
     async with _synthesis_lock:
