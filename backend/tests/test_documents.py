@@ -172,12 +172,22 @@ class TestDocumentSession:
         session = documents.build_session("/docs/spec.md", MARKDOWN, doc_id="doc-1")
 
         assert session.title == "spec"
-        assert session.language == "zh"
+        # The fixture carries Chinese and English, so the document is reported
+        # as mixed instead of pretending it is one language.
+        assert session.language == "mixed"
         assert len(session.outline) == 2
         assert session.outline[0].title == "设计说明"
         assert session.outline[1].level == 2
         assert len(session.sentences) > 5
         assert len(session.chunks) > 0
+
+    def test_pure_chinese_document_reports_chinese(self):
+        session = documents.build_session("/docs/zh.md", "这是一段纯中文内容。\n\n还有一段。\n", doc_id="doc-zh")
+        assert session.language == "zh"
+
+    def test_pure_english_document_reports_english(self):
+        session = documents.build_session("/docs/en.md", "This is an English paragraph.\n\nAnd another one.\n", doc_id="doc-en")
+        assert session.language == "en"
 
     def test_chunks_never_span_two_paragraphs(self):
         session = documents.build_session("/docs/spec.md", MARKDOWN, doc_id="doc-1")

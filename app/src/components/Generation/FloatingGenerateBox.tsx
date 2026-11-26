@@ -17,7 +17,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
 import { engineSupportsInstruct } from '@/lib/constants/engines';
-import { getLanguageOptionsForEngine, type LanguageCode } from '@/lib/constants/languages';
+import {
+  AUTO_LANGUAGE,
+  engineSupportsAutoLanguage,
+  getLanguageOptionsForEngine,
+  type LanguageCode,
+} from '@/lib/constants/languages';
 import { useGenerationForm } from '@/lib/hooks/useGenerationForm';
 import { useProfile, useProfiles } from '@/lib/hooks/useProfiles';
 import { useStory } from '@/lib/hooks/useStories';
@@ -156,7 +161,9 @@ export function FloatingGenerateBox({
     | 'qwen_voice_design'
     | 'omnivoice';
   useEffect(() => {
-    if (selectedProfile?.language) {
+    // An explicit "Auto-detect" wins over the profile's language -- that is
+    // the whole point of the option.
+    if (selectedProfile?.language && form.getValues('language') !== AUTO_LANGUAGE) {
       form.setValue('language', selectedProfile.language as LanguageCode);
     }
     // Auto-switch engine to match the profile
@@ -427,13 +434,19 @@ export function FloatingGenerateBox({
                                         ? 'bg-accent text-accent-foreground border border-accent hover:bg-accent/90'
                                         : 'bg-card border border-border hover:bg-background/50',
                                     )}
-                                    aria-label={active ? t('generation.persona.ariaLabelActive') : t('generation.persona.ariaLabelInactive')}
+                                    aria-label={
+                                      active
+                                        ? t('generation.persona.ariaLabelActive')
+                                        : t('generation.persona.ariaLabelInactive')
+                                    }
                                     aria-pressed={active}
                                   >
                                     <Wand2 className="h-4 w-4" />
                                   </Button>
                                   <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 whitespace-nowrap rounded-md bg-popover px-3 py-1.5 text-xs text-popover-foreground border border-border opacity-0 transition-opacity group-hover:opacity-100 z-[9999]">
-                                    {active ? t('generation.persona.tooltipActive') : t('generation.persona.tooltipInactive')}
+                                    {active
+                                      ? t('generation.persona.tooltipActive')
+                                      : t('generation.persona.tooltipInactive')}
                                   </span>
                                 </div>
                               </FormControl>
@@ -579,7 +592,6 @@ export function FloatingGenerateBox({
                     </div>
                   )}
 
-
                   <FormField
                     control={form.control}
                     name="language"
@@ -587,6 +599,8 @@ export function FloatingGenerateBox({
                       const engineLangs = getLanguageOptionsForEngine(
                         form.watch('engine') || 'qwen',
                       );
+                      const engine = form.watch('engine') || 'qwen';
+                      const supportsAuto = engineSupportsAutoLanguage(engine);
                       return (
                         <FormItem className="flex-1 space-y-0">
                           <Select onValueChange={field.onChange} value={field.value}>
@@ -596,6 +610,11 @@ export function FloatingGenerateBox({
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent side="top">
+                              {supportsAuto && (
+                                <SelectItem value={AUTO_LANGUAGE} className="text-xs">
+                                  {t('settings.captures.transcription.language.auto')}
+                                </SelectItem>
+                              )}
                               {engineLangs.map((lang) => (
                                 <SelectItem key={lang.value} value={lang.value} className="text-xs">
                                   {lang.label}

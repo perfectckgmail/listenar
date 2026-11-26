@@ -1336,6 +1336,7 @@
     "snippetShrinkEnd": "去掉最后一句",
     "snippetExtendEnd": "往后多包含一句",
     "openSnippetHint": "双击查看片段文件",
-    "snippetFileHint": "片段在磁盘上的原始内容"
+    "snippetFileHint": "片段在磁盘上的原始内容",
+    "mixedLanguage": "中英混排"
   }
 }

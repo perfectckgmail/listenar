@@ -22,6 +22,7 @@ from ..models import (
     DocumentSentenceTiming,
     DocumentSession,
 )
+from ..utils.language_runs import split_language_runs
 from ..utils.markdown_blocks import Block, parse_markdown_blocks
 from ..utils.text_segmentation import (
     detect_language,
@@ -164,6 +165,7 @@ def build_session(path: str, markdown: str, doc_id: str | None = None) -> Docume
     sentences: list[DocumentSentence] = []
     outline: list[DocumentOutlineEntry] = []
     document_language = "mixed"
+    document_languages: set[str] = set()
 
     for block_index, block in enumerate(blocks):
         if block.kind == "heading":
@@ -174,6 +176,10 @@ def build_session(path: str, markdown: str, doc_id: str | None = None) -> Docume
                     sentence_index=len(sentences),
                 )
             )
+        # The block-level language drives the speech normalization, but the
+        # document as a whole is only Chinese or only English when no block
+        # mixes the two.
+        document_languages.update(run_language for _run_text, run_language in split_language_runs(block.text))
         for spoken, display, language in _sentences_for_block(block):
             sentences.append(
                 DocumentSentence(
@@ -188,8 +194,12 @@ def build_session(path: str, markdown: str, doc_id: str | None = None) -> Docume
                     level=block.level,
                 )
             )
-            if document_language == "mixed" and language != "mixed":
-                document_language = language
+    # A document that carries both Chinese and English is reported as mixed,
+    # so the reader can show that instead of pretending it is all one thing.
+    if len(document_languages) > 1:
+        document_language = "mixed"
+    elif document_languages:
+        document_language = next(iter(document_languages))
 
     chunks = _build_chunks(blocks, sentences)
     for chunk in chunks:

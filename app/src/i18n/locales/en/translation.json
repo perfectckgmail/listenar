@@ -1385,6 +1385,7 @@
     "snippetShrinkEnd": "Drop the last sentence",
     "snippetExtendEnd": "Include the next sentence",
     "openSnippetHint": "Double-click to open the snippet file",
-    "snippetFileHint": "The snippet as it is stored on disk"
+    "snippetFileHint": "The snippet as it is stored on disk",
+    "mixedLanguage": "Mixed"
   }
 }

@@ -37,8 +37,8 @@ import { Slider } from '@/components/ui/slider';
 import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
 import type { DocumentSession, Snippet } from '@/lib/api/types';
-import { useCaptureSettings } from '@/lib/hooks/useSettings';
 import { useDocumentPlayer } from '@/lib/hooks/useDocumentPlayer';
+import { useCaptureSettings } from '@/lib/hooks/useSettings';
 import { cn } from '@/lib/utils/cn';
 import { usePlatform } from '@/platform/PlatformContext';
 
@@ -460,7 +460,9 @@ export function DocumentsTab() {
             <header className="flex flex-col gap-3 border-b border-border py-4">
               <div className="flex items-center gap-3">
                 <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{session.title}</h1>
-                <Badge variant="secondary">{session.language}</Badge>
+                <Badge variant="secondary">
+                  {session.language === 'mixed' ? t('documents.mixedLanguage') : session.language}
+                </Badge>
                 <span className="text-xs text-muted-foreground">
                   {totalSentences} {t('documents.sentences')} · {session.chunks.length}{' '}
                   {t('documents.chunks')}
@@ -651,7 +653,10 @@ export function DocumentsTab() {
         )}
       </section>
 
-      <Dialog open={viewingSnippet !== null} onOpenChange={(open) => !open && setViewingSnippet(null)}>
+      <Dialog
+        open={viewingSnippet !== null}
+        onOpenChange={(open) => !open && setViewingSnippet(null)}
+      >
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle className="truncate">{viewingSnippet?.title ?? ''}</DialogTitle>

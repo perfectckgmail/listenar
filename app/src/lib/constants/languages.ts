@@ -37,6 +37,23 @@ export const ALL_LANGUAGES = {
 
 export type LanguageCode = keyof typeof ALL_LANGUAGES;
 
+/**
+ * "Let the engine work the language out" -- the model detects the language of
+ * every part of the text itself, so a Chinese paragraph with English product
+ * names is read with the right rules for each part.
+ */
+export const AUTO_LANGUAGE = 'auto';
+
+/** Language value accepted by the generation endpoints. */
+export type GenerationLanguageCode = LanguageCode | typeof AUTO_LANGUAGE;
+
+/** Engines that detect the language themselves and therefore accept "auto". */
+export const AUTO_LANGUAGE_ENGINES: readonly string[] = [
+  'qwen',
+  'qwen_custom_voice',
+  'qwen_voice_design',
+];
+
 /** Per-engine supported language codes. */
 export const ENGINE_LANGUAGES: Record<string, readonly LanguageCode[]> = {
   qwen: ['zh', 'en', 'ja', 'ko', 'de', 'fr', 'ru', 'pt', 'es', 'it'],
@@ -107,6 +124,11 @@ export function getLanguageOptionsForEngine(engine: string) {
     value: code,
     label: ALL_LANGUAGES[code],
   }));
+}
+
+/** Helper: whether the engine can pick the language itself. */
+export function engineSupportsAutoLanguage(engine: string) {
+  return AUTO_LANGUAGE_ENGINES.includes(engine);
 }
 
 // ── Backwards-compatible exports used elsewhere ──────────────────────
