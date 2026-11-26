@@ -5,7 +5,7 @@
 
 ## Overview
 
-Docker support makes Voicebox easier to deploy, especially for:
+Docker support makes 豆芽儿·聆章 easier to deploy, especially for:
 
 - **Consistent Environments**: Same setup across dev/staging/prod
 - **GPU Passthrough**: Easy NVIDIA/AMD GPU access
@@ -289,7 +289,7 @@ docker run -v /path/to/models:/models \
 
 ## Environment Variables
 
-Configure Voicebox via environment variables:
+Configure 豆芽儿·聆章 via environment variables:
 
 ```bash
 docker run -e TTS_MODE=local \
@@ -401,7 +401,7 @@ Full stack with reverse proxy and monitoring:
 version: '3.8'
 
 services:
-  # Main Voicebox app
+  # Main 豆芽儿·聆章 app
   voicebox:
     image: ghcr.io/jamiepine/voicebox:latest-cuda
     restart: unless-stopped

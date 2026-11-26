@@ -1,9 +1,9 @@
 ---
 title: "Documentation README"
-description: "Voicebox documentation development guide"
+description: "豆芽儿·聆章 documentation development guide"
 ---
 
-This directory contains the documentation for Voicebox, built with [Fumadocs](https://fumadocs.dev).
+This directory contains the documentation for 豆芽儿·聆章, built with [Fumadocs](https://fumadocs.dev).
 
 ## Development
 

@@ -5,13 +5,13 @@ description: "Let Claude Code, Cursor, Cline, or any MCP-aware agent speak in on
 
 ## Overview
 
-Voicebox ships a built-in **Model Context Protocol** server so local AI
-agents can call your Voicebox install directly: speak text in a voice
+豆芽儿·聆章 ships a built-in **Model Context Protocol** server so local AI
+agents can call your 豆芽儿·聆章 install directly: speak text in a voice
 profile, transcribe audio, and list captures or profiles. The server runs
-inside the same process as the rest of Voicebox and is mounted at `/mcp`
+inside the same process as the rest of 豆芽儿·聆章 and is mounted at `/mcp`
 over Streamable HTTP.
 
-Agent asks to speak → Voicebox plays audio on your speakers → an on-screen
+Agent asks to speak → 豆芽儿·聆章 plays audio on your speakers → an on-screen
 pill surfaces the voice name for the whole duration so you always see what's
 coming out of your machine.
 
@@ -50,7 +50,7 @@ Drop this into the client's MCP config (usually `.mcp.json` or a Settings UI):
 ```
 
 Change `cursor` to whatever name you want the binding to show up as in
-Voicebox → Settings → MCP. The value is just an identifier for the
+豆芽儿·聆章 → Settings → MCP. The value is just an identifier for the
 per-client voice binding — not a secret, not a credential.
 
 ### Clients that only speak stdio
@@ -97,8 +97,8 @@ the client at that binary's absolute path:
   </Tab>
 </Tabs>
 
-The shim waits up to 30 seconds for the Voicebox backend to come up, then
-proxies JSON-RPC from stdio over Streamable HTTP. Voicebox must be running
+The shim waits up to 30 seconds for the 豆芽儿·聆章 backend to come up, then
+proxies JSON-RPC from stdio over Streamable HTTP. 豆芽儿·聆章 must be running
 for the shim to connect.
 
 ## Tools
@@ -172,7 +172,7 @@ in this order:
   </Step>
   <Step title="Per-client binding">
     Looked up by the `X-Voicebox-Client-Id` header. Managed in
-    **Voicebox → Settings → MCP**. Lets you pin Claude Code to Morgan,
+    **豆芽儿·聆章 → Settings → MCP**. Lets you pin Claude Code to Morgan,
     Cursor to Scarlett, etc.
   </Step>
   <Step title="Global default">
@@ -186,7 +186,7 @@ pointing at Settings.
 
 ## Per-client bindings
 
-Voicebox → Settings → MCP shows one row per `client_id` Voicebox has heard
+豆芽儿·聆章 → Settings → MCP shows one row per `client_id` 豆芽儿·聆章 has heard
 from, plus the config snippets you can copy into each agent. Each row
 carries:
 
@@ -206,7 +206,7 @@ request — useful when you're not sure whether your config took.
 Every agent-initiated speak surfaces the floating pill the same way
 [Dictation](/overview/dictation) does, in a new `Speaking` state showing the
 profile name and an elapsed timer. The pill is intentionally unmissable —
-silent background TTS is a trust hazard, so Voicebox always shows what's
+silent background TTS is a trust hazard, so 豆芽儿·聆章 always shows what's
 being spoken and in what voice.
 
 Behind the scenes, the backend broadcasts `speak-start` and `speak-end`
@@ -232,10 +232,10 @@ Body fields match the MCP tool: `text`, optional `profile`, `engine`,
 
 ## OpenAI-compatible API
 
-Voicebox also answers OpenAI's text-to-speech API at `POST /v1/audio/speech`
+豆芽儿·聆章 also answers OpenAI's text-to-speech API at `POST /v1/audio/speech`
 and `GET /v1/models`, so anything already built against OpenAI TTS (the
 official `openai` SDKs, Open WebUI, Home Assistant, SillyTavern, shell
-scripts) becomes a local, offline TTS by changing only the base URL. Voicebox
+scripts) becomes a local, offline TTS by changing only the base URL. 豆芽儿·聆章
 has no API keys: pass any non-empty string, the `Authorization` header is
 ignored.
 
@@ -245,8 +245,8 @@ from openai import OpenAI
 client = OpenAI(base_url="http://127.0.0.1:17493/v1", api_key="voicebox")
 
 audio = client.audio.speech.create(
-    model="tts-1",          # or a Voicebox engine: "qwen", "chatterbox", "kokoro"...
-    voice="Morgan",         # a Voicebox voice profile, by name or id
+    model="tts-1",          # or a 豆芽儿·聆章 engine: "qwen", "chatterbox", "kokoro"...
+    voice="Morgan",         # a 豆芽儿·聆章 voice profile, by name or id
     input="Build complete.",
     response_format="mp3",
 )
@@ -260,13 +260,13 @@ curl -X POST http://127.0.0.1:17493/v1/audio/speech \
   --output build.wav
 ```
 
-How the OpenAI fields map onto Voicebox:
+How the OpenAI fields map onto 豆芽儿·聆章:
 
-| Field | Meaning in Voicebox |
+| Field | Meaning in 豆芽儿·聆章 |
 | --- | --- |
 | `voice` | A voice profile, by name (case-insensitive) or id. Omit it and the [voice resolution](#voice-resolution) chain applies: the `X-Voicebox-Client-Id` binding, then the default playback voice. There are no built-in `alloy`/`nova` voices — create a profile (a Kokoro preset profile named "Alloy" works fine). |
-| `model` | A TTS engine (`qwen`, `qwen_custom_voice`, `luxtts`, `chatterbox`, `chatterbox_turbo`, `tada`, `kokoro`) or a model variant such as `qwen-tts-0.6B`. OpenAI's own ids `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts` are accepted as aliases for "the engine configured on the profile", so unchanged client code works. `GET /v1/models` lists every accepted id. The model must already be downloaded (Voicebox → Models). |
-| `input` | The text to speak, up to 10,000 characters, in the profile's language. Long text is chunked at sentence boundaries like the rest of Voicebox. |
+| `model` | A TTS engine (`qwen`, `qwen_custom_voice`, `luxtts`, `chatterbox`, `chatterbox_turbo`, `tada`, `kokoro`) or a model variant such as `qwen-tts-0.6B`. OpenAI's own ids `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts` are accepted as aliases for "the engine configured on the profile", so unchanged client code works. `GET /v1/models` lists every accepted id. The model must already be downloaded (豆芽儿·聆章 → Models). |
+| `input` | The text to speak, up to 10,000 characters, in the profile's language. Long text is chunked at sentence boundaries like the rest of 豆芽儿·聆章. |
 | `response_format` | `wav` (default), `mp3`, `flac`, `opus`, `pcm` (raw 16-bit little-endian mono at 24 kHz, as OpenAI defines it; engines running at another rate are resampled) and `aac` (requires `ffmpeg` on the server's PATH). |
 | `speed` | `0.25`–`4.0`. Applied as a pitch-preserving time stretch after synthesis. |
 | `instructions` | Forwarded as the engine's instruct prompt where supported (Qwen). |
@@ -283,7 +283,7 @@ so SDK exceptions carry the reason: `voice_not_found`, `voice_required`,
 
 <Callout type="warn">
   The endpoint shares the rest of the API's trust boundary: no auth,
-  localhost by default. If you expose Voicebox on a network for a tool like
+  localhost by default. If you expose 豆芽儿·聆章 on a network for a tool like
   Open WebUI, see [Remote Mode](/overview/remote-mode) and keep it behind a
   firewall or VPN.
 </Callout>
@@ -303,7 +303,7 @@ generation land in the Captures tab.
 
 <Callout type="info">
   If an agent can't reach the server, the first thing to check is that
-  Voicebox is running — the backend only listens while the desktop app is
+  豆芽儿·聆章 is running — the backend only listens while the desktop app is
   open. The stdio shim surfaces this as a JSON-RPC error on the client
   side after its 30-second health-wait window elapses.
 </Callout>
@@ -311,10 +311,10 @@ generation land in the Captures tab.
 ## Security
 
 - **Localhost only.** The server binds to `127.0.0.1`. If you ever point
-  Voicebox at a non-loopback interface (e.g. remote-mode over a trusted
+  豆芽儿·聆章 at a non-loopback interface (e.g. remote-mode over a trusted
   network), add a bearer token — it's on the roadmap but not in 0.5.0.
 - **No auth today.** Any process that can connect to your loopback can
-  call MCP. That's the same trust boundary as the rest of Voicebox's REST
+  call MCP. That's the same trust boundary as the rest of 豆芽儿·聆章's REST
   API and is appropriate for a single-user local tool.
 - **`audio_path` reads are unrestricted** against the same trust
   boundary. If you're scripting against a shared host, prefer
@@ -333,7 +333,7 @@ generation land in the Captures tab.
 - **Dependencies:** `fastmcp>=3.0,<4.0`, `sse-starlette>=2.0`.
 - **Lifespan:** mounting FastMCP requires the `lifespan=` kwarg on
   `FastAPI()` — the startup/shutdown event decorators are incompatible
-  with FastMCP's Streamable HTTP session manager. The Voicebox app.py
+  with FastMCP's Streamable HTTP session manager. The 豆芽儿·聆章 app.py
   composes both into one async context manager.
 
 For the full developer-facing tour of the code layout, see

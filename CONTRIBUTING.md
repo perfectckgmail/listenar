@@ -1,6 +1,6 @@
-# Contributing to Voicebox
+# Contributing to 豆芽儿·聆章
 
-Thank you for your interest in contributing to Voicebox! This document provides guidelines and instructions for contributing.
+Thank you for your interest in contributing to 豆芽儿·聆章! This document provides guidelines and instructions for contributing.
 
 ## Code of Conduct
 
@@ -18,7 +18,7 @@ Thank you for your interest in contributing to Voicebox! This document provides 
   curl -fsSL https://bun.sh/install | bash
   ```
 
-- **[Python 3.12](https://python.org)** - For backend development. Voicebox pins its
+- **[Python 3.12](https://python.org)** - For backend development. 豆芽儿·聆章 pins its
   virtual environment to 3.12 to match CI, because some dependencies have no 3.13
   release yet. On Debian/Ubuntu also install `python3.12-venv`.
   ```bash
@@ -391,4 +391,4 @@ By contributing, you agree that your contributions will be licensed under the MI
 
 ---
 
-Thank you for contributing to Voicebox! 🎉
+Thank you for contributing to 豆芽儿·聆章! 🎉

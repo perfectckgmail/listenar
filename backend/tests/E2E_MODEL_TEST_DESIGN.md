@@ -160,7 +160,7 @@ On timeout: cancel the SSE stream, mark the row `timeout`, and continue to the n
 Companion `./results/e2e-<...>.md`:
 
 ```
-# Voicebox E2E — darwin-arm64 — 2026-04-16 12:34
+# 豆芽儿·聆章 E2E — darwin-arm64 — 2026-04-16 12:34
 
 | Engine              | Size | Status | Elapsed | Error |
 |---------------------|------|--------|---------|-------|

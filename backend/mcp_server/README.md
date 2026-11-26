@@ -1,10 +1,10 @@
-# Voicebox MCP server
+# 豆芽儿·聆章 MCP server
 
 Local **Model Context Protocol** server — lets any MCP-aware agent
 (Claude Code, Cursor, Windsurf, VS Code MCP extensions, etc.) speak text
 in your cloned voices, transcribe audio, and browse captures.
 
-The server runs inside the same `uvicorn` process as the rest of Voicebox
+The server runs inside the same `uvicorn` process as the rest of 豆芽儿·聆章
 and is mounted at `/mcp` (Streamable HTTP transport).
 
 ## Install into your agent
@@ -23,7 +23,7 @@ Preferred — direct HTTP:
 ```
 
 Fallback — stdio shim (when the client doesn't speak HTTP MCP). The
-`voicebox-mcp` binary ships inside the Voicebox.app bundle:
+`voicebox-mcp` binary ships inside the 豆芽儿·聆章.app bundle:
 
 ```json
 {

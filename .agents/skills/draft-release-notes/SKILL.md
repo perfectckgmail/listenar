@@ -73,7 +73,7 @@ Tie it to concrete shipped changes. No vague hype.>
 ### Bug Fixes
 - ...
 
-_Voicebox is free and open source, built with [Capy](https://capy.ai?utm_source=voicebox&utm_medium=changelog&utm_campaign=built-with-capy)._
+_豆芽儿·聆章 is free and open source, built with [Capy](https://capy.ai?utm_source=voicebox&utm_medium=changelog&utm_campaign=built-with-capy)._
 ```
 
 ### Style Guidelines
