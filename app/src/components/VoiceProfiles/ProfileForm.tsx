@@ -41,6 +41,7 @@ import { LANGUAGE_CODES, LANGUAGE_OPTIONS, type LanguageCode } from '@/lib/const
 import {
   hasReferencePhrases,
   pickReferencePhrase,
+  profileLanguageForUiLanguage,
 } from '@/lib/constants/referencePhrases';
 import { useAudioPlayer } from '@/lib/hooks/useAudioPlayer';
 import { useAudioRecording } from '@/lib/hooks/useAudioRecording';
@@ -141,7 +142,7 @@ function base64ToFile(base64: string, fileName: string, fileType: string): File 
 }
 
 export function ProfileForm() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const platform = usePlatform();
   const open = useUIStore((state) => state.profileDialogOpen);
   const setOpen = useUIStore((state) => state.setProfileDialogOpen);
@@ -174,12 +175,16 @@ export function ProfileForm() {
   const [effectsDirty, setEffectsDirty] = useState(false);
   const [defaultEngine, setDefaultEngine] = useState<string>('');
 
+  // A new profile starts in the interface language, so the read-along
+  // passage is already in the language the user is reading in.
+  const defaultProfileLanguage = profileLanguageForUiLanguage(i18n.resolvedLanguage ?? i18n.language);
+
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(makeProfileSchema(t)),
     defaultValues: {
       name: '',
       description: '',
-      language: 'en',
+      language: defaultProfileLanguage,
       personality: '',
       sampleFile: undefined,
       referenceText: '',
@@ -397,7 +402,7 @@ export function ProfileForm() {
       form.reset({
         name: '',
         description: '',
-        language: 'en',
+        language: defaultProfileLanguage,
         personality: '',
         sampleFile: undefined,
         referenceText: undefined,
@@ -406,7 +411,7 @@ export function ProfileForm() {
       setSampleMode('record');
       setAvatarPreview(null);
     }
-  }, [editingProfile, profileFormDraft, open, form]);
+  }, [editingProfile, profileFormDraft, open, form, defaultProfileLanguage]);
 
   useEffect(() => {
     if (
@@ -916,7 +921,7 @@ export function ProfileForm() {
                     form.reset({
                       name: '',
                       description: '',
-                      language: 'en',
+                      language: defaultProfileLanguage,
                       personality: '',
                       sampleFile: undefined,
                       referenceText: '',

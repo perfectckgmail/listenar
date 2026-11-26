@@ -361,7 +361,7 @@
       "title": "Read-along passage",
       "next": "Another one",
       "hint": "Read this out loud while recording. Transcribing fills it into the reference text below automatically.",
-      "fallbackHint": "There is no built-in passage for this language yet, so this one is in English. You can also speak it in your own language and fix the reference text after transcribing."
+      "fallbackHint": "There is no built-in passage for this language yet, so this one is in Chinese. You can also speak it in your own language and fix the reference text after transcribing."
     }
   },
   "audioSample": {
