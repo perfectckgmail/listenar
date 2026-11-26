@@ -38,6 +38,10 @@ import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
 import type { EffectConfig, PresetVoice, VoiceType } from '@/lib/api/types';
 import { LANGUAGE_CODES, LANGUAGE_OPTIONS, type LanguageCode } from '@/lib/constants/languages';
+import {
+  hasReferencePhrases,
+  pickReferencePhrase,
+} from '@/lib/constants/referencePhrases';
 import { useAudioPlayer } from '@/lib/hooks/useAudioPlayer';
 import { useAudioRecording } from '@/lib/hooks/useAudioRecording';
 import {
@@ -58,6 +62,7 @@ import { type ProfileFormDraft, useUIStore } from '@/stores/uiStore';
 import { AudioSampleRecording } from './AudioSampleRecording';
 import { AudioSampleSystem } from './AudioSampleSystem';
 import { AudioSampleUpload } from './AudioSampleUpload';
+import { ReferencePhraseCard } from './ReferencePhraseCard';
 import { SampleList } from './SampleList';
 
 const MAX_AUDIO_DURATION_SECONDS = 30;
@@ -184,6 +189,15 @@ export function ProfileForm() {
 
   const selectedFile = form.watch('sampleFile');
   const selectedAvatarFile = form.watch('avatarFile');
+  const selectedLanguage = form.watch('language');
+  const [referencePhrase, setReferencePhrase] = useState('');
+  const [referenceFromAudio, setReferenceFromAudio] = useState(false);
+
+  // The read-along passage follows the profile language, so the transcript and
+  // the audio always describe the same content.
+  useEffect(() => {
+    setReferencePhrase((current) => pickReferencePhrase(selectedLanguage, current));
+  }, [selectedLanguage]);
 
   // Validate audio duration when file is selected
   useEffect(() => {
@@ -425,9 +439,21 @@ export function ProfileForm() {
 
     try {
       const language = form.getValues('language');
-      const result = await transcribe.mutateAsync({ file, language });
+      // We hand out a read-along passage in the profile language for zh and en
+      // only, and only when the user records in-app -- then we know which
+      // language to expect and can tell Whisper. An uploaded file can be in
+      // any language, so there Whisper has to work it out itself; forcing the
+      // profile language on it would garble the transcript.
+      const languageHint =
+        sampleMode !== 'upload' && hasReferencePhrases(language) ? language : undefined;
+      const result = await transcribe.mutateAsync({ file, language: languageHint });
 
       form.setValue('referenceText', result.text, { shouldValidate: true });
+      setReferenceFromAudio(true);
+      toast({
+        title: t('profileForm.toast.transcribeComplete'),
+        description: t('profileForm.toast.transcribeCompleteDescription'),
+      });
     } catch (error) {
       toast({
         title: t('profileForm.toast.transcribeFailed'),
@@ -1041,6 +1067,23 @@ export function ProfileForm() {
                         </div>
                       ) : (
                         <>
+                          <div className="flex items-center gap-2 text-sm font-medium">
+                            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">
+                              1
+                            </span>
+                            {t('profileForm.steps.prepare')}
+                          </div>
+
+                          <ReferencePhraseCard
+                            phrase={referencePhrase}
+                            onNext={() =>
+                              setReferencePhrase((current) =>
+                                pickReferencePhrase(selectedLanguage, current),
+                              )
+                            }
+                            isFallback={!hasReferencePhrases(selectedLanguage)}
+                          />
+
                           <Tabs
                             className="pt-0"
                             value={sampleMode}
@@ -1143,19 +1186,48 @@ export function ProfileForm() {
                             )}
                           </Tabs>
 
+                          <div className="flex items-center gap-2 text-sm font-medium">
+                            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">
+                              2
+                            </span>
+                            {t('profileForm.steps.align')}
+                          </div>
+
                           <FormField
                             control={form.control}
                             name="referenceText"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>{t('profileForm.fields.referenceText')}</FormLabel>
+                                <div className="flex items-center gap-2">
+                                  <FormLabel>{t('profileForm.fields.referenceText')}</FormLabel>
+                                  {referenceFromAudio && (
+                                    <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                                      {t('profileForm.fields.referenceTextFromAudio')}
+                                    </Badge>
+                                  )}
+                                </div>
                                 <FormControl>
                                   <Textarea
                                     placeholder={t('profileForm.fields.referenceTextPlaceholder')}
                                     className="min-h-[100px]"
                                     {...field}
+                                    onChange={(event) => {
+                                      // Editing by hand means it no longer came from the audio.
+                                      setReferenceFromAudio(false);
+                                      field.onChange(event);
+                                    }}
                                   />
                                 </FormControl>
+                                <FormDescription>
+                                  {t('profileForm.fields.referenceTextHint')}
+                                </FormDescription>
+                                {referenceFromAudio && sampleMode !== 'upload' && (
+                                  <p className="text-xs text-muted-foreground">
+                                    {t('profileForm.fields.referenceTextCompare', {
+                                      text: referencePhrase,
+                                    })}
+                                  </p>
+                                )}
                                 <FormMessage />
                               </FormItem>
                             )}
@@ -1281,6 +1353,13 @@ export function ProfileForm() {
                       </FormItem>
                     )}
                   />
+
+                  <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">
+                      3
+                    </span>
+                    <span>{t('profileForm.steps.finish')}</span>
+                  </div>
 
                   <FormField
                     control={form.control}

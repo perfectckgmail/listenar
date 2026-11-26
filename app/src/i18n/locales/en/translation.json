@@ -282,7 +282,10 @@
       "defaultEffectsHint": "Effects applied automatically to all new generations with this voice.",
       "personalityLabel": "Personality",
       "personalityPlaceholder": "e.g. \"a grumpy pirate who only speaks in nautical metaphors\"",
-      "personalityHint": "Who this voice is and how they talk. Drives the Compose button and the in-character rewrite toggle on the generate page. Leave blank to hide both."
+      "personalityHint": "Who this voice is and how they talk. Drives the Compose button and the in-character rewrite toggle on the generate page. Leave blank to hide both.",
+      "referenceTextHint": "The exact words you spoke in the audio. The cloning model aligns the audio against this text, so a wrong transcript hurts the result.",
+      "referenceTextFromAudio": "From transcript",
+      "referenceTextCompare": "Read-along passage: {{text}}"
     },
     "avatar": {
       "alt": "Avatar preview"
@@ -345,12 +348,25 @@
       "sampleFailed": "Failed to add sample",
       "sampleFailedDescription": "Failed to add sample.",
       "sampleFailedRolledBack": "Failed to add sample. The profile was rolled back.",
-      "saveFailed": "Failed to save profile"
+      "saveFailed": "Failed to save profile",
+      "transcribeComplete": "Transcription complete",
+      "transcribeCompleteDescription": "The reference text is filled in. Give the profile a name on the right, then press Create profile at the bottom."
+    },
+    "steps": {
+      "prepare": "Prepare a sample",
+      "align": "Transcribe and align",
+      "finish": "Give it a name, then press Create profile at the bottom."
+    },
+    "phrase": {
+      "title": "Read-along passage",
+      "next": "Another one",
+      "hint": "Read this out loud while recording. Transcribing fills it into the reference text below automatically.",
+      "fallbackHint": "There is no built-in passage for this language yet, so this one is in English. You can also speak it in your own language and fix the reference text after transcribing."
     }
   },
   "audioSample": {
     "chooseFile": "Choose File",
-    "uploadHint": "Click to choose a file or drag and drop. Maximum duration: 30 seconds.",
+    "uploadHint": "Click to choose a file or drop one here. Maximum 30 seconds.",
     "fileUploaded": "File uploaded",
     "fileLabel": "File: {{name}}",
     "play": "Play",
@@ -359,13 +375,13 @@
     "transcribing": "Transcribing…",
     "remove": "Remove",
     "startRecording": "Start Recording",
-    "recordHint": "Click to start recording. Maximum duration: 30 seconds.",
+    "recordHint": "Click to start recording, and read the passage above. Maximum 30 seconds.",
     "stopRecording": "Stop Recording",
     "remaining": "{{time}} remaining",
     "recordingComplete": "Recording complete",
     "recordAgain": "Record Again",
     "startCapture": "Start Capture",
-    "systemHint": "Capture audio from your system. Maximum duration: 30 seconds.",
+    "systemHint": "Capture audio from your system. Maximum 30 seconds.",
     "stopCapture": "Stop Capture",
     "captureComplete": "Capture complete",
     "captureAgain": "Capture Again"
