@@ -61,6 +61,7 @@ import {
 import { cn } from '@/lib/utils/cn';
 import { formatDate, formatDuration, formatEngineName } from '@/lib/utils/format';
 import { useGenerationStore } from '@/stores/generationStore';
+import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { usePlayerStore } from '@/stores/playerStore';
 
 export function HistoryTable() {
@@ -128,8 +129,7 @@ export function HistoryTable() {
   const restartCurrentAudio = usePlayerStore((state) => state.restartCurrentAudio);
   const currentAudioId = usePlayerStore((state) => state.audioId);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
-  const audioUrl = usePlayerStore((state) => state.audioUrl);
-  const isPlayerVisible = !!audioUrl;
+  const isPlayerVisible = useIsPlayerVisible();
 
   // Update accumulated history when new data arrives
   useEffect(() => {

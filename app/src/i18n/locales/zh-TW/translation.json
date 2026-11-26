@@ -136,13 +136,13 @@
       },
       "inputMonitoring": {
         "label": "輸入監控權限",
-        "ready": "macOS 允許 Voicebox 偵測您的全域快捷鍵。",
-        "missing": "macOS 需要允許 Voicebox 偵測全域快捷鍵。",
+        "ready": "macOS 允許 豆芽儿·聆章 偵測您的全域快捷鍵。",
+        "missing": "macOS 需要允許 豆芽儿·聆章 偵測全域快捷鍵。",
         "openSettings": "開啟設定"
       },
       "accessibility": {
         "label": "輔助使用權限",
-        "ready": "Voicebox 可將轉錄文字貼到其他 App。",
+        "ready": "豆芽儿·聆章 可將轉錄文字貼到其他 App。",
         "missing": "需要此權限才能將轉錄文字貼到目前作用中的 App。",
         "openSettings": "開啟設定"
       }
@@ -150,19 +150,19 @@
     "permissions": {
       "accessibility": {
         "title": "授予輔助使用權限以啟用自動貼上",
-        "body": "Voicebox 需要 <path>系統設定 → 私隱與安全性 → 輔助使用</path> 才能將轉錄文字貼到其他 App。即使沒有此權限,口述內容仍會出現在「擷取」分頁。",
+        "body": "豆芽儿·聆章 需要 <path>系統設定 → 私隱與安全性 → 輔助使用</path> 才能將轉錄文字貼到其他 App。即使沒有此權限,口述內容仍會出現在「擷取」分頁。",
         "openSettings": "開啟設定",
         "recheck": "我已啟用",
         "rechecking": "檢查中…",
-        "stillMissing": "仍未偵測到。macOS 通常需要在切換權限後結束並重新開啟 Voicebox。"
+        "stillMissing": "仍未偵測到。macOS 通常需要在切換權限後結束並重新開啟 豆芽儿·聆章。"
       },
       "inputMonitoring": {
         "title": "授予輸入監控權限以啟用全域快捷鍵",
-        "body": "Voicebox 需要 <path>系統設定 → 私隱與安全性 → 輸入監控</path> 才能偵測您的口述組合鍵。功能已開啟,但 macOS 在您允許前會封鎖按鍵事件。",
+        "body": "豆芽儿·聆章 需要 <path>系統設定 → 私隱與安全性 → 輸入監控</path> 才能偵測您的口述組合鍵。功能已開啟,但 macOS 在您允許前會封鎖按鍵事件。",
         "openSettings": "開啟設定",
         "recheck": "我已啟用",
         "rechecking": "檢查中…",
-        "stillMissing": "仍未偵測到。macOS 通常需要在切換權限後結束並重新開啟 Voicebox。"
+        "stillMissing": "仍未偵測到。macOS 通常需要在切換權限後結束並重新開啟 豆芽儿·聆章。"
       }
     }
   },
@@ -768,7 +768,7 @@
     },
     "language": {
       "label": "語言",
-      "description": "選擇 Voicebox 的顯示語言。"
+      "description": "選擇 豆芽儿·聆章 的顯示語言。"
     },
     "theme": {
       "label": "佈景主題",
@@ -789,7 +789,7 @@
       },
       "serverUrl": {
         "title": "伺服器 URL",
-        "description": "Voicebox 後端伺服器的位址。",
+        "description": "豆芽儿·聆章 後端伺服器的位址。",
         "invalidUrl": "請輸入有效的 URL",
         "updatedTitle": "伺服器 URL 已更新",
         "updatedDescription": "已連線至 {{url}}"
@@ -844,7 +844,7 @@
       },
       "api": {
         "title": "API 存取",
-        "description": "透過 <code>{{url}}</code> 的 REST API 將 Voicebox 整合到您的工作流程中",
+        "description": "透過 <code>{{url}}</code> 的 REST API 將 豆芽儿·聆章 整合到您的工作流程中",
         "viewReference": "檢視完整的 API 參考",
         "endpoints": {
           "generate": "生成語音",
@@ -933,7 +933,7 @@
         },
         "autoPaste": {
           "title": "自動貼到目前作用中的文字欄位",
-          "description": "若另一個 App 中已聚焦於文字輸入,直接貼進去。Voicebox 會儲存並還原您原本剪貼簿上的內容。"
+          "description": "若另一個 App 中已聚焦於文字輸入,直接貼進去。豆芽儿·聆章 會儲存並還原您原本剪貼簿上的內容。"
         }
       },
       "transcription": {
@@ -941,7 +941,7 @@
         "description": "選擇用於擷取的語音轉文字模型。",
         "model": {
           "title": "轉錄模型",
-          "description": "Whisper 隨 Voicebox 提供,完全在您的電腦上執行。",
+          "description": "Whisper 隨 豆芽儿·聆章 提供,完全在您的電腦上執行。",
           "base": "Whisper Base · 74M · {{tail}}",
           "small": "Whisper Small · 244M · {{tail}}",
           "medium": "Whisper Medium · 769M · {{tail}}",
@@ -1017,7 +1017,7 @@
       },
       "storage": {
         "title": "儲存",
-        "description": "擷取會以成對的音訊與轉錄文字檔形式,儲存在您的 Voicebox 資料目錄中。",
+        "description": "擷取會以成對的音訊與轉錄文字檔形式,儲存在您的 豆芽儿·聆章 資料目錄中。",
         "retention": {
           "title": "保留期限",
           "description": "擷取保留的時間長度。同時適用於音訊與轉錄文字。",
@@ -1034,7 +1034,7 @@
       },
       "sidebar": {
         "aboutTitle": "關於擷取",
-        "aboutBody": "在電腦上任何位置按住快捷鍵說話,Voicebox 會將您的聲音轉成文字。可以用任何複製的聲音重播、貼到任何 App,或送進您的程式碼代理。",
+        "aboutBody": "在電腦上任何位置按住快捷鍵說話,豆芽儿·聆章 會將您的聲音轉成文字。可以用任何複製的聲音重播、貼到任何 App,或送進您的程式碼代理。",
         "differencesTitle": "有何不同",
         "local": {
           "title": "完全在本機。",
@@ -1050,14 +1050,14 @@
         },
         "windowsCaveat": {
           "title": "Windows 上的提醒",
-          "body": "當 Voicebox 本身或任何以系統管理員身分執行的應用程式取得焦點時,快捷鍵不會觸發。我們正在處理中。"
+          "body": "當 豆芽儿·聆章 本身或任何以系統管理員身分執行的應用程式取得焦點時,快捷鍵不會觸發。我們正在處理中。"
         }
       }
     },
     "mcp": {
       "install": {
         "title": "安裝到您的代理",
-        "description": "App 開啟時 Voicebox 會提供本地 MCP 伺服器。將以下其中一段程式碼貼到您的代理 MCP 設定中。",
+        "description": "App 開啟時 豆芽儿·聆章 會提供本地 MCP 伺服器。將以下其中一段程式碼貼到您的代理 MCP 設定中。",
         "http": {
           "title": "HTTP(建議)",
           "description": "適用於支援 HTTP MCP 的客戶端——Claude Code、Cursor、Windsurf、VS Code。"
@@ -1098,7 +1098,7 @@
       },
       "sidebar": {
         "aboutTitle": "關於 MCP",
-        "aboutBody": "Model Context Protocol 讓您的 AI 程式碼代理——Claude Code、Cursor、Windsurf——可以呼叫 Voicebox 工具。以複製的聲音說話、轉錄音訊、瀏覽擷取。",
+        "aboutBody": "Model Context Protocol 讓您的 AI 程式碼代理——Claude Code、Cursor、Windsurf——可以呼叫 豆芽儿·聆章 工具。以複製的聲音說話、轉錄音訊、瀏覽擷取。",
         "toolsTitle": "可用工具",
         "tools": {
           "speak": "以聲音檔案說出文字。",
@@ -1153,7 +1153,7 @@
         "switchCpu": "切換到 CPU 失敗",
         "deleteCuda": "刪除 CUDA 後端失敗"
       },
-      "footer": "Voicebox 會自動偵測並使用系統上可用的最佳 GPU。在 Apple Silicon Mac 上,MLX 後端透過 Metal Performance Shaders (MPS) 在神經引擎與 GPU 上原生執行,無需額外設定。在 Windows 與 Linux 上,可以下載選用的 CUDA (NVIDIA) 或 ROCm (AMD) 後端以取得硬體加速推論。Intel XPU 與 DirectML 也透過 PyTorch 獲得支援。未偵測到 GPU 時,Voicebox 會退回到 CPU——所有引擎仍可運作,只是速度較慢。"
+      "footer": "豆芽儿·聆章 會自動偵測並使用系統上可用的最佳 GPU。在 Apple Silicon Mac 上,MLX 後端透過 Metal Performance Shaders (MPS) 在神經引擎與 GPU 上原生執行,無需額外設定。在 Windows 與 Linux 上,可以下載選用的 CUDA (NVIDIA) 或 ROCm (AMD) 後端以取得硬體加速推論。Intel XPU 與 DirectML 也透過 PyTorch 獲得支援。未偵測到 GPU 時,豆芽儿·聆章 會退回到 CPU——所有引擎仍可運作,只是速度較慢。"
     },
     "logs": {
       "title": "伺服器日誌",
@@ -1267,14 +1267,14 @@
     "title": "麥克風存取已被封鎖",
     "blockedError": "麥克風存取已被封鎖。",
     "body": {
-      "windows": "由於存取遭拒，Voicebox 無法使用你的麥克風。如果是 Windows 封鎖了存取，請選擇「開啟隱私權設定」，開啟「麥克風存取權」和「允許桌面應用程式存取你的麥克風」，然後選擇「重試」。",
-      "macos": "由於存取遭拒，Voicebox 無法使用你的麥克風。請選擇「開啟隱私權設定」，在「隱私權與安全性」→「麥克風」中開啟 Voicebox。結束並重新開啟 Voicebox 後，macOS 才會套用此變更。",
-      "linux": "由於存取遭拒，Voicebox 無法使用你的麥克風。請確認已連接麥克風，且桌面的聲音或隱私權設定允許 Voicebox 使用它，然後選擇「重試」。",
+      "windows": "由於存取遭拒，豆芽儿·聆章 無法使用你的麥克風。如果是 Windows 封鎖了存取，請選擇「開啟隱私權設定」，開啟「麥克風存取權」和「允許桌面應用程式存取你的麥克風」，然後選擇「重試」。",
+      "macos": "由於存取遭拒，豆芽儿·聆章 無法使用你的麥克風。請選擇「開啟隱私權設定」，在「隱私權與安全性」→「麥克風」中開啟 豆芽儿·聆章。結束並重新開啟 豆芽儿·聆章 後，macOS 才會套用此變更。",
+      "linux": "由於存取遭拒，豆芽儿·聆章 無法使用你的麥克風。請確認已連接麥克風，且桌面的聲音或隱私權設定允許 豆芽儿·聆章 使用它，然後選擇「重試」。",
       "browser": "瀏覽器已封鎖此頁面存取麥克風。請點擊網址列旁的網站設定圖示，允許使用麥克風，然後選擇「重試」。"
     },
     "stillBlocked": {
       "default": "麥克風存取仍被封鎖。請檢查上述設定，然後重試。",
-      "macos": "麥克風存取仍被封鎖。如果你剛剛開啟了權限，請結束並重新開啟 Voicebox。"
+      "macos": "麥克風存取仍被封鎖。如果你剛剛開啟了權限，請結束並重新開啟 豆芽儿·聆章。"
     },
     "retry": "重試",
     "retrying": "正在重試…",

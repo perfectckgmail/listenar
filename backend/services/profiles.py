@@ -138,6 +138,37 @@ def default_engine_for_profile(profile) -> str:
     return "qwen"
 
 
+def resolve_profile(db: Session, profile_id: str | None) -> DBVoiceProfile:
+    """Find the voice to read a document with.
+
+    Without an explicit profile the oldest cloned voice is used, because a
+    cloned voice is the one the reader set up for themselves.
+
+    Args:
+        db: The database session.
+        profile_id: The profile to use, or None to pick the default one.
+
+    Returns:
+        The profile to read with.
+
+    Raises:
+        ValueError: If the profile does not exist, or if there is no profile
+            at all yet.
+    """
+    if profile_id:
+        profile = db.query(DBVoiceProfile).filter_by(id=profile_id).first()
+        if profile is None:
+            raise ValueError("Profile not found")
+        return profile
+
+    profile = db.query(DBVoiceProfile).filter_by(voice_type="cloned").order_by(DBVoiceProfile.created_at).first()
+    if profile is None:
+        profile = db.query(DBVoiceProfile).order_by(DBVoiceProfile.created_at).first()
+    if profile is None:
+        raise ValueError("Create a voice profile before reading a document.")
+    return profile
+
+
 def validate_profile_engine(profile, engine: str) -> None:
     voice_type = getattr(profile, "voice_type", None) or "cloned"
 

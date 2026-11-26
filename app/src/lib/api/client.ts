@@ -55,6 +55,9 @@ import type {
   MCPClientBindingUpsert,
   CloudLoginStartResponse,
   CloudStatus,
+  DocumentExportJob,
+  DocumentExportListResponse,
+  DocumentExportRequest,
   DocumentHistoryResponse,
   DocumentProgressUpdate,
   DocumentRecord,
@@ -1082,6 +1085,41 @@ class ApiClient {
 
   async deleteSnippet(snippetId: string): Promise<void> {
     await this.request<{ deleted: boolean }>(`/documents/snippets/${snippetId}`, { method: 'DELETE' });
+  }
+
+  /**
+   * Start speaking a document in the background.
+   *
+   * The job comes back right away; the MP3 file is written while the
+   * reader goes on with something else.
+   */
+  async startDocumentExport(data: DocumentExportRequest): Promise<DocumentExportJob> {
+    return this.request<DocumentExportJob>('/documents/exports', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async listDocumentExports(): Promise<DocumentExportJob[]> {
+    const response = await this.request<DocumentExportListResponse>('/documents/exports');
+    return response.jobs;
+  }
+
+  async getDocumentExport(jobId: string): Promise<DocumentExportJob> {
+    return this.request<DocumentExportJob>(`/documents/exports/${jobId}`);
+  }
+
+  async cancelDocumentExport(jobId: string): Promise<DocumentExportJob> {
+    return this.request<DocumentExportJob>(`/documents/exports/${jobId}/cancel`, { method: 'POST' });
+  }
+
+  async deleteDocumentExport(jobId: string): Promise<void> {
+    await this.request<{ deleted: boolean }>(`/documents/exports/${jobId}`, { method: 'DELETE' });
+  }
+
+  /** The URL of the MP3 file of a finished export. */
+  getDocumentExportAudioUrl(jobId: string): string {
+    return `${this.getBaseUrl()}/documents/exports/${jobId}/audio`;
   }
 }
 

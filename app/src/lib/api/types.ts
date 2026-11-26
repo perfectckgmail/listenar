@@ -721,6 +721,45 @@ export interface SnippetListResponse {
   snippets: Snippet[];
 }
 
+/** How far a background export has come. */
+export type DocumentExportStatus = 'pending' | 'running' | 'done' | 'failed' | 'cancelled';
+
+export interface DocumentExportJob {
+  id: string;
+  doc_id: string;
+  title: string;
+  status: DocumentExportStatus;
+  /** How far the job has come, from 0 to 1. */
+  progress: number;
+  completed_chunks: number;
+  total_chunks: number;
+  created_at: string;
+  finished_at?: string | null;
+  error?: string | null;
+  /** The name of the finished file, e.g. "设计说明.mp3". */
+  audio_name?: string | null;
+  audio_size?: number | null;
+  duration_ms?: number | null;
+  profile_id?: string | null;
+  engine?: string | null;
+}
+
+export interface DocumentExportRequest {
+  doc_id: string;
+  profile_id?: string | null;
+  engine?: string | null;
+  model_size?: string | null;
+  language?: string | null;
+  seed?: number | null;
+  instruct?: string | null;
+  pitch?: number | null;
+  normalize?: boolean;
+}
+
+export interface DocumentExportListResponse {
+  jobs: DocumentExportJob[];
+}
+
 export interface MemoryPressure {
   free_percent: number | null;
   swap_used_mb: number | null;

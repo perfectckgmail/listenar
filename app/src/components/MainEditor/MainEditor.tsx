@@ -1,6 +1,7 @@
 import { Sparkles, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import douyaerWordmark from '@/assets/douyaer-wordmark.png';
 import { FloatingGenerateBox } from '@/components/Generation/FloatingGenerateBox';
 import { HistoryTable } from '@/components/History/HistoryTable';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { ProfileList } from '@/components/VoiceProfiles/ProfileList';
 
 import { useImportProfile } from '@/lib/hooks/useProfiles';
+import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { cn } from '@/lib/utils/cn';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -23,7 +25,7 @@ import { useUIStore } from '@/stores/uiStore';
 export function MainEditor() {
   const { t } = useTranslation();
   const audioUrl = usePlayerStore((state) => state.audioUrl);
-  const isPlayerVisible = !!audioUrl;
+  const isPlayerVisible = useIsPlayerVisible();
   const scrollRef = useRef<HTMLDivElement>(null);
   const setDialogOpen = useUIStore((state) => state.setProfileDialogOpen);
   const importProfile = useImportProfile();
@@ -84,7 +86,7 @@ export function MainEditor() {
 
         <div className="absolute top-0 left-0 right-0 z-10">
           <div className="flex items-center justify-between mb-4 px-1">
-            <h2 className="text-2xl font-bold">Voicebox</h2>
+            <img src={douyaerWordmark} alt="豆芽儿·聆章" className="h-10 w-auto" />
             <div className="flex gap-2">
               <Button variant="outline" onClick={handleImportClick}>
                 <Upload className="mr-2 h-4 w-4" />

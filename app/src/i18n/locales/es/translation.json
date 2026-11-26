@@ -136,13 +136,13 @@
       },
       "inputMonitoring": {
         "label": "Permiso de Monitorización de entrada",
-        "ready": "macOS permite que Voicebox detecte tu atajo global.",
-        "missing": "macOS debe permitir que Voicebox detecte el atajo global.",
+        "ready": "macOS permite que 豆芽儿·聆章 detecte tu atajo global.",
+        "missing": "macOS debe permitir que 豆芽儿·聆章 detecte el atajo global.",
         "openSettings": "Abrir Ajustes"
       },
       "accessibility": {
         "label": "Permiso de Accesibilidad",
-        "ready": "Voicebox puede pegar transcripciones en otras apps.",
+        "ready": "豆芽儿·聆章 puede pegar transcripciones en otras apps.",
         "missing": "Necesario para que las transcripciones se peguen en la app activa.",
         "openSettings": "Abrir Ajustes"
       }
@@ -150,19 +150,19 @@
     "permissions": {
       "accessibility": {
         "title": "Concede el permiso de Accesibilidad para habilitar el pegado automático",
-        "body": "Voicebox necesita <path>Ajustes del Sistema → Privacidad y seguridad → Accesibilidad</path> para pegar transcripciones en otras apps. Tu dictado igualmente aparece en la pestaña Capturas sin él.",
+        "body": "豆芽儿·聆章 necesita <path>Ajustes del Sistema → Privacidad y seguridad → Accesibilidad</path> para pegar transcripciones en otras apps. Tu dictado igualmente aparece en la pestaña Capturas sin él.",
         "openSettings": "Abrir Ajustes",
         "recheck": "Ya lo he activado",
         "rechecking": "Comprobando…",
-        "stillMissing": "Sigue sin detectarse. macOS suele requerir salir y reabrir Voicebox tras cambiar el permiso."
+        "stillMissing": "Sigue sin detectarse. macOS suele requerir salir y reabrir 豆芽儿·聆章 tras cambiar el permiso."
       },
       "inputMonitoring": {
         "title": "Concede Monitorización de entrada para habilitar el atajo global",
-        "body": "Voicebox necesita <path>Ajustes del Sistema → Privacidad y seguridad → Monitorización de entrada</path> para detectar tu combinación de dictado. La opción está activada, pero macOS bloquea los eventos de teclado hasta que lo permitas.",
+        "body": "豆芽儿·聆章 necesita <path>Ajustes del Sistema → Privacidad y seguridad → Monitorización de entrada</path> para detectar tu combinación de dictado. La opción está activada, pero macOS bloquea los eventos de teclado hasta que lo permitas.",
         "openSettings": "Abrir Ajustes",
         "recheck": "Ya lo he activado",
         "rechecking": "Comprobando…",
-        "stillMissing": "Sigue sin detectarse. macOS suele requerir salir y reabrir Voicebox tras cambiar el permiso."
+        "stillMissing": "Sigue sin detectarse. macOS suele requerir salir y reabrir 豆芽儿·聆章 tras cambiar el permiso."
       }
     }
   },
@@ -768,7 +768,7 @@
     },
     "language": {
       "label": "Idioma",
-      "description": "Elige el idioma de la interfaz de Voicebox."
+      "description": "Elige el idioma de la interfaz de 豆芽儿·聆章."
     },
     "theme": {
       "label": "Tema",
@@ -789,7 +789,7 @@
       },
       "serverUrl": {
         "title": "URL del servidor",
-        "description": "La dirección de tu servidor backend de Voicebox.",
+        "description": "La dirección de tu servidor backend de 豆芽儿·聆章.",
         "invalidUrl": "Introduce una URL válida",
         "updatedTitle": "URL del servidor actualizada",
         "updatedDescription": "Conectado a {{url}}"
@@ -844,7 +844,7 @@
       },
       "api": {
         "title": "Acceso a la API",
-        "description": "Integra Voicebox en tu flujo de trabajo mediante la API REST en <code>{{url}}</code>",
+        "description": "Integra 豆芽儿·聆章 en tu flujo de trabajo mediante la API REST en <code>{{url}}</code>",
         "viewReference": "Ver la referencia completa de la API",
         "endpoints": {
           "generate": "Generar voz",
@@ -933,7 +933,7 @@
         },
         "autoPaste": {
           "title": "Pegar automáticamente en el campo de texto activo",
-          "description": "Si hay un campo de texto activo en otra app, pega directamente en él. Voicebox guarda y restaura lo que hubiera en tu portapapeles."
+          "description": "Si hay un campo de texto activo en otra app, pega directamente en él. 豆芽儿·聆章 guarda y restaura lo que hubiera en tu portapapeles."
         }
       },
       "transcription": {
@@ -941,7 +941,7 @@
         "description": "Elige qué modelo de voz a texto se ejecuta en tus capturas.",
         "model": {
           "title": "Modelo de transcripción",
-          "description": "Whisper viene incluido con Voicebox y se ejecuta enteramente en tu equipo.",
+          "description": "Whisper viene incluido con 豆芽儿·聆章 y se ejecuta enteramente en tu equipo.",
           "base": "Whisper Base · 74M · {{tail}}",
           "small": "Whisper Small · 244M · {{tail}}",
           "medium": "Whisper Medium · 769M · {{tail}}",
@@ -1017,7 +1017,7 @@
       },
       "storage": {
         "title": "Almacenamiento",
-        "description": "Las capturas se guardan como archivos emparejados de audio y transcripción en tu directorio de datos de Voicebox.",
+        "description": "Las capturas se guardan como archivos emparejados de audio y transcripción en tu directorio de datos de 豆芽儿·聆章.",
         "retention": {
           "title": "Retención",
           "description": "Cuánto tiempo conservar las capturas. Se aplica tanto al audio como a las transcripciones.",
@@ -1034,7 +1034,7 @@
       },
       "sidebar": {
         "aboutTitle": "Acerca de Capturas",
-        "aboutBody": "Mantén pulsado un atajo en cualquier parte de tu equipo, habla, y Voicebox convierte tu voz en texto. Reprodúcelo con cualquier voz clonada, pégalo en cualquier app o canalízalo a tu agente de programación.",
+        "aboutBody": "Mantén pulsado un atajo en cualquier parte de tu equipo, habla, y 豆芽儿·聆章 convierte tu voz en texto. Reprodúcelo con cualquier voz clonada, pégalo en cualquier app o canalízalo a tu agente de programación.",
         "differencesTitle": "Qué lo diferencia",
         "local": {
           "title": "Totalmente local.",
@@ -1050,14 +1050,14 @@
         },
         "windowsCaveat": {
           "title": "Aviso en Windows",
-          "body": "El atajo no se activará mientras Voicebox o cualquier app ejecutada como administrador esté en primer plano. Estamos en ello."
+          "body": "El atajo no se activará mientras 豆芽儿·聆章 o cualquier app ejecutada como administrador esté en primer plano. Estamos en ello."
         }
       }
     },
     "mcp": {
       "install": {
         "title": "Instalar en tu agente",
-        "description": "Voicebox expone un servidor MCP local siempre que la app está abierta. Pega uno de estos fragmentos en la configuración MCP de tu agente.",
+        "description": "豆芽儿·聆章 expone un servidor MCP local siempre que la app está abierta. Pega uno de estos fragmentos en la configuración MCP de tu agente.",
         "http": {
           "title": "HTTP (recomendado)",
           "description": "Para clientes que hablan MCP por HTTP: Claude Code, Cursor, Windsurf, VS Code."
@@ -1098,7 +1098,7 @@
       },
       "sidebar": {
         "aboutTitle": "Acerca de MCP",
-        "aboutBody": "El Model Context Protocol permite que tu agente de programación con IA —Claude Code, Cursor, Windsurf— llame a las herramientas de Voicebox. Habla con una voz clonada, transcribe audio, explora capturas.",
+        "aboutBody": "El Model Context Protocol permite que tu agente de programación con IA —Claude Code, Cursor, Windsurf— llame a las herramientas de 豆芽儿·聆章. Habla con una voz clonada, transcribe audio, explora capturas.",
         "toolsTitle": "Herramientas disponibles",
         "tools": {
           "speak": "Pronuncia texto con un perfil de voz.",
@@ -1155,7 +1155,7 @@
         "deleteCuda": "Error al eliminar el backend CUDA",
         "deleteRocm": "Error al eliminar el backend ROCm"
       },
-      "footer": "Voicebox detecta y usa automáticamente la mejor GPU disponible en tu sistema. En Macs con Apple Silicon, el backend MLX se ejecuta de forma nativa en el Neural Engine y la GPU mediante Metal Performance Shaders (MPS), sin configuración adicional. En Windows y Linux, puedes descargar backends opcionales CUDA (NVIDIA) o ROCm (AMD) para inferencia acelerada por hardware. Intel XPU y DirectML también son compatibles cuando están disponibles a través de PyTorch. Cuando no se detecta ninguna GPU, Voicebox recurre a la CPU: todos los motores siguen funcionando, solo que más despacio.",
+      "footer": "豆芽儿·聆章 detecta y usa automáticamente la mejor GPU disponible en tu sistema. En Macs con Apple Silicon, el backend MLX se ejecuta de forma nativa en el Neural Engine y la GPU mediante Metal Performance Shaders (MPS), sin configuración adicional. En Windows y Linux, puedes descargar backends opcionales CUDA (NVIDIA) o ROCm (AMD) para inferencia acelerada por hardware. Intel XPU y DirectML también son compatibles cuando están disponibles a través de PyTorch. Cuando no se detecta ninguna GPU, 豆芽儿·聆章 recurre a la CPU: todos los motores siguen funcionando, solo que más despacio.",
       "activeBackend": {
         "description": "La aceleración por GPU está habilitada actualmente."
       },
@@ -1295,14 +1295,14 @@
     "title": "El acceso al micrófono está bloqueado",
     "blockedError": "El acceso al micrófono está bloqueado.",
     "body": {
-      "windows": "Voicebox no puede usar tu micrófono porque se denegó el acceso. Si Windows lo está bloqueando, elige Abrir configuración de privacidad, activa Acceso al micrófono y Permitir que las aplicaciones de escritorio accedan al micrófono, y luego elige Reintentar.",
-      "macos": "Voicebox no puede usar tu micrófono porque se denegó el acceso. Elige Abrir configuración de privacidad y activa Voicebox en Privacidad y seguridad → Micrófono. macOS aplica el cambio después de cerrar y volver a abrir Voicebox.",
-      "linux": "Voicebox no puede usar tu micrófono porque se denegó el acceso. Comprueba que haya un micrófono conectado y que la configuración de sonido o privacidad de tu escritorio permita que Voicebox lo use, y luego elige Reintentar.",
+      "windows": "豆芽儿·聆章 no puede usar tu micrófono porque se denegó el acceso. Si Windows lo está bloqueando, elige Abrir configuración de privacidad, activa Acceso al micrófono y Permitir que las aplicaciones de escritorio accedan al micrófono, y luego elige Reintentar.",
+      "macos": "豆芽儿·聆章 no puede usar tu micrófono porque se denegó el acceso. Elige Abrir configuración de privacidad y activa 豆芽儿·聆章 en Privacidad y seguridad → Micrófono. macOS aplica el cambio después de cerrar y volver a abrir 豆芽儿·聆章.",
+      "linux": "豆芽儿·聆章 no puede usar tu micrófono porque se denegó el acceso. Comprueba que haya un micrófono conectado y que la configuración de sonido o privacidad de tu escritorio permita que 豆芽儿·聆章 lo use, y luego elige Reintentar.",
       "browser": "Tu navegador bloqueó el acceso al micrófono para esta página. Haz clic en el icono de configuración del sitio junto a la barra de direcciones, permite el micrófono y luego elige Reintentar."
     },
     "stillBlocked": {
       "default": "El acceso al micrófono sigue bloqueado. Revisa la configuración indicada arriba y vuelve a intentarlo.",
-      "macos": "El acceso al micrófono sigue bloqueado. Si acabas de activarlo, cierra y vuelve a abrir Voicebox."
+      "macos": "El acceso al micrófono sigue bloqueado. Si acabas de activarlo, cierra y vuelve a abrir 豆芽儿·聆章."
     },
     "retry": "Reintentar",
     "retrying": "Intentando…",

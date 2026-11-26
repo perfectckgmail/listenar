@@ -1073,3 +1073,52 @@ class SnippetTreeNode(BaseModel):
     source_title: str
     doc_id: str | None = None
     snippets: list[SnippetResponse]
+
+
+class DocumentExportRequest(BaseModel):
+    """Request to turn a document into an MP3 file in the background.
+
+    The same voice settings the reader uses are accepted here, so the
+    finished file sounds like the document was read aloud.
+    """
+
+    doc_id: str
+    profile_id: str | None = None
+    engine: str | None = None
+    model_size: str | None = None
+    language: str | None = None
+    seed: int | None = None
+    instruct: str | None = Field(None, max_length=500)
+    pitch: float | None = Field(None, ge=-12.0, le=12.0)
+    normalize: bool = True
+
+
+class DocumentExportJob(BaseModel):
+    """One background export and how far it has come.
+
+    ``status`` is one of ``pending``, ``running``, ``done``, ``failed`` or
+    ``cancelled``.  ``progress`` counts the chunks that have been spoken,
+    from 0 to 1.
+    """
+
+    id: str
+    doc_id: str
+    title: str
+    status: str
+    progress: float = 0.0
+    completed_chunks: int = 0
+    total_chunks: int = 0
+    created_at: str
+    finished_at: str | None = None
+    error: str | None = None
+    audio_name: str | None = None
+    audio_size: int | None = None
+    duration_ms: int | None = None
+    profile_id: str | None = None
+    engine: str | None = None
+
+
+class DocumentExportListResponse(BaseModel):
+    """The export jobs, newest first."""
+
+    jobs: list[DocumentExportJob]

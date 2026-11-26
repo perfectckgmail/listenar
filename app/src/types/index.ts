@@ -1,4 +1,4 @@
-// Shared TypeScript types for the voicebox application
+// Shared TypeScript types for the 豆芽儿·聆章 application
 
 export interface VoiceProfile {
   id: string;

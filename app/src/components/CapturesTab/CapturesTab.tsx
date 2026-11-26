@@ -73,6 +73,7 @@ import { cn } from '@/lib/utils/cn';
 import { formatAbsoluteDate, formatDate } from '@/lib/utils/format';
 import { displayLabelForKey, modifierSideHint } from '@/lib/utils/keyCodes';
 import { useGenerationStore } from '@/stores/generationStore';
+import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { usePlayerStore } from '@/stores/playerStore';
 
 const CAPTURE_AUDIO_MIME = 'audio/*,.wav,.mp3,.m4a,.flac,.ogg,.webm';
@@ -149,10 +150,10 @@ export function CapturesTab() {
   const [launchedPlayAsId, setLaunchedPlayAsId] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
-  const audioUrl = usePlayerStore((s) => s.audioUrl);
+
   const playerAudioId = usePlayerStore((s) => s.audioId);
   const playerIsPlaying = usePlayerStore((s) => s.isPlaying);
-  const isPlayerVisible = !!audioUrl;
+  const isPlayerVisible = useIsPlayerVisible();
 
   const setIsPlaying = usePlayerStore((s) => s.setIsPlaying);
 

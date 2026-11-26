@@ -25,7 +25,7 @@ import { apiClient } from '@/lib/api/client';
 import { BOTTOM_SAFE_AREA_PADDING } from '@/lib/constants/ui';
 import { cn } from '@/lib/utils/cn';
 import { usePlatform } from '@/platform/PlatformContext';
-import { usePlayerStore } from '@/stores/playerStore';
+import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 
 interface AudioDevice {
   id: string;
@@ -40,8 +40,7 @@ export function AudioTab() {
   const [editingChannel, setEditingChannel] = useState<string | null>(null);
   const [selectedChannelId, setSelectedChannelId] = useState<string | null>(null);
   const queryClient = useQueryClient();
-  const audioUrl = usePlayerStore((state) => state.audioUrl);
-  const isPlayerVisible = !!audioUrl;
+  const isPlayerVisible = useIsPlayerVisible();
 
   const { data: channels, isLoading: channelsLoading } = useQuery({
     queryKey: ['channels'],

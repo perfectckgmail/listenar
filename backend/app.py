@@ -148,7 +148,7 @@ def create_app() -> FastAPI:
     lifespan = compose_lifespan(voicebox_lifespan, mcp_app.router.lifespan_context)
 
     application = FastAPI(
-        title="voicebox API",
+        title="豆芽儿·聆章 API",
         description="Production-quality Qwen3-TTS voice cloning API",
         version=__version__,
         lifespan=lifespan,
@@ -167,7 +167,9 @@ def create_app() -> FastAPI:
 def _configure_cors(application: FastAPI) -> None:
     """Set up CORS middleware with local-first defaults."""
     default_origins = [
-        "http://localhost:5173",  # Vite dev server
+        "http://localhost:39443",  # Vite dev server
+        "http://127.0.0.1:39443",
+        "http://localhost:5173",  # Vite dev server (legacy port)
         "http://127.0.0.1:5173",
         "http://localhost:17493",
         "http://127.0.0.1:17493",
@@ -274,7 +276,7 @@ async def _run_startup(application: FastAPI) -> None:
     import platform
     import sys
 
-    logger.info("Voicebox v%s starting up", __version__)
+    logger.info("豆芽儿·聆章 v%s starting up", __version__)
     logger.info(
         "Python %s on %s %s (%s)",
         sys.version.split()[0],
@@ -289,6 +291,12 @@ async def _run_startup(application: FastAPI) -> None:
 
     logger.info("Database: %s", _db_path)
     logger.info("Data directory: %s", config.get_data_dir())
+
+    # The document exports of the last run are picked up here, so the reader
+    # sees them again after a restart instead of an empty list.
+    from .services import document_exports
+
+    document_exports.load_jobs()
 
     init_queue()
 
@@ -384,7 +392,7 @@ async def _run_startup(application: FastAPI) -> None:
 
 async def _run_shutdown() -> None:
     """Unload models on lifespan exit."""
-    logger.info("Voicebox server shutting down...")
+    logger.info("豆芽儿·聆章 server shutting down...")
     try:
         tts.unload_tts_model()
     except Exception:

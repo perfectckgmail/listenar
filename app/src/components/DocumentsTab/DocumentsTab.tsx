@@ -17,6 +17,10 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DocumentText } from '@/components/DocumentsTab/DocumentText';
+import {
+  ExportDocumentButton,
+  ExportJobsPanel,
+} from '@/components/DocumentsTab/ExportJobsPanel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -444,6 +448,8 @@ export function DocumentsTab() {
             </ul>
           )}
         </section>
+
+        <ExportJobsPanel />
       </aside>
 
       <section className="flex min-w-0 flex-1 flex-col">
@@ -580,6 +586,8 @@ export function DocumentsTab() {
                   <Scissors className="mr-1.5 h-4 w-4" />
                   {t('documents.captureSnippet')}
                 </Button>
+
+                <ExportDocumentButton docId={session.doc_id} profileId={profileId} pitch={pitch} />
               </div>
             </header>
 

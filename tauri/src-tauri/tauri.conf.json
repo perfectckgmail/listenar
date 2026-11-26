@@ -1,13 +1,13 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Voicebox",
+  "productName": "豆芽儿·聆章",
   "version": "0.6.0",
-  "identifier": "sh.voicebox.app",
+  "identifier": "sh.douyaer.lingzhang",
   "build": {
     "beforeDevCommand": "bun run dev",
     "beforeBuildCommand": "bun run build",
     "frontendDist": "../dist",
-    "devUrl": "http://localhost:5173"
+    "devUrl": "http://localhost:39443"
   },
   "bundle": {
     "active": true,
@@ -31,7 +31,7 @@
       "entitlements": "Entitlements.plist"
     },
     "resources": {
-      "gen/voicebox.icns": "voicebox.icns",
+      "gen/douyaer.icns": "douyaer.icns",
       "gen/partial.plist": "partial.plist"
     }
   },

@@ -5,6 +5,7 @@ import WaveSurfer from 'wavesurfer.js';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { apiClient } from '@/lib/api/client';
+import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { formatAudioDuration } from '@/lib/utils/audio';
 import { debug } from '@/lib/utils/debug';
 import { usePlatform } from '@/platform/PlatformContext';
@@ -13,6 +14,7 @@ import { usePlayerStore } from '@/stores/playerStore';
 export function AudioPlayer() {
   const platform = usePlatform();
   const volumeLabelId = useId();
+  const isPlayerVisible = useIsPlayerVisible();
   const {
     audioUrl,
     audioId,
@@ -516,8 +518,29 @@ export function AudioPlayer() {
     reset();
   };
 
-  // Don't render if no audio
-  if (!audioUrl) {
+  // Stop the sound when the player is not on its own page. The track stays
+  // loaded so returning to the owning page still shows it, but no other page
+  // can hear or control it.
+  useEffect(() => {
+    if (isPlayerVisible) return;
+    const wavesurfer = wavesurferRef.current;
+    if (!wavesurfer) return;
+
+    wavesurfer.pause();
+    setIsPlaying(false);
+
+    if (isUsingNativePlaybackRef.current) {
+      try {
+        platform.audio.stopPlayback();
+      } catch (error) {
+        debug.error('Failed to stop native playback:', error);
+      }
+      isUsingNativePlaybackRef.current = false;
+    }
+  }, [isPlayerVisible, platform.audio, setIsPlaying]);
+
+  // Don't render if no audio, or if another page owns it
+  if (!audioUrl || !isPlayerVisible) {
     return null;
   }
 

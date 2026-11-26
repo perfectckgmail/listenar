@@ -34,8 +34,8 @@ fn main() {
     // Compile macOS Liquid Glass icon
     #[cfg(target_os = "macos")]
     {
-        // voicebox.icon is in tauri/assets/voicebox.icon (one level up from src-tauri)
-        let icon_source = format!("{}/../assets/voicebox.icon", project_root);
+        // douyaer.icon is in tauri/assets/douyaer.icon (one level up from src-tauri)
+        let icon_source = format!("{}/../assets/douyaer.icon", project_root);
 
         if std::path::Path::new(&icon_source).exists() {
             println!("cargo:rerun-if-changed={}", icon_source);
@@ -53,7 +53,7 @@ fn main() {
                     "--output-partial-info-plist",
                     &partial_plist,
                     "--app-icon",
-                    "voicebox",
+                    "douyaer",
                     "--include-all-app-icons",
                     "--target-device",
                     "mac",
@@ -73,7 +73,7 @@ fn main() {
             // build machines that only have the Command Line Tools, where
             // ``actool`` (Xcode 26+, for the Liquid Glass ``.icon`` catalog)
             // simply does not exist. The bundle then falls back to the classic
-            // ``voicebox.icns`` — which is generated below with ``sips`` +
+            // ``douyaer.icns`` — which is generated below with ``sips`` +
             // ``iconutil`` and is present in the Command Line Tools — and
             // macOS renders that instead of the catalog.
             let release_build = std::env::var("PROFILE").as_deref() == Ok("release");
@@ -117,12 +117,12 @@ fn main() {
                 }
             }
 
-            // Generate voicebox.icns from the source PNG via sips + iconutil
-            let icns_path = format!("{}/voicebox.icns", gen_dir);
+            // Generate douyaer.icns from the source PNG via sips + iconutil
+            let icns_path = format!("{}/douyaer.icns", gen_dir);
             if !std::path::Path::new(&icns_path).exists() {
-                let source_png = format!("{}/Assets/Voicebox.png", icon_source);
+                let source_png = format!("{}/Assets/Douyaer.png", icon_source);
                 if std::path::Path::new(&source_png).exists() {
-                    let iconset_dir = format!("{}/voicebox.iconset", gen_dir);
+                    let iconset_dir = format!("{}/douyaer.iconset", gen_dir);
                     std::fs::create_dir_all(&iconset_dir).ok();
 
                     let sizes: &[(u32, &str)] = &[
@@ -167,7 +167,7 @@ fn main() {
 
                     match iconutil_output {
                         Ok(out) if out.status.success() => {
-                            println!("Generated voicebox.icns");
+                            println!("Generated douyaer.icns");
                         }
                         Ok(out) => {
                             eprintln!("iconutil failed: {}", String::from_utf8_lossy(&out.stderr));
@@ -193,7 +193,7 @@ fn main() {
     // On non-macOS these are always stubs. On macOS, actool may not produce
     // Assets.car if the Xcode version doesn't support the .icon format.
     {
-        let required = ["Assets.car", "voicebox.icns", "partial.plist"];
+        let required = ["Assets.car", "douyaer.icns", "partial.plist"];
         for name in required {
             let path = format!("{}/{}", gen_dir, name);
             if !std::path::Path::new(&path).exists() {

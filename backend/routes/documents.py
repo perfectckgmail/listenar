@@ -15,7 +15,6 @@ chunk while the current one plays, and two engines writing at the same time
 would corrupt each other's output.
 """
 
-import asyncio
 import json
 import logging
 from datetime import UTC, datetime
@@ -25,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from .. import models
 from ..database import Document as DBDocument, VoiceProfile as DBVoiceProfile, get_db
-from ..services import documents, profiles, snippets, tts
+from ..services import documents, narration, profiles, snippets, tts
 from ..utils import system_memory
 
 router = APIRouter()
@@ -40,62 +39,10 @@ ENGINE_HEADER = "X-Voicebox-Engine"
 MEMORY_HEADER = "X-Voicebox-Memory-Free"
 MEMORY_VERDICT_HEADER = "X-Voicebox-Memory-Verdict"
 
-_synthesis_lock = asyncio.Lock()
-
-
-def _resolve_speech_language(
-    requested: str | None,
-    chunk: models.DocumentChunk,
-    session: models.DocumentSession,
-    engine: str,
-) -> str:
-    """Decide which language rules a chunk should be read with.
-
-    An explicit choice from the client always wins.  Without one the reader
-    works the language out per sentence, because a Chinese paragraph often
-    carries English product names and code identifiers:
-
-    - Engines that detect the language themselves get ``"auto"`` for a mixed
-      chunk, so they read the Chinese and the English with their own rules.
-    - Everything else falls back to the language detected for the chunk.
-      G2P engines (Kokoro) additionally cut mixed chunks into single-language
-      runs themselves, so the chunk language only matters for pure text.
-    """
-    from ..backends import engine_supports_auto_language
-    from ..utils.language_runs import is_mixed_language
-
-    choice = (requested or "").strip().lower()
-    if choice not in ("", "auto", "mixed"):
-        return choice
-
-    if is_mixed_language(chunk.text) and engine_supports_auto_language(engine):
-        return "auto"
-
-    language = chunk.language
-    if language == "mixed":
-        language = session.language if session.language != "mixed" else "en"
-    return language
-
 
 def _load_session(db: Session, doc_id: str) -> models.DocumentSession | None:
-    """Return the session for a document, reopening the file if needed.
-
-    A session lives in memory while the document is being read, but the
-    reader may come back to it after a restart -- the file is still on disk,
-    so the document is simply parsed again.
-    """
-    session = documents.get_session(doc_id)
-    if session is not None:
-        return session
-
-    record = db.query(DBDocument).filter_by(doc_id=doc_id).first()
-    if record is None:
-        return None
-    try:
-        return documents.extract_document(record.path)
-    except (FileNotFoundError, ValueError) as exc:
-        logger.warning("Could not reopen %s: %s", record.path, exc)
-        return None
+    """Return the session for a document, reopening the file if needed."""
+    return documents.open_session(db, doc_id)
 
 
 def _resolve_profile(db: Session, profile_id: str | None) -> DBVoiceProfile:
@@ -104,23 +51,10 @@ def _resolve_profile(db: Session, profile_id: str | None) -> DBVoiceProfile:
     Without an explicit profile the oldest cloned voice is used, because a
     cloned voice is the one the reader set up for themselves.
     """
-    if profile_id:
-        profile = db.query(DBVoiceProfile).filter_by(id=profile_id).first()
-        if profile is None:
-            raise HTTPException(status_code=404, detail="Profile not found")
-        return profile
-
-    profile = (
-        db.query(DBVoiceProfile)
-        .filter_by(voice_type="cloned")
-        .order_by(DBVoiceProfile.created_at)
-        .first()
-    )
-    if profile is None:
-        profile = db.query(DBVoiceProfile).order_by(DBVoiceProfile.created_at).first()
-    if profile is None:
-        raise HTTPException(status_code=400, detail="Create a voice profile before reading a document.")
-    return profile
+    try:
+        return profiles.resolve_profile(db, profile_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404 if str(e) == "Profile not found" else 400, detail=str(e)) from e
 
 
 def _upsert_document(db: Session, session: models.DocumentSession) -> DBDocument:
@@ -194,20 +128,12 @@ async def speak_chunk(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
-    from ..backends import (
-        engine_has_model_sizes,
-        engine_needs_trim,
-        engine_retries_runaway,
-        ensure_model_cached_or_raise,
-        get_tts_backend_for_engine,
-        load_engine_model,
-    )
+    from ..backends import engine_has_model_sizes
 
     model_size = (data.model_size or DEFAULT_MODEL_SIZE) if engine_has_model_sizes(engine) else "default"
 
     try:
-        await ensure_model_cached_or_raise(engine, model_size)
-        await load_engine_model(engine, model_size)
+        await narration.prepare_engine(engine, model_size)
     except HTTPException:
         raise
     except Exception as e:
@@ -216,53 +142,26 @@ async def speak_chunk(
 
     voice_prompt = await profiles.create_voice_prompt_for_profile(profile.id, db, engine=engine)
 
-    from ..utils.chunked_tts import generate_chunked
-
-    trim_fn = None
-    runaway_detector = None
-    if engine_needs_trim(engine):
-        from ..utils.audio import trim_tts_output
-
-        trim_fn = trim_tts_output
-    if engine_retries_runaway(engine):
-        from ..utils.audio import has_tts_runaway
-
-        runaway_detector = has_tts_runaway
-
     # Language handling.  An explicit choice from the client wins.  Otherwise
     # the reader works the language out per sentence: engines that detect the
     # language themselves get "auto" for a mixed chunk, while G2P engines
     # (Kokoro) split the chunk into single-language runs on their own.
-    language = _resolve_speech_language(data.language, chunk, session, engine)
+    language = narration.resolve_speech_language(data.language, chunk, session, engine)
 
-    tts_model = get_tts_backend_for_engine(engine)
-    async with _synthesis_lock:
-        try:
-            audio, sample_rate = await generate_chunked(
-                tts_model,
-                chunk.text,
-                voice_prompt,
-                language=language,
-                seed=data.seed,
-                instruct=data.instruct,
-                max_chunk_chars=max(len(chunk.text), 1),
-                crossfade_ms=0,
-                trim_fn=trim_fn,
-                runaway_detector=runaway_detector,
-            )
-        except Exception as e:
-            logger.exception("Synthesis failed for chunk %d", chunk.index)
-            raise HTTPException(status_code=500, detail=f"Synthesis failed: {e}") from e
-
-    if data.pitch:
-        from ..utils.effects import apply_effects
-
-        audio = apply_effects(audio, sample_rate, [{"type": "pitch_shift", "params": {"semitones": data.pitch}}])
-
-    if data.normalize:
-        from ..utils.audio import normalize_audio
-
-        audio = normalize_audio(audio)
+    try:
+        audio, sample_rate = await narration.synthesize_chunk(
+            chunk,
+            engine=engine,
+            voice_prompt=voice_prompt,
+            language=language,
+            seed=data.seed,
+            instruct=data.instruct,
+            pitch=data.pitch,
+            normalize=data.normalize,
+        )
+    except Exception as e:
+        logger.exception("Synthesis failed for chunk %d", chunk.index)
+        raise HTTPException(status_code=500, detail=f"Synthesis failed: {e}") from e
 
     duration_ms = int(len(audio) / sample_rate * 1000)
     chunk_sentences = session.sentences[chunk.first_sentence : chunk.last_sentence + 1]

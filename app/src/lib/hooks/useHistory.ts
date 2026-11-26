@@ -58,7 +58,7 @@ export function useExportGeneration() {
 
       await platform.filesystem.saveFile(filename, blob, [
         {
-          name: 'Voicebox Generation',
+          name: '豆芽儿·聆章 生成音频',
           extensions: ['zip'],
         },
       ]);

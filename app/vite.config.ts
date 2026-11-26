@@ -11,4 +11,11 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    // 5173 is the Vite default and collides with other front-end projects on
+    // the same machine; the Tauri shell uses the same port so both dev
+    // entrypoints behave identically.
+    port: 39443,
+    strictPort: true,
+  },
 });

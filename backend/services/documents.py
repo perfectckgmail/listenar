@@ -291,6 +291,37 @@ def get_session(doc_id: str) -> DocumentSession | None:
     return _sessions.get(doc_id)
 
 
+def open_session(db, doc_id: str) -> DocumentSession | None:
+    """Return the session for a document, reopening the file if needed.
+
+    A session lives in memory while the document is being read, but the
+    reader may come back to it after a restart -- the file is still on
+    disk, so the document is simply parsed again.
+
+    Args:
+        db: The database session, used to find the file of the document.
+        doc_id: The identity of the document.
+
+    Returns:
+        The reading session, or None when the document is unknown or its
+        file can no longer be read.
+    """
+    session = get_session(doc_id)
+    if session is not None:
+        return session
+
+    from ..database import Document as DBDocument
+
+    record = db.query(DBDocument).filter_by(doc_id=doc_id).first()
+    if record is None:
+        return None
+    try:
+        return extract_document(record.path)
+    except (FileNotFoundError, ValueError) as exc:
+        logger.warning("Could not reopen %s: %s", record.path, exc)
+        return None
+
+
 def distribute_timings(
     chunk: DocumentChunk,
     sentences: list[DocumentSentence],

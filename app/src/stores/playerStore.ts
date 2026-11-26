@@ -5,6 +5,14 @@ interface PlayerState {
   audioId: string | null;
   profileId: string | null;
   title: string | null;
+  /**
+   * The route that produced the current audio.
+   *
+   * The bottom player belongs to the page it was started on: leave that page
+   * and the bar disappears and the sound stops, so no page can control
+   * another page's playback.
+   */
+  originPath: string | null;
   isPlaying: boolean;
   currentTime: number;
   duration: number;
@@ -28,11 +36,23 @@ interface PlayerState {
   reset: () => void;
 }
 
+/**
+ * The route the app is on right now.
+ *
+ * The router pushes real history entries, so the browser location is already
+ * up to date by the time a page asks for audio.
+ */
+function currentPath(): string {
+  if (typeof window === 'undefined') return '/';
+  return window.location.pathname || '/';
+}
+
 export const usePlayerStore = create<PlayerState>((set) => ({
   audioUrl: null,
   audioId: null,
   profileId: null,
   title: null,
+  originPath: null,
   isPlaying: false,
   currentTime: 0,
   duration: 0,
@@ -48,6 +68,7 @@ export const usePlayerStore = create<PlayerState>((set) => ({
       audioId: id,
       profileId: profileId || null,
       title: title || null,
+      originPath: currentPath(),
       currentTime: 0,
       isPlaying: false,
       shouldRestart: false,
@@ -59,6 +80,7 @@ export const usePlayerStore = create<PlayerState>((set) => ({
       audioId: id,
       profileId: profileId || null,
       title: title || null,
+      originPath: currentPath(),
       currentTime: 0,
       isPlaying: false,
       shouldRestart: false,
@@ -79,6 +101,7 @@ export const usePlayerStore = create<PlayerState>((set) => ({
       audioId: null,
       profileId: null,
       title: null,
+      originPath: null,
       isPlaying: false,
       currentTime: 0,
       duration: 0,

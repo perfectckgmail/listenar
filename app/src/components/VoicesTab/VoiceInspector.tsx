@@ -36,7 +36,7 @@ import {
   useUploadAvatar,
 } from '@/lib/hooks/useProfiles';
 import { cn } from '@/lib/utils/cn';
-import { usePlayerStore } from '@/stores/playerStore';
+import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { useServerStore } from '@/stores/serverStore';
 
 function makeProfileSchema(t: (key: string) => string) {
@@ -60,8 +60,7 @@ interface VoiceInspectorProps {
 export function VoiceInspector({ profileId }: VoiceInspectorProps) {
   const { t } = useTranslation();
   const { data: profile } = useProfile(profileId);
-  const audioUrl = usePlayerStore((state) => state.audioUrl);
-  const isPlayerVisible = !!audioUrl;
+  const isPlayerVisible = useIsPlayerVisible();
   const updateProfile = useUpdateProfile();
   const uploadAvatar = useUploadAvatar();
   const deleteAvatar = useDeleteAvatar();

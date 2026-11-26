@@ -1,4 +1,4 @@
-import { usePlayerStore } from '@/stores/playerStore';
+import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import {
   Toast,
   ToastClose,
@@ -11,7 +11,7 @@ import { useToast } from './use-toast';
 
 export function Toaster() {
   const { toasts } = useToast();
-  const isPlayerOpen = !!usePlayerStore((s) => s.audioUrl);
+  const isPlayerOpen = useIsPlayerVisible();
 
   return (
     <ToastProvider>

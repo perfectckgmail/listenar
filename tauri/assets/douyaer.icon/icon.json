@@ -4,11 +4,11 @@
     {
       "layers": [
         {
-          "image-name": "Voicebox_Microphone.png",
-          "name": "Voicebox_Microphone",
+          "image-name": "Douyaer_Mark.png",
+          "name": "Douyaer_Mark",
           "position": {
-            "scale": 0.36,
-            "translation-in-points": [0.140625, 270.1875]
+            "scale": 0.78,
+            "translation-in-points": [0, 0]
           }
         }
       ],

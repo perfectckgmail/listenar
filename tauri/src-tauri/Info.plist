@@ -3,12 +3,12 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIconFile</key>
-	<string>voicebox</string>
+	<string>douyaer</string>
 	<key>CFBundleIconName</key>
-	<string>voicebox</string>
+	<string>douyaer</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>voicebox needs microphone access to record voice samples for voice cloning.</string>
+	<string>豆芽儿·聆章需要麦克风权限，用来录制你自己的音色样本。</string>
 	<key>NSScreenCaptureUsageDescription</key>
-	<string>Voicebox needs screen capture access to record system audio for voice samples.</string>
+	<string>豆芽儿·聆章需要屏幕录制权限，用来采集系统内部声音作为音色样本。</string>
 </dict>
 </plist>

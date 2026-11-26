@@ -134,7 +134,7 @@ export function useExportProfile() {
 
       await platform.filesystem.saveFile(filename, blob, [
         {
-          name: 'Voicebox Profile',
+          name: '豆芽儿·聆章 音色档案',
           extensions: ['zip'],
         },
       ]);

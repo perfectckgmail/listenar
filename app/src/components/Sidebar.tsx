@@ -2,11 +2,11 @@ import { Link, useMatchRoute } from '@tanstack/react-router';
 import { AudioLines, BookOpen, Box, Captions, type LucideIcon, Mic, Settings, Volume2, Wand2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import voiceboxLogo from '@/assets/voicebox-logo.png';
+import douyaerLogo from '@/assets/douyaer-logo.png';
 import { cn } from '@/lib/utils/cn';
+import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { usePlatform } from '@/platform/PlatformContext';
 import type { UpdateStatus } from '@/platform/types';
-import { usePlayerStore } from '@/stores/playerStore';
 import { version } from '../../package.json';
 
 interface SidebarProps {
@@ -33,7 +33,7 @@ const tabs: Array<{
 export function Sidebar({ isMacOS }: SidebarProps) {
   const { t } = useTranslation();
   const matchRoute = useMatchRoute();
-  const isPlayerOpen = !!usePlayerStore((s) => s.audioUrl);
+  const isPlayerOpen = useIsPlayerVisible();
   const platform = usePlatform();
 
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>(platform.updater.getStatus());
@@ -48,7 +48,7 @@ export function Sidebar({ isMacOS }: SidebarProps) {
     >
       {/* Logo */}
       <div className="mb-2">
-        <img src={voiceboxLogo} alt="Voicebox" className="sidebar-logo w-12 h-12 object-contain" />
+        <img src={douyaerLogo} alt="豆芽儿·聆章" className="sidebar-logo w-12 h-12 object-contain" />
       </div>
 
       {/* Navigation Buttons */}
