@@ -24,9 +24,12 @@ logger = logging.getLogger(__name__)
 # path we pass must be the *parent* of the data directory.
 _DATA_DIR_NAME = "espeak-ng-data"
 
-# A path longer than this is what makes espeak-ng give up and use its
-# built-in fallback.  Keep the staged path far below it.
-_MAX_PATH_LENGTH = 100
+# espeak-ng keeps the path in a fixed-size buffer.  Measured on this machine:
+# a path of 142 characters still works, 154 characters does not -- past the
+# limit espeak-ng silently falls back to the path baked in at build time and
+# then aborts the process.  Stay far below that and always stage the data
+# under a short path.
+_MAX_PATH_LENGTH = 64
 
 _staged_root: Path | None = None
 
@@ -65,7 +68,12 @@ def _stage_data_dir(data_dir: Path) -> Path | None:
                 staged.unlink()
             elif staged.is_dir():
                 shutil.rmtree(staged)
-        os.symlink(data_dir, staged, target_is_directory=True)
+        try:
+            os.symlink(data_dir, staged, target_is_directory=True)
+        except OSError:
+            # Windows refuses symlinks without elevated rights -- copy the
+            # ~4 MB of data instead.
+            shutil.copytree(data_dir, staged)
     except OSError as exc:
         logger.warning("Could not stage the espeak-ng data directory: %s", exc)
         return None
