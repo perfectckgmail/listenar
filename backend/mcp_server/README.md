@@ -29,7 +29,7 @@ Fallback — stdio shim (when the client doesn't speak HTTP MCP). The
 {
   "mcpServers": {
     "voicebox": {
-      "command": "/Applications/Voicebox.app/Contents/MacOS/voicebox-mcp",
+      "command": "/Applications/豆芽儿·聆章.app/Contents/MacOS/voicebox-mcp",
       "env": { "VOICEBOX_CLIENT_ID": "claude-code" }
     }
   }

@@ -14,7 +14,7 @@ This occurs because the app isn't signed with an Apple Developer certificate.
 **Solution:**
 ```bash
 # Remove the quarantine attribute
-xattr -cr /Applications/Voicebox.app
+xattr -cr /Applications/豆芽儿·聆章.app
 ```
 
 ### Windows: SmartScreen Warning
@@ -74,7 +74,7 @@ chmod +x voicebox-*.AppImage
 
     ```bash
     # macOS/Linux
-    chmod +x ~/Library/Application\ Support/sh.voicebox.app/backend/voicebox-server
+    chmod +x ~/Library/Application\ Support/sh.douyaer.lingzhang/backend/voicebox-server
     ```
   </Accordion>
 
@@ -83,12 +83,12 @@ chmod +x voicebox-*.AppImage
 
     **macOS:**
     ```bash
-    tail -f ~/Library/Application\ Support/sh.voicebox.app/logs/server.log
+    tail -f ~/Library/Application\ Support/sh.douyaer.lingzhang/logs/server.log
     ```
 
     **Windows:**
     ```bash
-    type %APPDATA%\sh.voicebox.app\logs\server.log
+    type %APPDATA%\sh.douyaer.lingzhang\logs\server.log
     ```
   </Accordion>
 </AccordionGroup>
@@ -410,8 +410,8 @@ bun run tauri build
 - Delete the lock file:
   ```bash
   # macOS
-  rm ~/Library/Application\ Support/sh.voicebox.app/data/voicebox.db-shm
-  rm ~/Library/Application\ Support/sh.voicebox.app/data/voicebox.db-wal
+  rm ~/Library/Application\ Support/sh.douyaer.lingzhang/data/voicebox.db-shm
+  rm ~/Library/Application\ Support/sh.douyaer.lingzhang/data/voicebox.db-wal
   ```
 
 ### Corrupted Database
@@ -428,10 +428,10 @@ bun run tauri build
 
 ```bash
 # macOS
-rm ~/Library/Application\ Support/sh.voicebox.app/data/voicebox.db*
+rm ~/Library/Application\ Support/sh.douyaer.lingzhang/data/voicebox.db*
 
 # Windows
-del %APPDATA%\sh.voicebox.app\data\voicebox.db*
+del %APPDATA%\sh.douyaer.lingzhang\data\voicebox.db*
 ```
 
 The wildcard also removes the `voicebox.db-wal` and `voicebox.db-shm` sidecar files that SQLite keeps next to the database in WAL mode, so the reset starts completely clean.

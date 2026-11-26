@@ -337,10 +337,10 @@ build-server: _ensure-venv
 [linux]
 build-server-cuda: _ensure-venv
     PATH="{{ venv_bin }}:$PATH" {{ python }} backend/build_binary.py --cuda
-    rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/sh.voicebox.app/backends/cuda"
-    mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/sh.voicebox.app/backends/cuda"
-    cp -a backend/dist/voicebox-server-cuda/. "${XDG_DATA_HOME:-$HOME/.local/share}/sh.voicebox.app/backends/cuda/"
-    chmod +x "${XDG_DATA_HOME:-$HOME/.local/share}/sh.voicebox.app/backends/cuda/voicebox-server-cuda"
+    rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/sh.douyaer.lingzhang/backends/cuda"
+    mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/sh.douyaer.lingzhang/backends/cuda"
+    cp -a backend/dist/voicebox-server-cuda/. "${XDG_DATA_HOME:-$HOME/.local/share}/sh.douyaer.lingzhang/backends/cuda/"
+    chmod +x "${XDG_DATA_HOME:-$HOME/.local/share}/sh.douyaer.lingzhang/backends/cuda/voicebox-server-cuda"
 
 # Build CUDA server binary and place in app data dir for local testing
 [windows]
@@ -349,7 +349,7 @@ build-server-cuda: _ensure-venv
     $env:PATH = "{{ venv_bin }};$env:PATH"; \
     & "{{ python }}" backend/build_binary.py --cuda; \
     if ($LASTEXITCODE -ne 0) { throw "build_binary.py --cuda failed with exit code $LASTEXITCODE" }; \
-    $dest = "$env:APPDATA/sh.voicebox.app/backends/cuda"; \
+    $dest = "$env:APPDATA/sh.douyaer.lingzhang/backends/cuda"; \
     if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }; \
     New-Item -ItemType Directory -Path $dest -Force | Out-Null; \
     Copy-Item "backend/dist/voicebox-server-cuda/*" $dest -Recurse -Force; \
