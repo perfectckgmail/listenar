@@ -24,11 +24,13 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
+import { DeleteVoiceButton } from '@/components/VoiceProfiles/DeleteVoiceButton';
 import { SampleList } from '@/components/VoiceProfiles/SampleList';
 import { apiClient } from '@/lib/api/client';
 import type { EffectConfig } from '@/lib/api/types';
 import { LANGUAGE_CODES, LANGUAGE_OPTIONS, type LanguageCode } from '@/lib/constants/languages';
 import { BOTTOM_SAFE_AREA_PADDING } from '@/lib/constants/ui';
+import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import {
   useDeleteAvatar,
   useProfile,
@@ -36,7 +38,6 @@ import {
   useUploadAvatar,
 } from '@/lib/hooks/useProfiles';
 import { cn } from '@/lib/utils/cn';
-import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { useServerStore } from '@/stores/serverStore';
 
 function makeProfileSchema(t: (key: string) => string) {
@@ -349,6 +350,11 @@ export function VoiceInspector({ profileId }: VoiceInspectorProps) {
             {/* Samples */}
             <div className="px-5 pb-5">
               <SampleList profileId={profileId} />
+            </div>
+
+            {/* Delete */}
+            <div className="px-5 pb-6">
+              <DeleteVoiceButton profile={profile} variant="button" />
             </div>
           </form>
         </Form>

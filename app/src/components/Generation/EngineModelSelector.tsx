@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+import { ModelStatusBadge } from '@/components/ModelsTab/ModelStatusBadge';
 import { FormControl } from '@/components/ui/form';
 import {
   Select,
@@ -11,24 +12,68 @@ import {
 import type { VoiceProfileResponse } from '@/lib/api/types';
 import { getLanguageOptionsForEngine } from '@/lib/constants/languages';
 import type { GenerationFormValues } from '@/lib/hooks/useGenerationForm';
+import { useModelStatusMap } from '@/lib/hooks/useModelStatus';
 
 /**
  * Engine/model options and their display metadata.
  * Adding a new engine means adding one entry here.
+ *
+ * ``modelName`` is the id the backend uses in ``GET /models/status`` --
+ * it is what tells us whether the weights are already on disk.
  */
 const ENGINE_OPTIONS = [
-  { value: 'qwen:1.7B', label: 'Qwen3-TTS 1.7B', engine: 'qwen' },
-  { value: 'qwen:0.6B', label: 'Qwen3-TTS 0.6B', engine: 'qwen' },
-  { value: 'qwen_custom_voice:1.7B', label: 'Qwen CustomVoice 1.7B', engine: 'qwen_custom_voice' },
-  { value: 'qwen_custom_voice:0.6B', label: 'Qwen CustomVoice 0.6B', engine: 'qwen_custom_voice' },
-  { value: 'qwen_voice_design', label: 'Qwen VoiceDesign 1.7B', engine: 'qwen_voice_design' },
-  { value: 'luxtts', label: 'LuxTTS', engine: 'luxtts' },
-  { value: 'chatterbox', label: 'Chatterbox', engine: 'chatterbox' },
-  { value: 'chatterbox_turbo', label: 'Chatterbox Turbo', engine: 'chatterbox_turbo' },
-  { value: 'tada:1B', label: 'TADA 1B', engine: 'tada' },
-  { value: 'tada:3B', label: 'TADA 3B Multilingual', engine: 'tada' },
-  { value: 'kokoro', label: 'Kokoro 82M', engine: 'kokoro' },
-  { value: 'omnivoice', label: 'OmniVoice (non-commercial)', engine: 'omnivoice' },
+  {
+    value: 'qwen:1.7B',
+    label: 'Qwen3-TTS 1.7B',
+    engine: 'qwen',
+    modelName: 'qwen-tts-1.7B',
+  },
+  { value: 'qwen:0.6B', label: 'Qwen3-TTS 0.6B', engine: 'qwen', modelName: 'qwen-tts-0.6B' },
+  {
+    value: 'qwen_custom_voice:1.7B',
+    label: 'Qwen CustomVoice 1.7B',
+    engine: 'qwen_custom_voice',
+    modelName: 'qwen-custom-voice-1.7B',
+  },
+  {
+    value: 'qwen_custom_voice:0.6B',
+    label: 'Qwen CustomVoice 0.6B',
+    engine: 'qwen_custom_voice',
+    modelName: 'qwen-custom-voice-0.6B',
+  },
+  {
+    value: 'qwen_voice_design',
+    label: 'Qwen VoiceDesign 1.7B',
+    engine: 'qwen_voice_design',
+    modelName: 'qwen-voice-design-1.7B',
+  },
+  { value: 'luxtts', label: 'LuxTTS', engine: 'luxtts', modelName: 'luxtts' },
+  {
+    value: 'chatterbox',
+    label: 'Chatterbox',
+    engine: 'chatterbox',
+    modelName: 'chatterbox-tts',
+  },
+  {
+    value: 'chatterbox_turbo',
+    label: 'Chatterbox Turbo',
+    engine: 'chatterbox_turbo',
+    modelName: 'chatterbox-turbo',
+  },
+  { value: 'tada:1B', label: 'TADA 1B', engine: 'tada', modelName: 'tada-1b' },
+  {
+    value: 'tada:3B',
+    label: 'TADA 3B Multilingual',
+    engine: 'tada',
+    modelName: 'tada-3b-ml',
+  },
+  { value: 'kokoro', label: 'Kokoro 82M', engine: 'kokoro', modelName: 'kokoro' },
+  {
+    value: 'omnivoice',
+    label: 'OmniVoice (non-commercial)',
+    engine: 'omnivoice',
+    modelName: 'omnivoice',
+  },
 ] as const;
 
 const ENGINE_DESCRIPTIONS: Record<string, string> = {
@@ -132,6 +177,7 @@ export function EngineModelSelector({ form, compact, selectedProfile }: EngineMo
   const modelSize = form.watch('modelSize');
   const selectValue = getSelectValue(engine, modelSize);
   const availableOptions = getAvailableOptions(selectedProfile);
+  const modelStatus = useModelStatusMap();
 
   const currentEngineAvailable = availableOptions.some((opt) => opt.value === selectValue);
 
@@ -140,6 +186,9 @@ export function EngineModelSelector({ form, compact, selectedProfile }: EngineMo
       applyEngineSelection(form, availableOptions[0].value);
     }
   }, [availableOptions, currentEngineAvailable, form]);
+
+  const currentOption = availableOptions.find((opt) => opt.value === selectValue);
+  const currentModel = currentOption ? modelStatus.get(currentOption.modelName) : undefined;
 
   const itemClass = compact ? 'text-xs text-muted-foreground' : undefined;
   const triggerClass = compact
@@ -150,13 +199,28 @@ export function EngineModelSelector({ form, compact, selectedProfile }: EngineMo
     <Select value={selectValue} onValueChange={(v) => applyEngineSelection(form, v)}>
       <FormControl>
         <SelectTrigger className={triggerClass}>
-          <SelectValue />
+          <SelectValue>
+            <span className="flex items-center gap-1.5">
+              {currentOption?.label ?? selectValue}
+              <ModelStatusBadge model={currentModel} iconOnly />
+            </span>
+          </SelectValue>
         </SelectTrigger>
       </FormControl>
       <SelectContent side={compact ? 'top' : undefined}>
         {availableOptions.map((opt) => (
-          <SelectItem key={opt.value} value={opt.value} className={itemClass}>
-            {opt.label}
+          <SelectItem
+            key={opt.value}
+            value={opt.value}
+            className={itemClass}
+            // Keep the type-ahead search on the model name; the badge text
+            // would otherwise end up in the searchable text.
+            textValue={opt.label}
+          >
+            <span className="flex items-center gap-2">
+              <span>{opt.label}</span>
+              <ModelStatusBadge model={modelStatus.get(opt.modelName)} />
+            </span>
           </SelectItem>
         ))}
       </SelectContent>

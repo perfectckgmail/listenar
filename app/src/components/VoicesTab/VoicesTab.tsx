@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { DeleteVoiceButton } from '@/components/VoiceProfiles/DeleteVoiceButton';
 import { ProfileForm } from '@/components/VoiceProfiles/ProfileForm';
 import { apiClient } from '@/lib/api/client';
 import type { VoiceProfileResponse } from '@/lib/api/types';
@@ -258,7 +259,11 @@ function VoiceRow({
           className="w-full"
         />
       </TableCell>
-      <TableCell />
+      <TableCell onClick={(e) => e.stopPropagation()}>
+        <div className="flex justify-end">
+          <DeleteVoiceButton profile={profile} />
+        </div>
+      </TableCell>
     </TableRow>
   );
 }

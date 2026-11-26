@@ -13,12 +13,13 @@ import {
   Loader2,
   RotateCcw,
   Scale,
-  Trash2,
   Unplug,
   X,
 } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import { DeleteModelButton } from '@/components/ModelsTab/DeleteModelButton';
+import { DownloadedModelsPanel } from '@/components/ModelsTab/DownloadedModelsPanel';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -253,13 +254,6 @@ export function ModelManagement() {
     onError: handleDownloadError,
   });
 
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [modelToDelete, setModelToDelete] = useState<{
-    name: string;
-    displayName: string;
-    sizeMb?: number;
-  } | null>(null);
-
   const handleDownload = async (modelName: string) => {
     setDismissedErrors((prev) => {
       const next = new Set(prev);
@@ -338,34 +332,6 @@ export function ModelManagement() {
       setDownloadingDisplayName(null);
       await queryClient.invalidateQueries({ queryKey: ['modelStatus'], refetchType: 'all' });
       await queryClient.invalidateQueries({ queryKey: ['activeTasks'], refetchType: 'all' });
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: async (modelName: string) => {
-      const result = await apiClient.deleteModel(modelName);
-      return result;
-    },
-    onSuccess: async () => {
-      toast({
-        title: t('models.toast.deleted'),
-        description: t('models.toast.deletedDescription', {
-          name: modelToDelete?.displayName || t('models.defaultName'),
-        }),
-      });
-      setDeleteDialogOpen(false);
-      setModelToDelete(null);
-      setDetailOpen(false);
-      setSelectedModel(null);
-      await queryClient.invalidateQueries({ queryKey: ['modelStatus'], refetchType: 'all' });
-      await queryClient.refetchQueries({ queryKey: ['modelStatus'] });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: t('models.toast.deleteFailed'),
-        description: error.message,
-        variant: 'destructive',
-      });
     },
   });
 
@@ -537,6 +503,7 @@ export function ModelManagement() {
         </div>
       ) : modelStatus ? (
         <div className="flex-1 min-h-0 overflow-y-auto space-y-6 pb-6">
+          <DownloadedModelsPanel models={modelStatus.models} />
           {sections.map((section) => (
             <div key={section.label}>
               <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1 px-1">
@@ -891,28 +858,15 @@ export function ModelManagement() {
                             : t('models.actions.unload')}
                         </Button>
                       )}
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          setModelToDelete({
-                            name: freshSelectedModel.model_name,
-                            displayName: freshSelectedModel.display_name,
-                            sizeMb: freshSelectedModel.size_mb,
-                          });
-                          setDeleteDialogOpen(true);
-                        }}
-                        variant="outline"
+                      <DeleteModelButton
+                        model={freshSelectedModel}
                         disabled={freshSelectedModel.loaded}
-                        title={
-                          freshSelectedModel.loaded
-                            ? t('models.actions.unloadFirst')
-                            : t('models.actions.deleteModel')
-                        }
-                        className="flex-1"
-                      >
-                        <Trash2 className="h-4 w-4 mr-2" />
-                        {t('models.actions.deleteModel')}
-                      </Button>
+                        disabledTitle={t('models.actions.unloadFirst')}
+                        onDeleted={() => {
+                          setDetailOpen(false);
+                          setSelectedModel(null);
+                        }}
+                      />
                     </div>
                   ) : (
                     <Button
@@ -930,49 +884,6 @@ export function ModelManagement() {
           )}
         </DialogContent>
       </Dialog>
-
-      {/* Delete Confirmation Dialog */}
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('models.deleteDialog.title')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              <Trans
-                i18nKey="models.deleteDialog.body"
-                values={{ name: modelToDelete?.displayName }}
-                components={{ strong: <strong /> }}
-              />
-              {modelToDelete?.sizeMb && (
-                <>
-                  {' '}
-                  {t('models.deleteDialog.sizeNote', { size: formatSize(modelToDelete.sizeMb) })}
-                </>
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (modelToDelete) {
-                  deleteMutation.mutate(modelToDelete.name);
-                }
-              }}
-              disabled={deleteMutation.isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {deleteMutation.isPending ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  {t('models.deleteDialog.deleting')}
-                </>
-              ) : (
-                t('common.delete')
-              )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
 
       {/* Migration confirmation dialog */}
       <AlertDialog

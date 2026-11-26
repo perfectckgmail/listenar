@@ -440,7 +440,11 @@
     "deleteDialog": {
       "title": "Delete Profile",
       "body": "Are you sure you want to delete \"{{name}}\"? All generations made with this voice, including their audio files, will be deleted too. This action cannot be undone.",
-      "deleting": "Deleting…"
+      "deleting": "Deleting…",
+      "action": "Delete this voice",
+      "deleted": "Voice deleted",
+      "deletedDescription": "「{{name}}」and the audio it produced were deleted.",
+      "deleteFailed": "Delete failed"
     }
   },
   "effects": {
@@ -1274,7 +1278,10 @@
       "languageModels": "Language Models"
     },
     "status": {
-      "loaded": "Loaded"
+      "loaded": "Loaded",
+      "downloaded": "Downloaded",
+      "notDownloaded": "Needs download",
+      "downloading": "Downloading"
     },
     "storage": {
       "location": "Storage location",
@@ -1348,6 +1355,11 @@
       "migrationFailed": "Migration failed",
       "migrationFailedGeneric": "Failed to migrate models",
       "migrationConnectionLost": "Lost connection during migration"
+    },
+    "downloaded": {
+      "title": "Downloaded models",
+      "total": "{{size}} on disk",
+      "hint": "Deleting one frees the disk space. You will have to download it again to use it."
     }
   },
   "microphonePermission": {

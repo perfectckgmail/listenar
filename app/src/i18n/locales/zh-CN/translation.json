@@ -440,7 +440,11 @@
     "deleteDialog": {
       "title": "删除声音档案",
       "body": "确定要删除 \"{{name}}\" 吗?使用此声音创建的所有生成(包括其音频文件)也将被删除。此操作不可撤销。",
-      "deleting": "删除中…"
+      "deleting": "删除中…",
+      "action": "删除这个声音",
+      "deleted": "声音已删除",
+      "deletedDescription": "「{{name}}」及其生成的音频已被删除。",
+      "deleteFailed": "删除失败"
     }
   },
   "effects": {
@@ -1225,7 +1229,10 @@
       "languageModels": "语言模型"
     },
     "status": {
-      "loaded": "已加载"
+      "loaded": "已加载",
+      "downloaded": "已下载",
+      "notDownloaded": "需下载",
+      "downloading": "下载中"
     },
     "storage": {
       "location": "存储位置",
@@ -1299,6 +1306,11 @@
       "migrationFailed": "迁移失败",
       "migrationFailedGeneric": "迁移模型失败",
       "migrationConnectionLost": "迁移期间丢失连接"
+    },
+    "downloaded": {
+      "title": "已下载的模型",
+      "total": "共占用 {{size}}",
+      "hint": "删除后会释放磁盘空间；下次再用这个模型时需要重新下载。"
     }
   },
   "microphonePermission": {
