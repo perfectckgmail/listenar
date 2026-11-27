@@ -19,12 +19,10 @@ import { ProfileList } from '@/components/VoiceProfiles/ProfileList';
 import { useImportProfile } from '@/lib/hooks/useProfiles';
 import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { cn } from '@/lib/utils/cn';
-import { usePlayerStore } from '@/stores/playerStore';
 import { useUIStore } from '@/stores/uiStore';
 
 export function MainEditor() {
   const { t } = useTranslation();
-  const audioUrl = usePlayerStore((state) => state.audioUrl);
   const isPlayerVisible = useIsPlayerVisible();
   const scrollRef = useRef<HTMLDivElement>(null);
   const setDialogOpen = useUIStore((state) => state.setProfileDialogOpen);
@@ -123,7 +121,7 @@ export function MainEditor() {
         <HistoryTable />
       </div>
 
-      <FloatingGenerateBox isPlayerOpen={!!audioUrl} />
+      <FloatingGenerateBox isPlayerOpen={isPlayerVisible} />
 
       <Dialog open={importDialogOpen} onOpenChange={setImportDialogOpen}>
         <DialogContent>

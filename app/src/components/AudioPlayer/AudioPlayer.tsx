@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Pause, Play, Repeat, Volume2, VolumeX, X } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import WaveSurfer from 'wavesurfer.js';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -29,6 +29,7 @@ export function AudioPlayer() {
     setCurrentTime,
     setDuration,
     setVolume,
+    setPlayerHeight,
     toggleLoop,
     clearRestartFlag,
     reset,
@@ -67,6 +68,7 @@ export function AudioPlayer() {
   }, [profileChannels, channels, platform.metadata.isTauri]);
 
   const waveformRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const wavesurferRef = useRef<WaveSurfer | null>(null);
   const loadingRef = useRef(false);
   const previousAudioIdRef = useRef<string | null>(null);
@@ -539,13 +541,35 @@ export function AudioPlayer() {
     }
   }, [isPlayerVisible, platform.audio, setIsPlaying]);
 
+  // Publish the bar height so the floating generate box can float right above
+  // it. A guessed constant leaves a gap whenever the bar is not that tall.
+  // Layout effect, not effect: the box reads the height from the store, and a
+  // normal effect runs after the paint, so the box would flash one frame at
+  // the old offset and sit on top of the bar.
+  useLayoutEffect(() => {
+    if (!audioUrl || !isPlayerVisible) return;
+
+    const bar = barRef.current;
+    if (!bar) return;
+
+    const update = () => setPlayerHeight(bar.getBoundingClientRect().height);
+    update();
+
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [audioUrl, isPlayerVisible, setPlayerHeight]);
+
   // Don't render if no audio, or if another page owns it
   if (!audioUrl || !isPlayerVisible) {
     return null;
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 border-t bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 z-50">
+    <div
+      ref={barRef}
+      className="fixed bottom-0 left-0 right-0 border-t bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 z-50"
+    >
       <div className="container mx-auto px-4 py-3 max-w-7xl">
         <div className="flex items-center gap-4">
           {/* Play/Pause Button */}

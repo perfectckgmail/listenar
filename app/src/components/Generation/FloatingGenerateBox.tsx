@@ -28,6 +28,7 @@ import { useProfile, useProfiles } from '@/lib/hooks/useProfiles';
 import { useStory } from '@/lib/hooks/useStories';
 import { cn } from '@/lib/utils/cn';
 import { useGenerationStore } from '@/stores/generationStore';
+import { usePlayerStore } from '@/stores/playerStore';
 import { useStoryStore } from '@/stores/storyStore';
 import { useUIStore } from '@/stores/uiStore';
 import { EngineModelSelector } from './EngineModelSelector';
@@ -60,6 +61,7 @@ export function FloatingGenerateBox({
   const { data: currentStory } = useStory(selectedStoryId);
   const addPendingStoryAdd = useGenerationStore((s) => s.addPendingStoryAdd);
   const { toast } = useToast();
+  const playerHeight = usePlayerStore((state) => state.playerHeight);
 
   const composeMutation = useMutation({
     mutationFn: async () => {
@@ -279,11 +281,11 @@ export function FloatingGenerateBox({
       )}
       style={{
         // On stories route: offset by track editor height when visible
-        // On other routes: offset by audio player height when visible
+        // On other routes: offset by the player bar height when it is visible
         bottom: hasTrackEditor
           ? `${trackEditorHeight + 24}px`
           : isPlayerOpen
-            ? 'calc(7rem + 1.5rem)'
+            ? `${playerHeight + 24}px`
             : '1.5rem',
       }}
     >

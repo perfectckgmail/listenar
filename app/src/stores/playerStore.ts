@@ -21,6 +21,13 @@ interface PlayerState {
   shouldRestart: boolean;
   shouldAutoPlay: boolean;
   onFinish: (() => void) | null;
+  /**
+   * Height of the bottom player bar in pixels.
+   *
+   * The floating generate box floats above it, so it needs the real height
+   * instead of a guessed constant.
+   */
+  playerHeight: number;
 
   setAudio: (url: string, id: string, profileId: string | null, title?: string) => void;
   setAudioWithAutoPlay: (url: string, id: string, profileId: string | null, title?: string) => void;
@@ -28,6 +35,7 @@ interface PlayerState {
   setCurrentTime: (time: number) => void;
   setDuration: (duration: number) => void;
   setVolume: (volume: number) => void;
+  setPlayerHeight: (height: number) => void;
   toggleLoop: () => void;
   restartCurrentAudio: () => void;
   clearRestartFlag: () => void;
@@ -61,6 +69,7 @@ export const usePlayerStore = create<PlayerState>((set) => ({
   shouldRestart: false,
   shouldAutoPlay: false,
   onFinish: null,
+  playerHeight: 0,
 
   setAudio: (url, id, profileId, title) =>
     set({
@@ -90,6 +99,7 @@ export const usePlayerStore = create<PlayerState>((set) => ({
   setCurrentTime: (time) => set({ currentTime: time }),
   setDuration: (duration) => set({ duration }),
   setVolume: (volume) => set({ volume }),
+  setPlayerHeight: (playerHeight) => set({ playerHeight }),
   toggleLoop: () => set((state) => ({ isLooping: !state.isLooping })),
   restartCurrentAudio: () => set({ shouldRestart: true }),
   clearRestartFlag: () => set({ shouldRestart: false }),
