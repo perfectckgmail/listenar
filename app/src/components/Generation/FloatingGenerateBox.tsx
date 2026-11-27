@@ -602,7 +602,7 @@ export function FloatingGenerateBox({
                       const engine = form.watch('engine') || 'qwen';
                       const supportsAuto = engineSupportsAutoLanguage(engine);
                       return (
-                        <FormItem className="flex-1 space-y-0">
+                        <FormItem className="flex-1 min-w-0 space-y-0">
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger className="h-8 text-xs bg-card border-border rounded-full hover:bg-background/50 transition-all">
@@ -628,11 +628,11 @@ export function FloatingGenerateBox({
                     }}
                   />
 
-                  <FormItem className="flex-1 space-y-0">
+                  <FormItem className="flex-[1.25] min-w-0 space-y-0">
                     <EngineModelSelector form={form} compact />
                   </FormItem>
 
-                  <FormItem className="flex-1 space-y-0">
+                  <FormItem className="flex-1 min-w-0 space-y-0">
                     <Select
                       value={selectedPresetId || 'none'}
                       onValueChange={(value) =>

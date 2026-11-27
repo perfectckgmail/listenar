@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api/client';
 import type { VoiceProfileCreate } from '@/lib/api/types';
 import { usePlatform } from '@/platform/PlatformContext';
+import { useUIStore } from '@/stores/uiStore';
 
 export function useProfiles() {
   return useQuery({
@@ -49,14 +51,48 @@ export function useDeleteProfile() {
 
   return useMutation({
     mutationFn: (profileId: string) => apiClient.deleteProfile(profileId),
-    onSuccess: () => {
+    onSuccess: (_, profileId) => {
       queryClient.invalidateQueries({ queryKey: ['profiles'] });
       // Deleting a profile also deletes its generations, which story items
       // reference — both caches still hold rows that no longer exist.
       queryClient.invalidateQueries({ queryKey: ['history'] });
       queryClient.invalidateQueries({ queryKey: ['stories'] });
+      // The selected id is persisted in localStorage, so it survives the
+      // deletion. Leaving it behind is what made the next generation fail
+      // with a bare "Profile not found" instead of an empty voice picker.
+      const uiState = useUIStore.getState();
+      if (uiState.selectedProfileId === profileId) {
+        uiState.setSelectedProfileId(null);
+      }
+      if (uiState.selectedVoiceId === profileId) {
+        uiState.setSelectedVoiceId(null);
+      }
     },
   });
+}
+
+/**
+ * Keep the persisted "voice used for generation" pointing at a profile that
+ * still exists.
+ *
+ * The id outlives the profile behind it: the voice can be deleted, the
+ * database can be replaced by a reinstall, an import can mint a new id. A
+ * stale id is sent to the backend on every generation, which answers with a
+ * bare "Profile not found" — so swap it for a live profile as soon as the
+ * list tells us it is gone.
+ */
+export function useKeepSelectedProfileValid() {
+  const { data: profiles, isSuccess } = useProfiles();
+  const selectedProfileId = useUIStore((state) => state.selectedProfileId);
+  const setSelectedProfileId = useUIStore((state) => state.setSelectedProfileId);
+
+  useEffect(() => {
+    // Nothing selected is a valid state — the user may have cleared it on
+    // purpose, and the generate box picks a voice again when it needs one.
+    if (!isSuccess || !profiles || !selectedProfileId) return;
+    if (profiles.some((profile) => profile.id === selectedProfileId)) return;
+    setSelectedProfileId(profiles[0]?.id ?? null);
+  }, [isSuccess, profiles, selectedProfileId, setSelectedProfileId]);
 }
 
 export function useProfileSamples(profileId: string) {

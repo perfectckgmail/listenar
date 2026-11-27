@@ -760,6 +760,12 @@
       "tooltipInactive": "以人物设定朗读",
       "ariaLabelActive": "正以人物设定朗读",
       "ariaLabelInactive": "以人物设定朗读"
+    },
+    "profile": {
+      "noneTitle": "还没有选择声音",
+      "noneDescription": "请先在上方选择一个声音档案，再生成语音。",
+      "missingTitle": "声音不可用",
+      "missingDescription": "这个声音已被删除或不可用，请在上方重新选择一个声音。"
     }
   },
   "main": {

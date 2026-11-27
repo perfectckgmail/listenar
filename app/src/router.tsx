@@ -27,6 +27,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { VoicesTab } from '@/components/VoicesTab/VoicesTab';
 import { useGenerationProgress } from '@/lib/hooks/useGenerationProgress';
 import { useModelDownloadToast } from '@/lib/hooks/useModelDownloadToast';
+import { useKeepSelectedProfileValid } from '@/lib/hooks/useProfiles';
 import { MODEL_DISPLAY_NAMES, useRestoreActiveTasks } from '@/lib/hooks/useRestoreActiveTasks';
 
 // Simple platform check that works in both web and Tauri
@@ -39,6 +40,10 @@ function RootLayout() {
 
   // Subscribe to SSE for pending generations — handles completion, auto-play, and history refresh
   useGenerationProgress();
+
+  // The persisted voice id can outlive the voice it points at; swap it for a
+  // live profile before the next generation sends it to the backend.
+  useKeepSelectedProfileValid();
 
   return (
     <AppFrame>

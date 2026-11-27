@@ -761,6 +761,12 @@
       "tooltipInactive": "Speak in character",
       "ariaLabelActive": "Speaking in character",
       "ariaLabelInactive": "Speak in character"
+    },
+    "profile": {
+      "noneTitle": "No voice selected",
+      "noneDescription": "Pick a voice profile above before generating speech.",
+      "missingTitle": "Voice unavailable",
+      "missingDescription": "This voice was deleted or is no longer available. Please pick another one above."
     }
   },
   "main": {

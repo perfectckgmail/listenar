@@ -20,61 +20,99 @@ import { useModelStatusMap } from '@/lib/hooks/useModelStatus';
  *
  * ``modelName`` is the id the backend uses in ``GET /models/status`` --
  * it is what tells us whether the weights are already on disk.
+ *
+ * ``name`` is the model without its size and ``size`` is the size on its own.
+ * The closed trigger is narrow, so the size gets its own box: two models that
+ * share a prefix ("Qwen3-TTS 0.6B" vs "Qwen3-TTS 1.7B") stay tellable apart
+ * even when the name itself has to be shortened.
  */
-const ENGINE_OPTIONS = [
+interface EngineOption {
+  /** Value the select uses. */
+  value: string;
+  /** Full text -- used for type-ahead search. */
+  label: string;
+  /** Model name without the size. */
+  name: string;
+  /** Size tag, shown in its own box so it never gets cut off. */
+  size?: string;
+  engine: string;
+  modelName: string;
+}
+
+const ENGINE_OPTIONS: EngineOption[] = [
   {
     value: 'qwen:1.7B',
     label: 'Qwen3-TTS 1.7B',
+    name: 'Qwen3-TTS',
+    size: '1.7B',
     engine: 'qwen',
     modelName: 'qwen-tts-1.7B',
   },
-  { value: 'qwen:0.6B', label: 'Qwen3-TTS 0.6B', engine: 'qwen', modelName: 'qwen-tts-0.6B' },
+  {
+    value: 'qwen:0.6B',
+    label: 'Qwen3-TTS 0.6B',
+    name: 'Qwen3-TTS',
+    size: '0.6B',
+    engine: 'qwen',
+    modelName: 'qwen-tts-0.6B',
+  },
   {
     value: 'qwen_custom_voice:1.7B',
     label: 'Qwen CustomVoice 1.7B',
+    name: 'Qwen CustomVoice',
+    size: '1.7B',
     engine: 'qwen_custom_voice',
     modelName: 'qwen-custom-voice-1.7B',
   },
   {
     value: 'qwen_custom_voice:0.6B',
     label: 'Qwen CustomVoice 0.6B',
+    name: 'Qwen CustomVoice',
+    size: '0.6B',
     engine: 'qwen_custom_voice',
     modelName: 'qwen-custom-voice-0.6B',
   },
   {
     value: 'qwen_voice_design',
     label: 'Qwen VoiceDesign 1.7B',
+    name: 'Qwen VoiceDesign',
+    size: '1.7B',
     engine: 'qwen_voice_design',
     modelName: 'qwen-voice-design-1.7B',
   },
-  { value: 'luxtts', label: 'LuxTTS', engine: 'luxtts', modelName: 'luxtts' },
+  { value: 'luxtts', label: 'LuxTTS', name: 'LuxTTS', engine: 'luxtts', modelName: 'luxtts' },
   {
     value: 'chatterbox',
     label: 'Chatterbox',
+    name: 'Chatterbox',
     engine: 'chatterbox',
     modelName: 'chatterbox-tts',
   },
   {
     value: 'chatterbox_turbo',
     label: 'Chatterbox Turbo',
+    name: 'Chatterbox Turbo',
     engine: 'chatterbox_turbo',
     modelName: 'chatterbox-turbo',
   },
-  { value: 'tada:1B', label: 'TADA 1B', engine: 'tada', modelName: 'tada-1b' },
+  { value: 'tada:1B', label: 'TADA 1B', name: 'TADA', size: '1B', engine: 'tada', modelName: 'tada-1b' },
   {
     value: 'tada:3B',
     label: 'TADA 3B Multilingual',
+    name: 'TADA Multilingual',
+    size: '3B',
     engine: 'tada',
     modelName: 'tada-3b-ml',
   },
-  { value: 'kokoro', label: 'Kokoro 82M', engine: 'kokoro', modelName: 'kokoro' },
+  { value: 'kokoro', label: 'Kokoro 82M', name: 'Kokoro', size: '82M', engine: 'kokoro', modelName: 'kokoro' },
   {
     value: 'omnivoice',
     label: 'OmniVoice (non-commercial)',
+    name: 'OmniVoice (non-commercial)',
     engine: 'omnivoice',
     modelName: 'omnivoice',
   },
-] as const;
+];
 
 const ENGINE_DESCRIPTIONS: Record<string, string> = {
   qwen: 'Multi-language, two sizes',
@@ -191,18 +229,27 @@ export function EngineModelSelector({ form, compact, selectedProfile }: EngineMo
   const currentModel = currentOption ? modelStatus.get(currentOption.modelName) : undefined;
 
   const itemClass = compact ? 'text-xs text-muted-foreground' : undefined;
+  // The trigger clamps its value to one line, which used to cut the size off
+  // the end of the name -- the one part that tells two similar models apart.
+  // The name shortens on its own instead, the size keeps its own box.
+  // `min-w-0` on the value keeps a long name from stretching the row.
   const triggerClass = compact
-    ? 'h-8 text-xs bg-card border-border rounded-full hover:bg-background/50 transition-all'
-    : undefined;
+    ? 'h-8 min-w-0 text-xs bg-card border-border rounded-full hover:bg-background/50 transition-all [&>span]:line-clamp-none [&>span]:min-w-0'
+    : 'min-w-0 [&>span]:line-clamp-none [&>span]:min-w-0';
 
   return (
     <Select value={selectValue} onValueChange={(v) => applyEngineSelection(form, v)}>
       <FormControl>
         <SelectTrigger className={triggerClass}>
           <SelectValue>
-            <span className="flex items-center gap-1.5">
-              {currentOption?.label ?? selectValue}
-              <ModelStatusBadge model={currentModel} iconOnly />
+            <span className="flex w-full min-w-0 items-center gap-1">
+              <span className="truncate min-w-0">{currentOption?.name ?? selectValue}</span>
+              {currentOption?.size && (
+                <span className="shrink-0 rounded-sm bg-muted px-0.5 text-[10px] font-medium leading-4 text-muted-foreground">
+                  {currentOption.size}
+                </span>
+              )}
+              <ModelStatusBadge model={currentModel} iconOnly className="h-4 shrink-0 px-0.5" />
             </span>
           </SelectValue>
         </SelectTrigger>
@@ -217,8 +264,13 @@ export function EngineModelSelector({ form, compact, selectedProfile }: EngineMo
             // would otherwise end up in the searchable text.
             textValue={opt.label}
           >
-            <span className="flex items-center gap-2">
-              <span>{opt.label}</span>
+            <span className="flex items-center gap-1.5">
+              <span>{opt.name}</span>
+              {opt.size && (
+                <span className="rounded-sm bg-muted px-1 text-[10px] font-medium leading-4 text-muted-foreground">
+                  {opt.size}
+                </span>
+              )}
               <ModelStatusBadge model={modelStatus.get(opt.modelName)} />
             </span>
           </SelectItem>

@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import * as z from 'zod';
 import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
@@ -9,6 +10,7 @@ import { engineSupportsInstruct } from '@/lib/constants/engines';
 import { AUTO_LANGUAGE, LANGUAGE_CODES, type LanguageCode } from '@/lib/constants/languages';
 import { useGeneration } from '@/lib/hooks/useGeneration';
 import { useModelDownloadToast } from '@/lib/hooks/useModelDownloadToast';
+import { useProfiles } from '@/lib/hooks/useProfiles';
 import { useGenerationSettings } from '@/lib/hooks/useSettings';
 import { useGenerationStore } from '@/stores/generationStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -47,8 +49,10 @@ interface UseGenerationFormOptions {
 }
 
 export function useGenerationForm(options: UseGenerationFormOptions = {}) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const generation = useGeneration();
+  const { data: profiles } = useProfiles();
   const addPendingGeneration = useGenerationStore((state) => state.addPendingGeneration);
   const { settings: genSettings } = useGenerationSettings();
   const maxChunkChars = genSettings?.max_chunk_chars ?? 800;
@@ -86,8 +90,20 @@ export function useGenerationForm(options: UseGenerationFormOptions = {}) {
   ): Promise<void> {
     if (!selectedProfileId) {
       toast({
-        title: 'No profile selected',
-        description: 'Please select a voice profile from the cards above.',
+        title: t('generation.profile.noneTitle'),
+        description: t('generation.profile.noneDescription'),
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    // The selected id can point at a voice this database no longer knows --
+    // deleted in another window, or replaced by a reinstall. Catching it here
+    // turns a bare "Profile not found" into something the user can act on.
+    if (profiles && !profiles.some((profile) => profile.id === selectedProfileId)) {
+      toast({
+        title: t('generation.profile.missingTitle'),
+        description: t('generation.profile.missingDescription'),
         variant: 'destructive',
       });
       return;
