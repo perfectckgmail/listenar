@@ -19,5 +19,20 @@ export function changelogPlugin(repoRoot: string): Plugin {
         return `export default ${JSON.stringify(raw)};`;
       }
     },
+    // The changelog is hand-maintained, so a save has to show up right away
+    // -- the virtual module is otherwise read once and cached for good.
+    // The file sits above the Vite root, so it has to be watched explicitly.
+    configureServer(server) {
+      server.watcher.add(changelogPath);
+    },
+    handleHotUpdate(ctx) {
+      if (ctx.file !== changelogPath) return;
+      const mod = ctx.server.moduleGraph.getModuleById(resolvedId);
+      if (mod) {
+        ctx.server.moduleGraph.invalidateModule(mod);
+      }
+      ctx.server.ws.send({ type: 'full-reload' });
+      return [];
+    },
   };
 }

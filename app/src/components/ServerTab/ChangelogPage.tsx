@@ -1,7 +1,6 @@
 import changelogRaw from 'virtual:changelog';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
 import { type ChangelogEntry, parseChangelog } from '@/lib/utils/parseChangelog';
 
 function renderMarkdown(md: string): React.ReactNode[] {
@@ -180,16 +179,17 @@ function ChangelogEntryCard({ entry }: { entry: ChangelogEntry }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const content = useMemo(() => renderMarkdown(entry.body), [entry.body]);
-  const isLong = entry.body.split('\n').length > 12;
+  // The upstream history is gone, so an entry is short enough to read in one
+  // go -- only fold away something genuinely long.
+  const isLong = entry.body.split('\n').length > 40;
 
   return (
     <div className="border-b border-border/50 pb-6">
       <div className="flex items-baseline gap-3 mb-3">
-        <h3 className="text-xl font-semibold tracking-tight">{entry.version}</h3>
+        <h3 className="text-xl font-semibold tracking-tight">
+          {entry.version === 'Unreleased' ? t('settings.changelog.devBadge') : entry.version}
+        </h3>
         {entry.date && <span className="text-xs text-muted-foreground">{entry.date}</span>}
-        {entry.version === 'Unreleased' && (
-          <Badge variant="outline">{t('settings.changelog.devBadge')}</Badge>
-        )}
       </div>
 
       <div className={isLong && !expanded ? 'max-h-48 overflow-hidden relative' : ''}>
