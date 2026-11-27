@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -51,6 +52,7 @@ interface UseGenerationFormOptions {
 export function useGenerationForm(options: UseGenerationFormOptions = {}) {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const generation = useGeneration();
   const { data: profiles } = useProfiles();
   const addPendingGeneration = useGenerationStore((state) => state.addPendingGeneration);
@@ -59,6 +61,7 @@ export function useGenerationForm(options: UseGenerationFormOptions = {}) {
   const crossfadeMs = genSettings?.crossfade_ms ?? 50;
   const normalizeAudio = genSettings?.normalize_audio ?? true;
   const selectedEngine = useUIStore((state) => state.selectedEngine);
+  const setSelectedProfileId = useUIStore((state) => state.setSelectedProfileId);
   const [downloadingModelName, setDownloadingModelName] = useState<string | null>(null);
   const [downloadingDisplayName, setDownloadingDisplayName] = useState<string | null>(null);
 
@@ -204,9 +207,26 @@ export function useGenerationForm(options: UseGenerationFormOptions = {}) {
       });
       options.onSuccess?.(result.id);
     } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to generate audio';
+      // The backend answers 404 when the voice behind the id is gone -- the
+      // cached profile list can still be stale, so the check above misses it.
+      // Say what happened in words the user can act on, and drop the dead id
+      // so the next attempt picks a voice that exists.
+      if (message.includes('Profile not found')) {
+        setSelectedProfileId(null);
+        // The cached list still lists the deleted voice, so refresh it --
+        // the selection guard then falls back to a voice that exists.
+        queryClient.invalidateQueries({ queryKey: ['profiles'] });
+        toast({
+          title: t('generation.profile.missingTitle'),
+          description: t('generation.profile.missingDescription'),
+          variant: 'destructive',
+        });
+        return;
+      }
       toast({
         title: 'Generation failed',
-        description: error instanceof Error ? error.message : 'Failed to generate audio',
+        description: message,
         variant: 'destructive',
       });
     } finally {
