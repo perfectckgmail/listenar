@@ -1248,7 +1248,6 @@
       "retry": "Riprova download",
       "unload": "Disattiva",
       "unloading": "Disattivazione in corso…",
-      "unloadFirst": "Disattiva il modello prima di eliminarlo",
       "deleteModel": "Elimina modello"
     },
     "deleteDialog": {

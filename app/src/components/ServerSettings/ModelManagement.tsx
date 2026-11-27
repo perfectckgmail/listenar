@@ -860,8 +860,6 @@ export function ModelManagement() {
                       )}
                       <DeleteModelButton
                         model={freshSelectedModel}
-                        disabled={freshSelectedModel.loaded}
-                        disabledTitle={t('models.actions.unloadFirst')}
                         onDeleted={() => {
                           setDetailOpen(false);
                           setSelectedModel(null);

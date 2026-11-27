@@ -1248,7 +1248,6 @@
       "retry": "다시 다운로드",
       "unload": "언로드",
       "unloading": "언로드 중…",
-      "unloadFirst": "삭제 전에 모델을 언로드하세요",
       "deleteModel": "모델 삭제"
     },
     "deleteDialog": {

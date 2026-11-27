@@ -54,12 +54,7 @@ export function DownloadedModelsPanel({ models }: DownloadedModelsPanelProps) {
             <span className="text-xs text-muted-foreground tabular-nums w-20 text-right">
               {formatModelSize(model.size_mb)}
             </span>
-            <DeleteModelButton
-              model={model}
-              variant="icon"
-              disabled={model.loaded}
-              disabledTitle={t('models.actions.unloadFirst')}
-            />
+            <DeleteModelButton model={model} variant="icon" />
           </div>
         ))}
       </div>

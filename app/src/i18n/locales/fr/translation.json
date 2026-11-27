@@ -1220,7 +1220,6 @@
       "retry": "Réessayer",
       "unload": "Décharger",
       "unloading": "Déchargement…",
-      "unloadFirst": "Déchargez le modèle avant de le supprimer",
       "deleteModel": "Supprimer le modèle"
     },
     "deleteDialog": {

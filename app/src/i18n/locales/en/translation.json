@@ -1358,13 +1358,13 @@
       "retry": "Retry Download",
       "unload": "Unload",
       "unloading": "Unloading…",
-      "unloadFirst": "Unload model before deleting",
       "deleteModel": "Delete Model"
     },
     "deleteDialog": {
       "title": "Delete Model",
       "body": "Are you sure you want to delete <strong>{{name}}</strong>?",
       "sizeNote": "This will free up {{size}} of disk space. The model will need to be re-downloaded if you want to use it again.",
+      "loadedNote": "This model is currently loaded, so it will be unloaded before its files are deleted.",
       "deleting": "Deleting…"
     },
     "migrateDialog": {

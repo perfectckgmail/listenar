@@ -23,9 +23,6 @@ interface DeleteModelButtonProps {
   model: ModelStatus;
   /** `icon` is the small trash button used in the downloaded-models list. */
   variant?: 'button' | 'icon';
-  /** A loaded model is still in use -- the user has to unload it first. */
-  disabled?: boolean;
-  disabledTitle?: string;
   /** Called after the weights are gone from disk. */
   onDeleted?: () => void;
 }
@@ -35,12 +32,14 @@ interface DeleteModelButtonProps {
  *
  * The confirmation repeats the size the model occupies, because the whole
  * point of deleting a model is giving that space back.
+ *
+ * A model that is currently loaded can be deleted too: the backend unloads
+ * it before it removes the files, so the button stays usable and the dialog
+ * says so instead of leaving a dead button behind.
  */
 export function DeleteModelButton({
   model,
   variant = 'button',
-  disabled,
-  disabledTitle,
   onDeleted,
 }: DeleteModelButtonProps) {
   const { t } = useTranslation();
@@ -75,8 +74,8 @@ export function DeleteModelButton({
       size="sm"
       variant={variant === 'icon' ? 'ghost' : 'outline'}
       onClick={() => setOpen(true)}
-      disabled={disabled || mutation.isPending}
-      title={disabled ? disabledTitle : t('models.actions.deleteModel')}
+      disabled={mutation.isPending}
+      title={t('models.actions.deleteModel')}
       className={variant === 'icon' ? 'h-7 w-7 p-0' : 'flex-1'}
       aria-label={t('models.actions.deleteModel')}
     >
@@ -105,6 +104,9 @@ export function DeleteModelButton({
               {model.size_mb ? (
                 <> {t('models.deleteDialog.sizeNote', { size: formatModelSize(model.size_mb) })}</>
               ) : null}
+              {model.loaded && (
+                <span className="block mt-1">{t('models.deleteDialog.loadedNote')}</span>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

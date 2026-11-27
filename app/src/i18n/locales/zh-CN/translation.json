@@ -1310,13 +1310,13 @@
       "retry": "重试下载",
       "unload": "卸载",
       "unloading": "卸载中…",
-      "unloadFirst": "删除前请先卸载模型",
       "deleteModel": "删除模型"
     },
     "deleteDialog": {
       "title": "删除模型",
       "body": "确定要删除 <strong>{{name}}</strong> 吗?",
       "sizeNote": "这将释放 {{size}} 磁盘空间。如果您想再次使用该模型,需要重新下载。",
+      "loadedNote": "该模型当前已加载，删除时会先自动卸载。",
       "deleting": "删除中…"
     },
     "migrateDialog": {

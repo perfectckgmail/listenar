@@ -1220,7 +1220,6 @@
       "retry": "重試下載",
       "unload": "卸載",
       "unloading": "卸載中…",
-      "unloadFirst": "刪除前請先卸載模型",
       "deleteModel": "刪除模型"
     },
     "deleteDialog": {

@@ -1239,7 +1239,6 @@
       "retry": "ダウンロードを再試行",
       "unload": "アンロード",
       "unloading": "アンロード中…",
-      "unloadFirst": "削除する前にモデルをアンロードしてください",
       "deleteModel": "モデルを削除"
     },
     "deleteDialog": {
