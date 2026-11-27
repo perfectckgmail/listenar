@@ -355,12 +355,14 @@
     "steps": {
       "prepare": "Prepare a sample",
       "align": "Transcribe and align",
-      "finish": "Give it a name, then press Create profile at the bottom."
+      "finish": "Give it a name, then press Create profile at the bottom.",
+      "finishTitle": "Finish",
+      "settings": "Voice settings"
     },
     "phrase": {
       "title": "Read-along passage",
       "next": "Another one",
-      "hint": "Read this out loud while recording. Transcribing fills it into the reference text below automatically.",
+      "hint": "Read this out loud while recording. Transcribing fills it into the reference text in the next column automatically.",
       "fallbackHint": "There is no built-in passage for this language yet, so this one is in Chinese. You can also speak it in your own language and fix the reference text after transcribing."
     }
   },

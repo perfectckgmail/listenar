@@ -141,6 +141,25 @@ function base64ToFile(base64: string, fileName: string, fileType: string): File 
   return new File([u8arr], fileName, { type: fileType });
 }
 
+/**
+ * The numbered marker that titles each step column.
+ *
+ * Every step of the clone flow gets its own column, so the headings double as
+ * the way the user reads the order of the form.
+ */
+function StepHeading({ step, title }: { step?: number; title: string }) {
+  return (
+    <div className="flex items-center gap-2 text-sm font-medium shrink-0">
+      {step !== undefined && (
+        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">
+          {step}
+        </span>
+      )}
+      {title}
+    </div>
+  );
+}
+
 export function ProfileForm() {
   const { t, i18n } = useTranslation();
   const platform = usePlatform();
@@ -170,6 +189,9 @@ export function ProfileForm() {
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const { isPlaying, playPause, cleanup: cleanupAudio } = useAudioPlayer();
   const isCreating = !editingProfileId;
+  // Cloning from a sample is the only flow with all three steps, so it gets
+  // a column per step and never needs a scroll.
+  const isCloneFlow = isCreating && voiceSource === 'clone';
   const serverUrl = useServerStore((state) => state.serverUrl);
   const [profileEffectsChain, setProfileEffectsChain] = useState<EffectConfig[]>([]);
   const [effectsDirty, setEffectsDirty] = useState(false);
@@ -895,268 +917,297 @@ export function ProfileForm() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-none w-screen h-screen left-0 top-0 translate-x-0 translate-y-0 rounded-none p-6 overflow-hidden">
-        <div className="max-w-5xl h-[85vh] mx-auto my-auto w-full flex flex-col overflow-hidden">
-          <DialogHeader>
-            <DialogTitle className="text-2xl">
-              {editingProfileId ? t('profileForm.editTitle') : t('profileForm.createTitle')}
-            </DialogTitle>
-            <DialogDescription>
-              {editingProfileId
-                ? t('profileForm.editDescription')
-                : t('profileForm.createDescription')}
-            </DialogDescription>
-            {isCreating && profileFormDraft && (
-              <div className="flex items-center gap-2 pt-2">
-                <span className="text-xs text-muted-foreground">
-                  {t('profileForm.draftRestored')}
-                </span>
-                <Button
+      <DialogContent className="max-w-none w-screen h-screen left-0 top-0 translate-x-0 translate-y-0 rounded-none p-4 overflow-hidden">
+        <div className="max-w-6xl h-[94vh] mx-auto my-auto w-full flex flex-col overflow-hidden">
+          <DialogHeader className="flex-row items-start justify-between gap-6 space-y-0">
+            <div className="min-w-0 space-y-1">
+              <DialogTitle className="text-xl">
+                {editingProfileId ? t('profileForm.editTitle') : t('profileForm.createTitle')}
+              </DialogTitle>
+              <DialogDescription>
+                {editingProfileId
+                  ? t('profileForm.editDescription')
+                  : t('profileForm.createDescription')}
+              </DialogDescription>
+              {isCreating && profileFormDraft && (
+                <div className="flex items-center gap-2 pt-1">
+                  <span className="text-xs text-muted-foreground">
+                    {t('profileForm.draftRestored')}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-2 text-xs text-muted-foreground"
+                    onClick={() => {
+                      setProfileFormDraft(null);
+                      form.reset({
+                        name: '',
+                        description: '',
+                        language: defaultProfileLanguage,
+                        personality: '',
+                        sampleFile: undefined,
+                        referenceText: '',
+                        avatarFile: undefined,
+                      });
+                      setSampleMode('record');
+                      setDesignPrompt('');
+                    }}
+                  >
+                    <X className="h-3 w-3 mr-1" />
+                    {t('profileForm.discard')}
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {/* The source picker rides along with the title so the choice always stays visible. */}
+            {isCreating && (
+              <div className="inline-flex shrink-0 rounded-lg border border-border p-0.5 bg-muted/50">
+                <button
                   type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 px-2 text-xs text-muted-foreground"
-                  onClick={() => {
-                    setProfileFormDraft(null);
-                    form.reset({
-                      name: '',
-                      description: '',
-                      language: defaultProfileLanguage,
-                      personality: '',
-                      sampleFile: undefined,
-                      referenceText: '',
-                      avatarFile: undefined,
-                    });
-                    setSampleMode('record');
-                    setDesignPrompt('');
-                  }}
+                  onClick={() => setVoiceSource('clone')}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-md transition-colors ${
+                    voiceSource === 'clone'
+                      ? 'bg-accent text-accent-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
                 >
-                  <X className="h-3 w-3 mr-1" />
-                  {t('profileForm.discard')}
-                </Button>
+                  <Mic className="h-3.5 w-3.5" />
+                  {t('profileForm.source.clone')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVoiceSource('builtin')}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-md transition-colors ${
+                    voiceSource === 'builtin'
+                      ? 'bg-accent text-accent-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <Music className="h-3.5 w-3.5" />
+                  {t('profileForm.source.builtin')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVoiceSource('design')}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-md transition-colors ${
+                    voiceSource === 'design'
+                      ? 'bg-accent text-accent-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {t('profileForm.source.design')}
+                </button>
               </div>
             )}
           </DialogHeader>
 
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 min-h-0 flex flex-col">
-              <div className="grid gap-6 grid-cols-2 flex-1 min-h-0 overflow-hidden">
-                {/* Left column: Sample management */}
-                <div className="space-y-4 border-r pr-6 overflow-y-auto min-h-0">
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="flex-1 min-h-0 flex flex-col gap-3 pt-3"
+            >
+              <div
+                className={`grid gap-5 flex-1 min-h-0 overflow-hidden ${
+                  isCloneFlow ? 'grid-cols-3' : 'grid-cols-2'
+                }`}
+              >
+                {/* Column 1: where the sample comes from */}
+                <div
+                  className={`flex flex-col gap-4 min-h-0 overflow-y-auto ${
+                    isCloneFlow ? 'border-r pr-5' : ''
+                  }`}
+                >
                   {isCreating ? (
-                    <>
-                      {/* Voice source selector */}
-                      <div className="flex pt-4 pb-2">
-                        <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted/50">
-                          <button
-                            type="button"
-                            onClick={() => setVoiceSource('clone')}
-                            className={`inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-md transition-colors ${
-                              voiceSource === 'clone'
-                                ? 'bg-accent text-accent-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                          >
-                            <Mic className="h-3.5 w-3.5" />
-                            {t('profileForm.source.clone')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setVoiceSource('builtin')}
-                            className={`inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-md transition-colors ${
-                              voiceSource === 'builtin'
-                                ? 'bg-accent text-accent-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                          >
-                            <Music className="h-3.5 w-3.5" />
-                            {t('profileForm.source.builtin')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setVoiceSource('design')}
-                            className={`inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-md transition-colors ${
-                              voiceSource === 'design'
-                                ? 'bg-accent text-accent-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                          >
-                            <Sparkles className="h-3.5 w-3.5" />
-                            {t('profileForm.source.design')}
-                          </button>
-                        </div>
-                      </div>
+                    voiceSource === 'design' ? (
+                      <div className="space-y-4">
+                        <FormDescription>{t('profileForm.design.hint')}</FormDescription>
 
-                      {voiceSource === 'design' ? (
-                        <div className="space-y-4">
-                          <FormDescription>{t('profileForm.design.hint')}</FormDescription>
-
-                          <FormItem>
-                            <FormLabel>{t('profileForm.fields.designPrompt')}</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                value={designPrompt}
-                                onChange={(e) => setDesignPrompt(e.target.value)}
-                                placeholder={t('profileForm.design.placeholder')}
-                                maxLength={MAX_DESIGN_PROMPT_LENGTH}
-                                rows={6}
-                                className="resize-none"
-                              />
-                            </FormControl>
-                            <div className="flex justify-between">
-                              <p className="text-xs text-muted-foreground">
-                                {t('profileForm.design.engineNote')}
-                              </p>
-                              <p className="text-xs text-muted-foreground tabular-nums">
-                                {designPrompt.length}/{MAX_DESIGN_PROMPT_LENGTH}
-                              </p>
-                            </div>
-                          </FormItem>
-                        </div>
-                      ) : voiceSource === 'builtin' ? (
-                        <div className="space-y-4">
-                          <FormDescription>{t('profileForm.builtin.hint')}</FormDescription>
-
-                          <FormItem>
-                            <FormLabel>{t('profileForm.fields.engine')}</FormLabel>
-                            <Select
-                              value={selectedPresetEngine}
-                              onValueChange={setSelectedPresetEngine}
-                            >
-                              <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="kokoro">Kokoro 82M</SelectItem>
-                                <SelectItem value="qwen_custom_voice">Qwen CustomVoice</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </FormItem>
-
-                          {/* Voice picker */}
-                          <FormItem>
-                            <FormLabel>{t('profileForm.fields.voice')}</FormLabel>
-                            <div className="grid grid-cols-2 gap-1.5 max-h-[340px] overflow-y-auto pr-1">
-                              {presetVoices.map((voice: PresetVoice) => (
-                                <button
-                                  key={voice.voice_id}
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedPresetVoiceId(voice.voice_id);
-                                    // Auto-set language from voice
-                                    if (voice.language) {
-                                      form.setValue('language', voice.language as LanguageCode);
-                                    }
-                                  }}
-                                  className={`text-left px-3 py-2 rounded-md border text-sm transition-colors ${
-                                    selectedPresetVoiceId === voice.voice_id
-                                      ? 'border-accent bg-accent/10 text-accent-foreground'
-                                      : 'border-border hover:bg-muted'
-                                  }`}
-                                >
-                                  <div className="font-medium">{voice.name}</div>
-                                  <div className="flex gap-1.5 mt-0.5">
-                                    <Badge variant="outline" className="text-[10px] h-4 px-1">
-                                      {voice.gender}
-                                    </Badge>
-                                    <Badge variant="outline" className="text-[10px] h-4 px-1">
-                                      {voice.language}
-                                    </Badge>
-                                  </div>
-                                </button>
-                              ))}
-                            </div>
-                          </FormItem>
-                        </div>
-                      ) : (
-                        <>
-                          <div className="flex items-center gap-2 text-sm font-medium">
-                            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">
-                              1
-                            </span>
-                            {t('profileForm.steps.prepare')}
+                        <FormItem>
+                          <FormLabel>{t('profileForm.fields.designPrompt')}</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              value={designPrompt}
+                              onChange={(e) => setDesignPrompt(e.target.value)}
+                              placeholder={t('profileForm.design.placeholder')}
+                              maxLength={MAX_DESIGN_PROMPT_LENGTH}
+                              rows={6}
+                              className="resize-none"
+                            />
+                          </FormControl>
+                          <div className="flex justify-between">
+                            <p className="text-xs text-muted-foreground">
+                              {t('profileForm.design.engineNote')}
+                            </p>
+                            <p className="text-xs text-muted-foreground tabular-nums">
+                              {designPrompt.length}/{MAX_DESIGN_PROMPT_LENGTH}
+                            </p>
                           </div>
+                        </FormItem>
+                      </div>
+                    ) : voiceSource === 'builtin' ? (
+                      <div className="flex flex-col gap-4 flex-1 min-h-0">
+                        <FormDescription>{t('profileForm.builtin.hint')}</FormDescription>
 
-                          <ReferencePhraseCard
-                            phrase={referencePhrase}
-                            onNext={() =>
-                              setReferencePhrase((current) =>
-                                pickReferencePhrase(selectedLanguage, current),
-                              )
-                            }
-                            isFallback={!hasReferencePhrases(selectedLanguage)}
-                          />
-
-                          <Tabs
-                            className="pt-0"
-                            value={sampleMode}
-                            onValueChange={(v) => {
-                              const newMode = v as 'upload' | 'record' | 'system';
-                              // Cancel any active recordings when switching modes
-                              if (isRecording && newMode !== 'record') {
-                                cancelRecording();
-                              }
-                              if (isSystemRecording && newMode !== 'system') {
-                                cancelSystemRecording();
-                              }
-                              setSampleMode(newMode);
-                            }}
+                        <FormItem>
+                          <FormLabel>{t('profileForm.fields.engine')}</FormLabel>
+                          <Select
+                            value={selectedPresetEngine}
+                            onValueChange={setSelectedPresetEngine}
                           >
-                            <TabsList
-                              className={`grid w-full ${platform.metadata.isTauri && isSystemAudioSupported ? 'grid-cols-3' : 'grid-cols-2'}`}
-                            >
-                              <TabsTrigger value="upload" className="flex items-center gap-2">
-                                <Upload className="h-4 w-4 shrink-0" />
-                                {t('profileForm.sampleTabs.upload')}
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="kokoro">Kokoro 82M</SelectItem>
+                              <SelectItem value="qwen_custom_voice">Qwen CustomVoice</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </FormItem>
+
+                        {/* Voice picker */}
+                        <FormItem className="flex flex-col flex-1 min-h-0">
+                          <FormLabel>{t('profileForm.fields.voice')}</FormLabel>
+                          <div className="grid grid-cols-2 gap-1.5 flex-1 min-h-0 overflow-y-auto content-start pr-1">
+                            {presetVoices.map((voice: PresetVoice) => (
+                              <button
+                                key={voice.voice_id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedPresetVoiceId(voice.voice_id);
+                                  // Auto-set language from voice
+                                  if (voice.language) {
+                                    form.setValue('language', voice.language as LanguageCode);
+                                  }
+                                }}
+                                className={`text-left px-3 py-2 rounded-md border text-sm transition-colors ${
+                                  selectedPresetVoiceId === voice.voice_id
+                                    ? 'border-accent bg-accent/10 text-accent-foreground'
+                                    : 'border-border hover:bg-muted'
+                                }`}
+                              >
+                                <div className="font-medium">{voice.name}</div>
+                                <div className="flex gap-1.5 mt-0.5">
+                                  <Badge variant="outline" className="text-[10px] h-4 px-1">
+                                    {voice.gender}
+                                  </Badge>
+                                  <Badge variant="outline" className="text-[10px] h-4 px-1">
+                                    {voice.language}
+                                  </Badge>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </FormItem>
+                      </div>
+                    ) : (
+                      <>
+                        <StepHeading step={1} title={t('profileForm.steps.prepare')} />
+
+                        <ReferencePhraseCard
+                          phrase={referencePhrase}
+                          onNext={() =>
+                            setReferencePhrase((current) =>
+                              pickReferencePhrase(selectedLanguage, current),
+                            )
+                          }
+                          isFallback={!hasReferencePhrases(selectedLanguage)}
+                        />
+
+                        <Tabs
+                          className="pt-0"
+                          value={sampleMode}
+                          onValueChange={(v) => {
+                            const newMode = v as 'upload' | 'record' | 'system';
+                            // Cancel any active recordings when switching modes
+                            if (isRecording && newMode !== 'record') {
+                              cancelRecording();
+                            }
+                            if (isSystemRecording && newMode !== 'system') {
+                              cancelSystemRecording();
+                            }
+                            setSampleMode(newMode);
+                          }}
+                        >
+                          <TabsList
+                            className={`grid w-full ${platform.metadata.isTauri && isSystemAudioSupported ? 'grid-cols-3' : 'grid-cols-2'}`}
+                          >
+                            <TabsTrigger value="upload" className="flex items-center gap-2">
+                              <Upload className="h-4 w-4 shrink-0" />
+                              {t('profileForm.sampleTabs.upload')}
+                            </TabsTrigger>
+                            <TabsTrigger value="record" className="flex items-center gap-2">
+                              <Mic className="h-4 w-4 shrink-0" />
+                              {t('profileForm.sampleTabs.record')}
+                            </TabsTrigger>
+                            {platform.metadata.isTauri && isSystemAudioSupported && (
+                              <TabsTrigger value="system" className="flex items-center gap-2">
+                                <Monitor className="h-4 w-4 shrink-0" />
+                                {t('profileForm.sampleTabs.system')}
                               </TabsTrigger>
-                              <TabsTrigger value="record" className="flex items-center gap-2">
-                                <Mic className="h-4 w-4 shrink-0" />
-                                {t('profileForm.sampleTabs.record')}
-                              </TabsTrigger>
-                              {platform.metadata.isTauri && isSystemAudioSupported && (
-                                <TabsTrigger value="system" className="flex items-center gap-2">
-                                  <Monitor className="h-4 w-4 shrink-0" />
-                                  {t('profileForm.sampleTabs.system')}
-                                </TabsTrigger>
+                            )}
+                          </TabsList>
+
+                          <TabsContent value="upload" className="space-y-4">
+                            <FormField
+                              control={form.control}
+                              name="sampleFile"
+                              render={({ field: { onChange, name } }) => (
+                                <AudioSampleUpload
+                                  file={selectedFile}
+                                  onFileChange={onChange}
+                                  onTranscribe={handleTranscribe}
+                                  onPlayPause={handlePlayPause}
+                                  isPlaying={isPlaying}
+                                  isValidating={isValidatingAudio}
+                                  isTranscribing={transcribe.isPending}
+                                  isDisabled={
+                                    audioDuration !== null &&
+                                    audioDuration > MAX_AUDIO_DURATION_SECONDS
+                                  }
+                                  fieldName={name}
+                                />
                               )}
-                            </TabsList>
+                            />
+                          </TabsContent>
 
-                            <TabsContent value="upload" className="space-y-4">
-                              <FormField
-                                control={form.control}
-                                name="sampleFile"
-                                render={({ field: { onChange, name } }) => (
-                                  <AudioSampleUpload
-                                    file={selectedFile}
-                                    onFileChange={onChange}
-                                    onTranscribe={handleTranscribe}
-                                    onPlayPause={handlePlayPause}
-                                    isPlaying={isPlaying}
-                                    isValidating={isValidatingAudio}
-                                    isTranscribing={transcribe.isPending}
-                                    isDisabled={
-                                      audioDuration !== null &&
-                                      audioDuration > MAX_AUDIO_DURATION_SECONDS
-                                    }
-                                    fieldName={name}
-                                  />
-                                )}
-                              />
-                            </TabsContent>
+                          <TabsContent value="record" className="space-y-4">
+                            <FormField
+                              control={form.control}
+                              name="sampleFile"
+                              render={() => (
+                                <AudioSampleRecording
+                                  file={selectedFile}
+                                  isRecording={isRecording}
+                                  duration={duration}
+                                  onStart={startRecording}
+                                  onStop={stopRecording}
+                                  onCancel={handleCancelRecording}
+                                  onTranscribe={handleTranscribe}
+                                  onPlayPause={handlePlayPause}
+                                  isPlaying={isPlaying}
+                                  isTranscribing={transcribe.isPending}
+                                />
+                              )}
+                            />
+                          </TabsContent>
 
-                            <TabsContent value="record" className="space-y-4">
+                          {platform.metadata.isTauri && isSystemAudioSupported && (
+                            <TabsContent value="system" className="space-y-4">
                               <FormField
                                 control={form.control}
                                 name="sampleFile"
                                 render={() => (
-                                  <AudioSampleRecording
+                                  <AudioSampleSystem
                                     file={selectedFile}
-                                    isRecording={isRecording}
-                                    duration={duration}
-                                    onStart={startRecording}
-                                    onStop={stopRecording}
+                                    isRecording={isSystemRecording}
+                                    duration={systemDuration}
+                                    onStart={startSystemRecording}
+                                    onStop={stopSystemRecording}
                                     onCancel={handleCancelRecording}
                                     onTranscribe={handleTranscribe}
                                     onPlayPause={handlePlayPause}
@@ -1166,80 +1217,10 @@ export function ProfileForm() {
                                 )}
                               />
                             </TabsContent>
-
-                            {platform.metadata.isTauri && isSystemAudioSupported && (
-                              <TabsContent value="system" className="space-y-4">
-                                <FormField
-                                  control={form.control}
-                                  name="sampleFile"
-                                  render={() => (
-                                    <AudioSampleSystem
-                                      file={selectedFile}
-                                      isRecording={isSystemRecording}
-                                      duration={systemDuration}
-                                      onStart={startSystemRecording}
-                                      onStop={stopSystemRecording}
-                                      onCancel={handleCancelRecording}
-                                      onTranscribe={handleTranscribe}
-                                      onPlayPause={handlePlayPause}
-                                      isPlaying={isPlaying}
-                                      isTranscribing={transcribe.isPending}
-                                    />
-                                  )}
-                                />
-                              </TabsContent>
-                            )}
-                          </Tabs>
-
-                          <div className="flex items-center gap-2 text-sm font-medium">
-                            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">
-                              2
-                            </span>
-                            {t('profileForm.steps.align')}
-                          </div>
-
-                          <FormField
-                            control={form.control}
-                            name="referenceText"
-                            render={({ field }) => (
-                              <FormItem>
-                                <div className="flex items-center gap-2">
-                                  <FormLabel>{t('profileForm.fields.referenceText')}</FormLabel>
-                                  {referenceFromAudio && (
-                                    <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
-                                      {t('profileForm.fields.referenceTextFromAudio')}
-                                    </Badge>
-                                  )}
-                                </div>
-                                <FormControl>
-                                  <Textarea
-                                    placeholder={t('profileForm.fields.referenceTextPlaceholder')}
-                                    className="min-h-[100px]"
-                                    {...field}
-                                    onChange={(event) => {
-                                      // Editing by hand means it no longer came from the audio.
-                                      setReferenceFromAudio(false);
-                                      field.onChange(event);
-                                    }}
-                                  />
-                                </FormControl>
-                                <FormDescription>
-                                  {t('profileForm.fields.referenceTextHint')}
-                                </FormDescription>
-                                {referenceFromAudio && sampleMode !== 'upload' && (
-                                  <p className="text-xs text-muted-foreground">
-                                    {t('profileForm.fields.referenceTextCompare', {
-                                      text: referencePhrase,
-                                    })}
-                                  </p>
-                                )}
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </>
-                      )}
-                    </>
+                          )}
+                        </Tabs>
+                      </>
+                    )
                   ) : (
                     // Editing mode
                     editingProfileId &&
@@ -1305,18 +1286,76 @@ export function ProfileForm() {
                   )}
                 </div>
 
-                {/* Right column: Profile info */}
-                <div className="space-y-4 overflow-y-auto min-h-0">
-                  {/* Avatar Upload */}
-                  <FormField
-                    control={form.control}
-                    name="avatarFile"
-                    render={() => (
-                      <FormItem>
-                        <FormControl>
-                          <div className="flex justify-center pt-4 pb-2">
+                {/* Column 2: check that the transcript says what was read */}
+                {isCloneFlow && (
+                  <div className="flex flex-col gap-4 min-h-0 overflow-y-auto border-r pr-5">
+                    <StepHeading step={2} title={t('profileForm.steps.align')} />
+
+                    <FormField
+                      control={form.control}
+                      name="referenceText"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col flex-1 min-h-0">
+                          <div className="flex items-center gap-2">
+                            <FormLabel>{t('profileForm.fields.referenceText')}</FormLabel>
+                            {referenceFromAudio && (
+                              <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                                {t('profileForm.fields.referenceTextFromAudio')}
+                              </Badge>
+                            )}
+                          </div>
+                          <FormControl>
+                            <Textarea
+                              placeholder={t('profileForm.fields.referenceTextPlaceholder')}
+                              className="flex-1 min-h-[140px] resize-none"
+                              {...field}
+                              onChange={(event) => {
+                                // Editing by hand means it no longer came from the audio.
+                                setReferenceFromAudio(false);
+                                field.onChange(event);
+                              }}
+                            />
+                          </FormControl>
+                          <FormDescription className="text-xs">
+                            {t('profileForm.fields.referenceTextHint')}
+                          </FormDescription>
+                          {referenceFromAudio && sampleMode !== 'upload' && (
+                            <p className="text-xs text-muted-foreground">
+                              {t('profileForm.fields.referenceTextCompare', {
+                                text: referencePhrase,
+                              })}
+                            </p>
+                          )}
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                )}
+
+                {/* Column 3 (column 2 without the clone flow): profile info */}
+                <div className="flex flex-col gap-4 min-h-0 overflow-y-auto">
+                  {isCloneFlow ? (
+                    <>
+                      <StepHeading step={3} title={t('profileForm.steps.finishTitle')} />
+                      <p className="-mt-2 text-xs text-muted-foreground">
+                        {t('profileForm.steps.finish')}
+                      </p>
+                    </>
+                  ) : (
+                    <StepHeading title={t('profileForm.steps.settings')} />
+                  )}
+
+                  {/* The avatar rides along with the name so the header block stays short. */}
+                  <div className="flex items-end gap-3">
+                    <FormField
+                      control={form.control}
+                      name="avatarFile"
+                      render={() => (
+                        <FormItem className="shrink-0">
+                          <FormControl>
                             <div className="relative group">
-                              <div className="h-24 w-24 rounded-full bg-muted flex items-center justify-center shrink-0 overflow-hidden border-2 border-border">
+                              <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center shrink-0 overflow-hidden border border-border">
                                 {avatarPreview ? (
                                   <img
                                     src={avatarPreview}
@@ -1324,7 +1363,7 @@ export function ProfileForm() {
                                     className="h-full w-full object-cover"
                                   />
                                 ) : (
-                                  <Mic className="h-10 w-10 text-muted-foreground" />
+                                  <Mic className="h-5 w-5 text-muted-foreground" />
                                 )}
                               </div>
                               <button
@@ -1332,151 +1371,152 @@ export function ProfileForm() {
                                 onClick={() => avatarInputRef.current?.click()}
                                 className="absolute inset-0 rounded-full bg-accent/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
                               >
-                                <Edit2 className="h-6 w-6 text-accent-foreground" />
+                                <Edit2 className="h-4 w-4 text-accent-foreground" />
                               </button>
                               {(avatarPreview || editingProfile?.avatar_path) && (
                                 <button
                                   type="button"
                                   onClick={handleRemoveAvatar}
                                   disabled={deleteAvatar.isPending}
-                                  className="absolute bottom-0 right-0 h-6 w-6 rounded-full bg-background/60 backdrop-blur-sm text-muted-foreground flex items-center justify-center hover:bg-background/80 hover:text-foreground transition-colors shadow-sm border border-border/50"
+                                  className="absolute bottom-0 right-0 h-5 w-5 rounded-full bg-background/60 backdrop-blur-sm text-muted-foreground flex items-center justify-center hover:bg-background/80 hover:text-foreground transition-colors shadow-sm border border-border/50"
                                 >
-                                  <X className="h-3.5 w-3.5" />
+                                  <X className="h-3 w-3" />
                                 </button>
                               )}
+                              <input
+                                ref={avatarInputRef}
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                onChange={handleAvatarFileChange}
+                                className="hidden"
+                              />
                             </div>
-                            <input
-                              ref={avatarInputRef}
-                              type="file"
-                              accept="image/png,image/jpeg,image/webp"
-                              onChange={handleAvatarFileChange}
-                              className="hidden"
-                            />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                  <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">
-                      3
-                    </span>
-                    <span>{t('profileForm.steps.finish')}</span>
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem className="flex-1 min-w-0">
+                          <FormLabel>{t('profileForm.fields.name')}</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder={t('profileForm.fields.namePlaceholder')}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </div>
 
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('profileForm.fields.name')}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t('profileForm.fields.namePlaceholder')} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('profileForm.fields.descriptionLabel')}</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            placeholder={t('profileForm.fields.descriptionPlaceholder')}
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="personality"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('profileForm.fields.personalityLabel')}</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            placeholder={t('profileForm.fields.personalityPlaceholder')}
-                            className="min-h-[96px]"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          {t('profileForm.fields.personalityHint')}
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="language"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('profileForm.fields.language')}</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                      control={form.control}
+                      name="description"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('profileForm.fields.descriptionLabel')}</FormLabel>
                           <FormControl>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
+                            <Textarea
+                              placeholder={t('profileForm.fields.descriptionPlaceholder')}
+                              className="min-h-[72px] resize-none"
+                              {...field}
+                            />
                           </FormControl>
-                          <SelectContent>
-                            {LANGUAGE_OPTIONS.map((lang) => (
-                              <SelectItem key={lang.value} value={lang.value}>
-                                {lang.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                  <FormItem>
-                    <FormLabel>{t('profileForm.fields.defaultEngine')}</FormLabel>
-                    <Select
-                      value={defaultEngine || '_none'}
-                      onValueChange={(v) => {
-                        setDefaultEngine(v === '_none' ? '' : v);
-                      }}
-                      disabled={
-                        voiceSource === 'builtin' ||
-                        voiceSource === 'design' ||
-                        editingProfile?.voice_type === 'preset' ||
-                        editingProfile?.voice_type === 'designed'
-                      }
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder={t('profileForm.fields.noPreference')} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="_none">
-                          {t('profileForm.fields.noPreference')}
-                        </SelectItem>
-                        {availableDefaultEngines.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
+                    <FormField
+                      control={form.control}
+                      name="personality"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('profileForm.fields.personalityLabel')}</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder={t('profileForm.fields.personalityPlaceholder')}
+                              className="min-h-[72px] resize-none"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormDescription className="text-xs">
+                            {t('profileForm.fields.personalityHint')}
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                      control={form.control}
+                      name="language"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('profileForm.fields.language')}</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {LANGUAGE_OPTIONS.map((lang) => (
+                                <SelectItem key={lang.value} value={lang.value}>
+                                  {lang.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormItem>
+                      <FormLabel>{t('profileForm.fields.defaultEngine')}</FormLabel>
+                      <Select
+                        value={defaultEngine || '_none'}
+                        onValueChange={(v) => {
+                          setDefaultEngine(v === '_none' ? '' : v);
+                        }}
+                        disabled={
+                          voiceSource === 'builtin' ||
+                          voiceSource === 'design' ||
+                          editingProfile?.voice_type === 'preset' ||
+                          editingProfile?.voice_type === 'designed'
+                        }
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder={t('profileForm.fields.noPreference')} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="_none">
+                            {t('profileForm.fields.noPreference')}
                           </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <p className="text-xs text-muted-foreground">
-                      {t('profileForm.fields.defaultEngineHint')}
-                    </p>
-                  </FormItem>
+                          {availableDefaultEngines.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-muted-foreground">
+                        {t('profileForm.fields.defaultEngineHint')}
+                      </p>
+                    </FormItem>
+                  </div>
 
                   {editingProfileId && (
                     <div className="space-y-2">
@@ -1497,7 +1537,7 @@ export function ProfileForm() {
                 </div>
               </div>
 
-              <div className="flex gap-2 justify-end mt-6 pt-4 border-t">
+              <div className="flex gap-2 justify-end pt-3 border-t shrink-0">
                 <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
                   {t('common.cancel')}
                 </Button>
