@@ -27,6 +27,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { VoicesTab } from '@/components/VoicesTab/VoicesTab';
 import { useGenerationProgress } from '@/lib/hooks/useGenerationProgress';
 import { useModelDownloadToast } from '@/lib/hooks/useModelDownloadToast';
+import { useModelStatusMap } from '@/lib/hooks/useModelStatus';
 import { useKeepSelectedProfileValid } from '@/lib/hooks/useProfiles';
 import { MODEL_DISPLAY_NAMES, useRestoreActiveTasks } from '@/lib/hooks/useRestoreActiveTasks';
 
@@ -37,6 +38,9 @@ const isMacOS = () => navigator.platform.toLowerCase().includes('mac');
 function RootLayout() {
   // Monitor active downloads/generations and show toasts for them
   const activeDownloads = useRestoreActiveTasks();
+  // The backend registry knows the display name of every model, so a toast
+  // never falls back to the raw model id.
+  const modelStatusMap = useModelStatusMap();
 
   // Subscribe to SSE for pending generations — handles completion, auto-play, and history refresh
   useGenerationProgress();
@@ -59,7 +63,10 @@ function RootLayout() {
 
       {/* Show download toasts for any active downloads (from anywhere) */}
       {activeDownloads.map((download) => {
-        const displayName = MODEL_DISPLAY_NAMES[download.model_name] || download.model_name;
+        const displayName =
+          modelStatusMap.get(download.model_name)?.display_name ||
+          MODEL_DISPLAY_NAMES[download.model_name] ||
+          download.model_name;
         return (
           <DownloadToastRestorer
             key={download.model_name}

@@ -338,11 +338,30 @@ def model_load_progress(
     progress_callback = create_hf_progress_callback(model_name, progress_manager)
     tracker = HFProgressTracker(progress_callback, filter_non_downloads=filter_non_downloads)
 
-    tracker_context = tracker.patch_download()
-    tracker_context.__enter__()
-
     if not is_cached:
         task_manager.start_download(model_name)
+
+    waited = False
+
+    def announce_wait() -> None:
+        nonlocal waited
+        waited = True
+        progress_manager.update_progress(
+            model_name=model_name,
+            current=0,
+            total=0,
+            filename="Waiting for the current download to finish...",
+            status="downloading",
+        )
+
+    # The tqdm patch is process-global, so a download owns it exclusively: a
+    # second download waits instead of reporting its bytes into the running
+    # download's progress channel. A cached load only takes the patch when it
+    # is free and skips tracking otherwise.
+    tracker_context = tracker.patch_download(exclusive=not is_cached, on_wait=announce_wait)
+    tracker_context.__enter__()
+
+    if not is_cached and not waited:
         progress_manager.update_progress(
             model_name=model_name,
             current=0,

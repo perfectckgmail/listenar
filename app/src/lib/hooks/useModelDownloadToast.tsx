@@ -54,8 +54,11 @@ export function useModelDownloadToast({
 
     console.log('[useModelDownloadToast] Creating toast and EventSource for:', modelName);
 
-    // Create initial toast
+    // Create initial toast. The id is derived from the model so that the
+    // model page and the global download watcher share one toast per model
+    // instead of stacking two of them.
     const toastResult = toast({
+      id: `model-download-${modelName}`,
       title: displayName,
       description: (
         <div className="flex items-center gap-2">
