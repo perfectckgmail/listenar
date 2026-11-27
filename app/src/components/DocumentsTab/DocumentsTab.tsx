@@ -458,7 +458,7 @@ export function DocumentsTab() {
             <BookOpen className="h-10 w-10 opacity-40" />
             <p className="text-sm">{t('documents.emptyState')}</p>
             <Button variant="secondary" onClick={pickDocument}>
-              {t('documents.chooseFile')}
+              {t('documents.open')}
             </Button>
           </div>
         ) : (
