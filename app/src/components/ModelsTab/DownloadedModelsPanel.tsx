@@ -37,7 +37,7 @@ export function DownloadedModelsPanel({ models }: DownloadedModelsPanelProps) {
         <HardDrive className="h-3.5 w-3.5" />
         <span>{t('models.downloaded.title')}</span>
         <div className="flex-1" />
-        <Badge variant="outline" className="h-5 text-[10px] tabular-nums">
+        <Badge variant="outline" className="h-5 text-xs tabular-nums">
           {t('models.downloaded.total', { size: formatModelSize(totalMb) })}
         </Badge>
       </div>
@@ -47,7 +47,7 @@ export function DownloadedModelsPanel({ models }: DownloadedModelsPanelProps) {
           <div key={model.model_name} className="flex items-center gap-3 px-3 py-1.5">
             <span className="text-sm flex-1 min-w-0 truncate">{model.display_name}</span>
             {model.loaded && (
-              <Badge className="h-5 text-[10px] bg-accent/15 text-accent border-accent/30 hover:bg-accent/15">
+              <Badge className="h-5 text-xs bg-accent/15 text-accent border-accent/30 hover:bg-accent/15">
                 {t('models.status.loaded')}
               </Badge>
             )}
@@ -59,7 +59,7 @@ export function DownloadedModelsPanel({ models }: DownloadedModelsPanelProps) {
         ))}
       </div>
 
-      <div className="px-3 py-2 text-[11px] text-muted-foreground border-t bg-muted/20">
+      <div className="px-3 py-2 text-xs text-muted-foreground border-t bg-muted/20">
         {t('models.downloaded.hint')}
       </div>
     </div>

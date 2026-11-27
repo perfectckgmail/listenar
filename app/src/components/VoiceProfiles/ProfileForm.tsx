@@ -151,7 +151,7 @@ function StepHeading({ step, title }: { step?: number; title: string }) {
   return (
     <div className="flex items-center gap-2 text-sm font-medium shrink-0">
       {step !== undefined && (
-        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">
+        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
           {step}
         </span>
       )}
@@ -1092,10 +1092,10 @@ export function ProfileForm() {
                               >
                                 <div className="font-medium">{voice.name}</div>
                                 <div className="flex gap-1.5 mt-0.5">
-                                  <Badge variant="outline" className="text-[10px] h-4 px-1">
+                                  <Badge variant="outline" className="text-xs h-4 px-1">
                                     {voice.gender}
                                   </Badge>
-                                  <Badge variant="outline" className="text-[10px] h-4 px-1">
+                                  <Badge variant="outline" className="text-xs h-4 px-1">
                                     {voice.language}
                                   </Badge>
                                 </div>
@@ -1299,7 +1299,7 @@ export function ProfileForm() {
                           <div className="flex items-center gap-2">
                             <FormLabel>{t('profileForm.fields.referenceText')}</FormLabel>
                             {referenceFromAudio && (
-                              <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                              <Badge variant="secondary" className="h-5 px-1.5 text-xs">
                                 {t('profileForm.fields.referenceTextFromAudio')}
                               </Badge>
                             )}

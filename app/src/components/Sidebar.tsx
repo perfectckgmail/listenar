@@ -97,11 +97,11 @@ export function Sidebar({ isMacOS }: SidebarProps) {
         className="mt-auto flex flex-col items-center gap-1.5 transition-all duration-300"
         style={{ paddingBottom: isPlayerOpen ? '7rem' : undefined }}
       >
-        <span className="text-[10px] text-muted-foreground/50">v{version}</span>
+        <span className="text-xs text-muted-foreground/50">v{version}</span>
         {updateStatus.available && (
           <Link
             to="/settings"
-            className="text-[9px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-accent/15 text-accent hover:bg-accent/25 transition-colors"
+            className="text-micro font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-accent/15 text-accent hover:bg-accent/25 transition-colors"
           >
             {t('nav.updateBadge')}
           </Link>

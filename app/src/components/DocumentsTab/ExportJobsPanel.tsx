@@ -107,7 +107,7 @@ export function ExportJobsPanel() {
               <li key={job.id} className="rounded-lg border border-border/70 px-2.5 py-2">
                 <div className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate text-xs font-medium">{job.title}</span>
-                  <Badge variant={STATUS_VARIANT[job.status]} className="shrink-0 text-[10px]">
+                  <Badge variant={STATUS_VARIANT[job.status]} className="shrink-0 text-xs">
                     {t(`documents.exportStatus.${job.status}`)}
                   </Badge>
                 </div>
@@ -115,12 +115,12 @@ export function ExportJobsPanel() {
                 {busy ? (
                   <div className="mt-1.5 flex items-center gap-2">
                     <Progress value={Math.round(job.progress * 100)} className="h-1.5 flex-1" />
-                    <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground/70">
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground/70">
                       {job.completed_chunks}/{job.total_chunks}
                     </span>
                   </div>
                 ) : (
-                  <p className="mt-1 truncate text-[10px] text-muted-foreground/70">
+                  <p className="mt-1 truncate text-xs text-muted-foreground/70">
                     {job.status === 'done'
                       ? [formatClock(job.duration_ms), formatBytes(job.audio_size)]
                           .filter(Boolean)

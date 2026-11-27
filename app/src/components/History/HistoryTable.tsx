@@ -744,18 +744,18 @@ export function HistoryTable() {
                                   <AudioLines className="h-3 w-3 shrink-0 text-muted-foreground" />
                                   <span className="truncate text-xs font-medium">{v.label}</span>
                                   {v.effects_chain && v.effects_chain.length > 0 && (
-                                    <span className="text-[10px] text-muted-foreground truncate">
+                                    <span className="text-xs text-muted-foreground truncate">
                                       {v.effects_chain.map((e) => e.type).join(' → ')}
                                     </span>
                                   )}
                                   {showSource && (
-                                    <span className="text-[10px] text-muted-foreground/60 truncate">
+                                    <span className="text-xs text-muted-foreground/60 truncate">
                                       from {sourceVersion.label}
                                     </span>
                                   )}
                                   <span className="flex-1" />
                                   {v.is_default && (
-                                    <span className="text-[10px] bg-accent/15 text-accent px-1.5 py-0.5 rounded-full">
+                                    <span className="text-xs bg-accent/15 text-accent px-1.5 py-0.5 rounded-full">
                                       active
                                     </span>
                                   )}

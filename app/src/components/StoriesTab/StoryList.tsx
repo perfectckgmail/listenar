@@ -265,12 +265,12 @@ export function StoryList() {
                     )}
                   >
                     <div className="flex items-center gap-2 mb-1.5">
-                      <span className="text-[11px] text-muted-foreground font-medium">
+                      <span className="text-xs text-muted-foreground font-medium">
                         {formatDate(story.updated_at)}
                       </span>
                       <div className="flex-1" />
                     </div>
-                    <div className="text-[13px] line-clamp-2 leading-snug mb-2">
+                    <div className="text-sm line-clamp-2 leading-snug mb-2">
                       <span className="text-foreground font-medium">{story.name}</span>
                       {story.description ? (
                         <>
@@ -282,7 +282,7 @@ export function StoryList() {
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <Badge
                         variant="secondary"
-                        className="h-5 px-1.5 text-[10px] gap-1 font-medium bg-muted/60 text-muted-foreground"
+                        className="h-5 px-1.5 text-xs gap-1 font-medium bg-muted/60 text-muted-foreground"
                       >
                         {t('stories.row.itemCount', { count: story.item_count })}
                       </Badge>

@@ -545,7 +545,7 @@ export function ModelManagement() {
                             return (
                               <div className="mt-1 space-y-0.5">
                                 <Progress value={hasProgress ? pct : undefined} className="h-1" />
-                                <div className="text-[10px] text-muted-foreground truncate">
+                                <div className="text-xs text-muted-foreground truncate">
                                   {hasProgress
                                     ? `${formatBytes(dl.current ?? 0)} / ${formatBytes(dl.total!)} (${pct.toFixed(0)}%)`
                                     : dl?.filename || t('models.progress.connecting')}
@@ -558,12 +558,12 @@ export function ModelManagement() {
                       {/* Right side info */}
                       <div className="shrink-0 flex items-center gap-2">
                         {hasError && (
-                          <Badge variant="destructive" className="text-[10px] h-5">
+                          <Badge variant="destructive" className="text-xs h-5">
                             {t('common.error')}
                           </Badge>
                         )}
                         {model.loaded && (
-                          <Badge className="text-[10px] h-5 bg-accent/15 text-accent border-accent/30 hover:bg-accent/15">
+                          <Badge className="text-xs h-5 bg-accent/15 text-accent border-accent/30 hover:bg-accent/15">
                             {t('models.status.loaded')}
                           </Badge>
                         )}
@@ -597,7 +597,7 @@ export function ModelManagement() {
                     <ChevronDown className="h-3.5 w-3.5" />
                   )}
                   <span>{t('models.problems.title')}</span>
-                  <Badge variant="destructive" className="text-[10px] h-4 px-1.5 rounded-full">
+                  <Badge variant="destructive" className="text-xs h-4 px-1.5 rounded-full">
                     {errorCount}
                   </Badge>
                 </button>
@@ -706,17 +706,17 @@ export function ModelManagement() {
                     {/* Pipeline tag + author */}
                     <div className="flex flex-wrap gap-1.5">
                       {hfModelInfo.pipeline_tag && (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-xs">
                           {formatPipelineTag(hfModelInfo.pipeline_tag)}
                         </Badge>
                       )}
                       {hfModelInfo.library_name && (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-xs">
                           {hfModelInfo.library_name}
                         </Badge>
                       )}
                       {hfModelInfo.author && (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-xs">
                           {t('models.detail.byAuthor', { author: hfModelInfo.author })}
                         </Badge>
                       )}

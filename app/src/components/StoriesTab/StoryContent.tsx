@@ -465,7 +465,7 @@ export function StoryContent() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60">
-                <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                <DropdownMenuLabel className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                   {t('storyContent.exportDropdownLabel')}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />

@@ -95,7 +95,7 @@ function ChordKeys({ keys }: { keys: string[] }) {
         return (
           <span
             key={k}
-            className="relative inline-flex items-center justify-center h-6 min-w-[1.5rem] px-1.5 rounded-md border border-border bg-muted/60 font-mono text-[11px] font-medium shadow-sm text-foreground"
+            className="relative inline-flex items-center justify-center h-6 min-w-[1.5rem] px-1.5 rounded-md border border-border bg-muted/60 font-mono text-xs font-medium shadow-sm text-foreground"
           >
             {displayLabelForKey(k)}
             {side ? (
@@ -122,7 +122,7 @@ function SourceBadge({ source }: { source: CaptureSource }) {
   return (
     <Badge
       variant="secondary"
-      className="h-5 px-1.5 text-[10px] gap-1 font-medium bg-muted/60 text-muted-foreground"
+      className="h-5 px-1.5 text-xs gap-1 font-medium bg-muted/60 text-muted-foreground"
     >
       <Icon className="h-2.5 w-2.5" />
       {label}
@@ -459,7 +459,7 @@ export function CapturesTab() {
               <ListPaneTitle>{t('captures.title')}</ListPaneTitle>
               <Badge
                 variant="secondary"
-                className="h-5 px-1.5 -ml-2 text-[10px] font-medium text-accent bg-accent/10 border border-accent/20"
+                className="h-5 px-1.5 -ml-2 text-xs font-medium text-accent bg-accent/10 border border-accent/20"
               >
                 {t('captures.beta')}
               </Badge>
@@ -502,15 +502,15 @@ export function CapturesTab() {
                     )}
                   >
                     <div className="flex items-center gap-2 mb-1.5">
-                      <span className="text-[11px] text-muted-foreground font-medium">
+                      <span className="text-xs text-muted-foreground font-medium">
                         {formatDate(capture.created_at)}
                       </span>
                       <div className="flex-1" />
-                      <span className="text-[10px] text-muted-foreground/70 tabular-nums">
+                      <span className="text-xs text-muted-foreground/70 tabular-nums">
                         {formatDuration(capture.duration_ms)}
                       </span>
                     </div>
-                    <div className="text-[13px] text-foreground/90 line-clamp-2 leading-snug mb-2">
+                    <div className="text-sm text-foreground/90 line-clamp-2 leading-snug mb-2">
                       {snippetOf(capture)}
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -518,7 +518,7 @@ export function CapturesTab() {
                       {refined && (
                         <Badge
                           variant="secondary"
-                          className="h-5 px-1.5 text-[10px] gap-1 font-medium bg-accent/10 text-accent border border-accent/20"
+                          className="h-5 px-1.5 text-xs gap-1 font-medium bg-accent/10 text-accent border border-accent/20"
                         >
                           <Sparkles className="h-2.5 w-2.5" />
                           {t('captures.transcript.refined')}
@@ -689,7 +689,7 @@ export function CapturesTab() {
                     : selected.transcript_raw
                 }
                 readOnly
-                className="text-[15px] leading-relaxed min-h-[260px] border-0 bg-transparent resize-none focus-visible:ring-0 focus-visible:ring-offset-0 p-6"
+                className="text-base leading-relaxed min-h-[260px] border-0 bg-transparent resize-none focus-visible:ring-0 focus-visible:ring-offset-0 p-6"
               />
             </div>
 
@@ -744,7 +744,7 @@ export function CapturesTab() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-64">
-                    <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                    <DropdownMenuLabel className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                       {t('captures.actions.playAsDropdownLabel')}
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
@@ -756,7 +756,7 @@ export function CapturesTab() {
                       >
                         <div className="flex-1 min-w-0">
                           <div className="text-sm font-medium truncate">{v.name}</div>
-                          <div className="text-[11px] text-muted-foreground truncate">
+                          <div className="text-xs text-muted-foreground truncate">
                             {v.description || v.language.toUpperCase()}
                           </div>
                         </div>
@@ -796,7 +796,7 @@ export function CapturesTab() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-56">
-                  <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                  <DropdownMenuLabel className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                     {t('captures.actions.exportDropdownLabel')}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
@@ -851,7 +851,7 @@ export function CapturesTab() {
                   {pushToTalkKeys.length ? (
                     <div className="flex items-center justify-center gap-3">
                       <ChordKeys keys={pushToTalkKeys} />
-                      <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                      <span className="text-xs uppercase tracking-wider text-muted-foreground">
                         {t('captures.empty.holdToRecord')}
                       </span>
                     </div>
@@ -859,7 +859,7 @@ export function CapturesTab() {
                   {toggleToTalkKeys.length ? (
                     <div className="flex items-center justify-center gap-3">
                       <ChordKeys keys={toggleToTalkKeys} />
-                      <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                      <span className="text-xs uppercase tracking-wider text-muted-foreground">
                         {t('captures.empty.toggleHandsFree')}
                       </span>
                     </div>

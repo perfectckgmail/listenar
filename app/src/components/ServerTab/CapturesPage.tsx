@@ -47,7 +47,7 @@ function ChordPreview({ keys }: { keys: string[] }) {
         return (
           <span
             key={k}
-            className="relative inline-flex items-center justify-center h-6 min-w-[1.5rem] px-1.5 rounded-md border border-border bg-muted/60 font-mono text-[11px] font-medium shadow-sm text-foreground"
+            className="relative inline-flex items-center justify-center h-6 min-w-[1.5rem] px-1.5 rounded-md border border-border bg-muted/60 font-mono text-xs font-medium shadow-sm text-foreground"
           >
             {displayLabelForKey(k)}
             {side ? (
@@ -618,7 +618,7 @@ export function CapturesPage() {
             <label htmlFor="customLlmApiKey" className="block text-xs font-medium text-muted-foreground pt-1">
               {t('settings.captures.refinement.customEndpoint.apiKeyLabel')}
               {customLlmApiKeyConfigured ? (
-                <span className="ml-2 text-[10px] uppercase tracking-wide text-emerald-600">
+                <span className="ml-2 text-xs uppercase tracking-wide text-emerald-600">
                   {t('settings.captures.refinement.customEndpoint.apiKeyConfigured')}
                 </span>
               ) : null}
@@ -694,7 +694,7 @@ export function CapturesPage() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
-                <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                <DropdownMenuLabel className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                   {t('settings.captures.playback.defaultVoice.clonedVoices')}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -707,7 +707,7 @@ export function CapturesPage() {
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium truncate">{v.name}</div>
                       {v.description ? (
-                        <div className="text-[11px] text-muted-foreground truncate">
+                        <div className="text-xs text-muted-foreground truncate">
                           {v.description}
                         </div>
                       ) : null}

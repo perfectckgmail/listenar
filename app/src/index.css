@@ -6,6 +6,30 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
 
+  /* Type scale -- the one place that decides how large text is across the
+     whole app. The categories are: xs = badge / hint, sm = control and
+     secondary text, base = body copy, lg and up = headings. Sizes are
+     deliberately one step above Tailwind's defaults: the previous scale
+     rendered most of the UI at 12-14px, which reads small on a laptop. */
+  --text-micro: 0.625rem; /* 10px */
+  --text-micro--line-height: 0.875rem;
+  --text-xs: 0.8125rem; /* 13px */
+  --text-xs--line-height: 1.15rem;
+  --text-sm: 0.9375rem; /* 15px */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1.0625rem; /* 17px */
+  --text-base--line-height: 1.65rem;
+  --text-lg: 1.1875rem; /* 19px */
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.375rem; /* 22px */
+  --text-xl--line-height: 1.6rem;
+  --text-2xl: 1.625rem; /* 26px */
+  --text-2xl--line-height: 1.8rem;
+  --text-3xl: 2rem; /* 32px */
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.375rem; /* 38px */
+  --text-4xl--line-height: 2.5rem;
+
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
 
@@ -108,7 +132,7 @@
     @apply overflow-hidden;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground text-base;
   }
   /* Hide scrollbars globally */
   * {

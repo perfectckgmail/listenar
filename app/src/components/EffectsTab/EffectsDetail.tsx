@@ -383,7 +383,7 @@ export function EffectsDetail() {
               )}
             </Button>
           </div>
-          <p className="text-[11px] text-muted-foreground">{t('effects.preview.hint')}</p>
+          <p className="text-xs text-muted-foreground">{t('effects.preview.hint')}</p>
         </div>
       </div>
 

@@ -366,12 +366,12 @@ function SortableEffectItem({
             return (
               <div key={paramName} className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <Label className="text-[11px] text-muted-foreground">
+                  <Label className="text-xs text-muted-foreground">
                     {t(`effects.types.${effect.type}.params.${paramName}`, {
                       defaultValue: paramDef.description,
                     })}
                   </Label>
-                  <span className="text-[11px] font-mono tabular-nums text-foreground">
+                  <span className="text-xs font-mono tabular-nums text-foreground">
                     {currentValue.toFixed(
                       paramDef.step < 1 ? Math.max(1, -Math.floor(Math.log10(paramDef.step))) : 0,
                     )}

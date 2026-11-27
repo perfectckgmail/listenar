@@ -300,7 +300,7 @@ export function SampleList({ profileId }: SampleListProps) {
                       </div>
 
                       {/* Sample Number Badge */}
-                      <div className="absolute top-1 right-2 text-[10px] text-muted-foreground/50 font-medium">
+                      <div className="absolute top-1 right-2 text-xs text-muted-foreground/50 font-medium">
                         #{index + 1}
                       </div>
                     </div>

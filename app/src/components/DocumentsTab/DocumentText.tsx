@@ -20,7 +20,7 @@ const HEADING_CLASS: Record<number, string> = {
   2: 'text-xl font-semibold mt-7 mb-2.5',
   3: 'text-lg font-semibold mt-6 mb-2',
   4: 'text-base font-semibold mt-5 mb-2',
-  5: 'text-[15px] font-semibold mt-4 mb-1.5',
+  5: 'text-base font-semibold mt-4 mb-1.5',
   6: 'text-sm font-semibold mt-4 mb-1.5',
 };
 

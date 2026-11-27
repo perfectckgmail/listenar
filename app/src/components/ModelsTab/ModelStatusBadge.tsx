@@ -27,7 +27,7 @@ export function ModelStatusBadge({ model, iconOnly, className }: ModelStatusBadg
     return (
       <Badge
         variant="outline"
-        className={cn('h-5 gap-1 border-accent/40 text-accent text-[10px]', className)}
+        className={cn('h-5 gap-1 border-accent/40 text-accent text-xs', className)}
         title={t('models.status.downloading')}
       >
         <Loader2 className="h-3 w-3 animate-spin" />
@@ -41,7 +41,7 @@ export function ModelStatusBadge({ model, iconOnly, className }: ModelStatusBadg
       <Badge
         variant="outline"
         className={cn(
-          'h-5 gap-1 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-[10px]',
+          'h-5 gap-1 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-xs',
           className,
         )}
         title={t('models.status.downloaded')}
@@ -55,7 +55,7 @@ export function ModelStatusBadge({ model, iconOnly, className }: ModelStatusBadg
   return (
     <Badge
       variant="outline"
-      className={cn('h-5 gap-1 text-muted-foreground text-[10px]', className)}
+      className={cn('h-5 gap-1 text-muted-foreground text-xs', className)}
       title={t('models.status.notDownloaded')}
     >
       <Download className="h-3 w-3" />

@@ -68,7 +68,7 @@ export function EffectsList() {
         <div className="px-4 pb-6 space-y-4">
           {builtIn.length > 0 && (
             <div>
-              <div className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider mb-2 px-1">
+              <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-2 px-1">
                 {t('effects.sections.builtin')}
               </div>
               <div className="space-y-1.5">
@@ -86,7 +86,7 @@ export function EffectsList() {
 
           {userPresets.length > 0 && (
             <div>
-              <div className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider mb-2 px-1">
+              <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-2 px-1">
                 {t('effects.sections.custom')}
               </div>
               <div className="space-y-1.5">
@@ -104,7 +104,7 @@ export function EffectsList() {
 
           {isCreatingNew && (
             <div>
-              <div className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider mb-2 px-1">
+              <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-2 px-1">
                 {t('effects.sections.new')}
               </div>
               <div className="rounded-xl border-2 border-accent/40 bg-accent/5 p-3">
@@ -159,7 +159,7 @@ function PresetCard({
         />
         <span className="text-sm font-medium truncate">{name}</span>
         {preset.is_builtin && (
-          <span className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full shrink-0">
+          <span className="text-xs bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full shrink-0">
             {t('effects.badge.builtin')}
           </span>
         )}
@@ -168,10 +168,10 @@ function PresetCard({
         {description || t('effects.noDescription')}
       </p>
       <div className="flex items-center gap-2 mt-1.5 pl-6">
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {t('effects.effectCount', { count: effectCount })}
         </span>
-        <span className="text-[10px] text-muted-foreground/50">
+        <span className="text-xs text-muted-foreground/50">
           {preset.effects_chain
             .filter((e) => e.enabled)
             .map((e) => e.type)

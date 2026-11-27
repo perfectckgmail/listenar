@@ -186,7 +186,7 @@ function ClipVolumePopover({
           step={1}
           aria-label="Clip volume"
         />
-        <div className="flex justify-between mt-2 text-[10px] text-muted-foreground tabular-nums">
+        <div className="flex justify-between mt-2 text-xs text-muted-foreground tabular-nums">
           <span>0%</span>
           <span>100%</span>
           <span>200%</span>
@@ -1227,7 +1227,7 @@ export function StoryTrackEditor({ storyId, items }: StoryTrackEditorProps) {
                             />
                             <span className="truncate">{version.label}</span>
                             {version.effects_chain && version.effects_chain.length > 0 && (
-                              <span className="text-muted-foreground ml-auto text-[10px]">
+                              <span className="text-muted-foreground ml-auto text-xs">
                                 {version.effects_chain.length} fx
                               </span>
                             )}
@@ -1295,7 +1295,7 @@ export function StoryTrackEditor({ storyId, items }: StoryTrackEditorProps) {
                   style={{ left: `${msToPixels(ms)}px` }}
                 >
                   <div className="h-2 w-px bg-border" />
-                  <span className="text-[10px] text-muted-foreground ml-1 select-none">
+                  <span className="text-xs text-muted-foreground ml-1 select-none">
                     {formatTime(ms)}
                   </span>
                 </div>
@@ -1326,7 +1326,7 @@ export function StoryTrackEditor({ storyId, items }: StoryTrackEditorProps) {
                 >
                   <div className="w-16 shrink-0 border-b border-r flex items-center justify-center sticky left-0 z-20 h-full bg-background">
                     <div className="absolute inset-0 bg-muted/20 pointer-events-none" />
-                    <span className="relative text-[10px] text-muted-foreground select-none">
+                    <span className="relative text-xs text-muted-foreground select-none">
                       {trackNumber}
                     </span>
                     {isFirst && (
@@ -1426,7 +1426,7 @@ export function StoryTrackEditor({ storyId, items }: StoryTrackEditorProps) {
                     >
                       {/* Clip label */}
                       <div className="absolute top-0 left-1 right-1 z-10">
-                        <p className="text-[9px] font-medium text-accent-foreground truncate">
+                        <p className="text-micro font-medium text-accent-foreground truncate">
                           {item.engine === 'import' ? item.text : item.profile_name}
                         </p>
                       </div>

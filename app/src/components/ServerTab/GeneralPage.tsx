@@ -406,7 +406,7 @@ function ApiReferenceCard({ serverUrl }: { serverUrl: string }) {
         {endpoints.map((ep) => (
           <div key={ep.path} className="flex items-center gap-2.5 py-1">
             <span
-              className={`text-[10px] font-mono font-semibold w-9 text-center rounded px-1 py-px ${
+              className={`text-xs font-mono font-semibold w-9 text-center rounded px-1 py-px ${
                 ep.method === 'POST' ? 'bg-accent/10 text-accent' : 'bg-muted text-muted-foreground'
               }`}
             >

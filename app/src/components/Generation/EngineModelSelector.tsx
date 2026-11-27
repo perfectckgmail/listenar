@@ -245,7 +245,7 @@ export function EngineModelSelector({ form, compact, selectedProfile }: EngineMo
             <span className="flex w-full min-w-0 items-center gap-1">
               <span className="truncate min-w-0">{currentOption?.name ?? selectValue}</span>
               {currentOption?.size && (
-                <span className="shrink-0 rounded-sm bg-muted px-0.5 text-[10px] font-medium leading-4 text-muted-foreground">
+                <span className="shrink-0 rounded-sm bg-muted px-0.5 text-xs font-medium leading-4 text-muted-foreground">
                   {currentOption.size}
                 </span>
               )}
@@ -267,7 +267,7 @@ export function EngineModelSelector({ form, compact, selectedProfile }: EngineMo
             <span className="flex items-center gap-1.5">
               <span>{opt.name}</span>
               {opt.size && (
-                <span className="rounded-sm bg-muted px-1 text-[10px] font-medium leading-4 text-muted-foreground">
+                <span className="rounded-sm bg-muted px-1 text-xs font-medium leading-4 text-muted-foreground">
                   {opt.size}
                 </span>
               )}

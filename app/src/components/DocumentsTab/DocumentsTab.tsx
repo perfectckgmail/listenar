@@ -388,7 +388,7 @@ export function DocumentsTab() {
                     <BookOpen className="h-4 w-4 shrink-0 text-muted-foreground" />
                     <span className="min-w-0 flex-1 truncate">{record.title}</span>
                     {record.sentence_index > 0 && (
-                      <Badge variant="secondary" className="shrink-0 text-[10px]">
+                      <Badge variant="secondary" className="shrink-0 text-xs">
                         {formatClock(record.offset_ms)}
                       </Badge>
                     )}
@@ -436,7 +436,7 @@ export function DocumentsTab() {
                           className="min-w-0 flex-1 rounded px-1 py-1 text-left text-xs text-foreground/70 hover:bg-foreground/[0.06]"
                         >
                           <span className="block truncate">{snippet.preview}</span>
-                          <span className="block truncate text-[10px] tabular-nums text-muted-foreground/60">
+                          <span className="block truncate text-xs tabular-nums text-muted-foreground/60">
                             {formatClock(snippet.start_ms)}–{formatClock(snippet.end_ms)}
                           </span>
                         </button>
@@ -596,7 +596,7 @@ export function DocumentsTab() {
                 sentences={session.sentences}
                 activeSentence={activeSentence}
                 onSelectSentence={(index) => void player.seekToSentence(index)}
-                className="mx-auto max-w-[760px] text-[15px]"
+                className="mx-auto max-w-[760px] text-base"
               />
             </div>
 

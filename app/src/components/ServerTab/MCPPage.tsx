@@ -169,7 +169,7 @@ export function MCPPage() {
                       {b.label || b.client_id}
                     </div>
                     <div className="text-xs text-muted-foreground truncate">
-                      <code className="text-[11px]">{b.client_id}</code>
+                      <code className="text-xs">{b.client_id}</code>
                       {' · '}
                       {b.last_seen_at ? (
                         <span title={t('settings.mcp.bindings.lastSeenTitle', { when: b.last_seen_at })}>
@@ -346,7 +346,7 @@ function SnippetRow({
           )}
         </Button>
       </div>
-      <pre className="text-[11px] font-mono p-3 rounded-md bg-muted/50 overflow-x-auto whitespace-pre-wrap break-all">
+      <pre className="text-xs font-mono p-3 rounded-md bg-muted/50 overflow-x-auto whitespace-pre-wrap break-all">
         {snippet}
       </pre>
     </div>
