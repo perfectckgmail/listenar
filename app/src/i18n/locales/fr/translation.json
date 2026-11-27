@@ -1170,10 +1170,8 @@
       "showMore": "Afficher plus"
     },
     "about": {
-      "tagline": "Le studio de synthèse vocale open-source. Clonez des voix, générez de la parole, appliquez des effets et créez des applications vocales — le tout en local sur votre machine.",
-      "createdBy": "Créé par",
-      "buyCoffee": "Offrez-moi un café",
-      "license": "Sous licence <link>MIT</link>"
+      "tagline": "L'outil de synthèse vocale open-source. Clonez des voix, générez de la parole, appliquez des effets et créez des applications vocales — le tout en local sur votre machine.",
+      "createdBy": "Créé par"
     }
   },
   "models": {

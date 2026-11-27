@@ -1198,10 +1198,8 @@
       "showMore": "Mostrar más"
     },
     "about": {
-      "tagline": "El estudio de síntesis de voz de código abierto. Clona voces, genera voz, aplica efectos y crea apps con voz, todo ejecutándose localmente en tu equipo.",
-      "createdBy": "Creado por",
-      "buyCoffee": "Invítame a un café",
-      "license": "Con licencia <link>MIT</link>"
+      "tagline": "La herramienta de síntesis de voz de código abierto. Clona voces, genera voz, aplica efectos y crea apps con voz, todo ejecutándose localmente en tu equipo.",
+      "createdBy": "Creado por"
     }
   },
   "models": {

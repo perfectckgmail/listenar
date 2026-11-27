@@ -1198,10 +1198,8 @@
       "showMore": "Mostra di più"
     },
     "about": {
-      "tagline": "Lo studio di sintesi vocale open source. Clona voci, genera testo parlato, applica effetti e sviluppa applicazioni vocali — tutto eseguito localmente sul tuo computer.",
-      "createdBy": "Creato da",
-      "buyCoffee": "Offrimi un caffè",
-      "license": "Rilasciato sotto licenza <link>MIT</link>"
+      "tagline": "Lo strumento di sintesi vocale open source. Clona voci, genera testo parlato, applica effetti e sviluppa applicazioni vocali — tutto eseguito localmente sul tuo computer.",
+      "createdBy": "Creato da"
     }
   },
   "models": {

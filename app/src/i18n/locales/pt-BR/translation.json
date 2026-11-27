@@ -1170,10 +1170,8 @@
       "showMore": "Mostrar mais"
     },
     "about": {
-      "tagline": "O estúdio de síntese de voz de código aberto. Clone vozes, gere fala, aplique efeitos e crie apps com voz — tudo rodando localmente na sua máquina.",
-      "createdBy": "Criado por",
-      "buyCoffee": "Me pague um café",
-      "license": "Licenciado sob a <link>MIT</link>"
+      "tagline": "A ferramenta de síntese de voz de código aberto. Clone vozes, gere fala, aplique efeitos e crie apps com voz — tudo rodando localmente na sua máquina.",
+      "createdBy": "Criado por"
     }
   },
   "models": {

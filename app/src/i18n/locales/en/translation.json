@@ -1268,11 +1268,45 @@
       "showMore": "Show more"
     },
     "about": {
-      "tagline": "The open-source voice synthesis studio. Clone voices, generate speech, apply effects, and build voice-powered apps — all running locally on your machine.",
+      "tagline": "The open-source voice synthesis tool. Clone voices, generate speech, apply effects, and build voice-powered apps — all running locally on your machine.",
       "createdBy": "Created by",
-      "builtWith": "Built with",
-      "buyCoffee": "Buy me a coffee",
-      "license": "Licensed under <link>MIT</link>"
+      "creator": "曦哥",
+      "versionUnknown": "unknown version",
+      "features": {
+        "title": "What it does",
+        "cloneVoice": {
+          "title": "Voice cloning",
+          "description": "Upload a short audio sample and clone a voice that is yours."
+        },
+        "generateSpeech": {
+          "title": "Speech generation",
+          "description": "Turn text into natural speech, and export the audio any time."
+        },
+        "applyEffects": {
+          "title": "Voice effects",
+          "description": "Reverb, pitch shift, compressor and 5 more, chained any way you like."
+        },
+        "readDocuments": {
+          "title": "Document reading",
+          "description": "Import PDF, Word or EPUB files and listen sentence by sentence."
+        },
+        "transcribe": {
+          "title": "Speech to text",
+          "description": "Transcribe recordings locally and get editable text back."
+        },
+        "mcp": {
+          "title": "MCP integration",
+          "description": "Let AI assistants call speech synthesis directly through MCP."
+        }
+      },
+      "localStats": {
+        "title": "On this machine",
+        "voices": "voices",
+        "models": "models",
+        "generations": "generations",
+        "partial": "Some data could not be read; the backend may not be running."
+      },
+      "basedOn": "Built on top of the open-source Voicebox project"
     }
   },
   "models": {

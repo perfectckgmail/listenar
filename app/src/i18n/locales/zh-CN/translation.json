@@ -1220,10 +1220,45 @@
       "showMore": "展开"
     },
     "about": {
-      "tagline": "开源语音合成工作室。克隆声音、生成语音、应用效果、构建语音驱动的应用——全部在您的本地机器上运行。",
+      "tagline": "开源语音合成工具。克隆声音、生成语音、应用效果、构建语音驱动的应用——全部在您的本地机器上运行。",
       "createdBy": "创建者",
-      "buyCoffee": "请我喝杯咖啡",
-      "license": "采用 <link>MIT</link> 协议"
+      "creator": "曦哥",
+      "versionUnknown": "版本未知",
+      "features": {
+        "title": "能做什么",
+        "cloneVoice": {
+          "title": "声音克隆",
+          "description": "上传一段音频样本，克隆出属于你的专属音色。"
+        },
+        "generateSpeech": {
+          "title": "语音生成",
+          "description": "把文字变成自然流畅的语音，随时导出音频。"
+        },
+        "applyEffects": {
+          "title": "声音效果",
+          "description": "混响、变调、压缩等 8 种效果，可自由组合成效果链。"
+        },
+        "readDocuments": {
+          "title": "文档朗读",
+          "description": "导入 PDF、Word、EPUB 等文档，自动分句逐段朗读。"
+        },
+        "transcribe": {
+          "title": "语音转文字",
+          "description": "本地转录录音，把语音变成可编辑的文本。"
+        },
+        "mcp": {
+          "title": "MCP 接入",
+          "description": "让 AI 助手通过 MCP 直接调用语音合成。"
+        }
+      },
+      "localStats": {
+        "title": "本机概况",
+        "voices": "个声音",
+        "models": "个模型",
+        "generations": "条历史",
+        "partial": "部分数据未能读取，后端可能尚未启动。"
+      },
+      "basedOn": "基于开源项目 Voicebox 二次开发"
     }
   },
   "models": {
