@@ -3,6 +3,33 @@ import { persist } from 'zustand/middleware';
 
 export type Theme = 'light' | 'dark' | 'system';
 
+/** The interface can be scaled between 80% and 150% of its normal size. */
+export const UI_SCALE_MIN = 0.8;
+export const UI_SCALE_MAX = 1.5;
+export const UI_SCALE_STEP = 0.05;
+
+/**
+ * Keep a scale inside the supported range.
+ *
+ * @param scale - The wanted scale, as a factor of the normal size.
+ * @returns The scale rounded to a step and clamped to the range.
+ */
+export function clampUiScale(scale: number): number {
+  const rounded = Math.round(scale / UI_SCALE_STEP) * UI_SCALE_STEP;
+  return Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, Number(rounded.toFixed(2))));
+}
+
+/**
+ * Move the scale one step up or down.
+ *
+ * @param scale - The current scale.
+ * @param direction - 1 to make the interface bigger, -1 to make it smaller.
+ * @returns The new scale.
+ */
+export function stepUiScale(scale: number, direction: 1 | -1): number {
+  return clampUiScale(scale + direction * UI_SCALE_STEP);
+}
+
 function resolveTheme(theme: Theme): 'light' | 'dark' {
   if (theme !== 'system') return theme;
   if (typeof window === 'undefined') return 'dark';
@@ -65,6 +92,10 @@ interface UIStore {
   // Theme
   theme: Theme;
   setTheme: (theme: Theme) => void;
+
+  // Interface scale
+  uiScale: number;
+  setUiScale: (scale: number) => void;
 }
 
 export const useUIStore = create<UIStore>()(
@@ -98,12 +129,16 @@ export const useUIStore = create<UIStore>()(
         set({ theme });
         applyTheme(theme);
       },
+
+      uiScale: 1,
+      setUiScale: (scale: number) => set({ uiScale: clampUiScale(scale) }),
     }),
     {
       name: 'voicebox-ui',
       partialize: (state) => ({
         selectedProfileId: state.selectedProfileId,
         theme: state.theme,
+        uiScale: state.uiScale,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) applyTheme(state.theme);

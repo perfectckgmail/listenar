@@ -18,6 +18,7 @@ import { CloudSection } from './CloudSection';
 import { LanguageSelect } from './LanguageSelect';
 import { SettingRow, SettingSection } from './SettingRow';
 import { ThemeSelect } from './ThemeSelect';
+import { UiScaleControl } from './UiScaleControl';
 
 function makeConnectionSchema(invalidUrl: string) {
   return z.object({
@@ -205,6 +206,12 @@ export function GeneralPage() {
           title={t('settings.theme.label')}
           description={t('settings.theme.description')}
           action={<ThemeSelect />}
+        />
+
+        <SettingRow
+          title={t('settings.general.uiScale.title')}
+          description={t('settings.general.uiScale.description')}
+          action={<UiScaleControl />}
         />
       </SettingSection>
 

@@ -881,6 +881,11 @@
           "profiles": "List voices",
           "history": "Past generations"
         }
+      },
+      "uiScale": {
+        "title": "Interface size",
+        "description": "Make the whole interface bigger or smaller. Shortcuts: Command (macOS) or Control (Windows) with + to zoom in, - to zoom out and 0 to reset.",
+        "reset": "Reset"
       }
     },
     "generation": {

@@ -880,6 +880,11 @@
           "profiles": "声音列表",
           "history": "历史生成"
         }
+      },
+      "uiScale": {
+        "title": "界面缩放",
+        "description": "整体放大或缩小界面文字。快捷键：⌘（macOS）或 Ctrl（Windows）加加号放大，减号缩小，0 键复位。",
+        "reset": "复位"
       }
     },
     "generation": {
