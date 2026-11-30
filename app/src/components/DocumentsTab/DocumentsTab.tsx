@@ -41,25 +41,12 @@ import { Slider } from '@/components/ui/slider';
 import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
 import type { DocumentSession, Snippet } from '@/lib/api/types';
+import { DOCUMENT_EXTENSIONS } from '@/lib/constants/documents';
 import { useDocumentPlayer } from '@/lib/hooks/useDocumentPlayer';
 import { useCaptureSettings } from '@/lib/hooks/useSettings';
 import { cn } from '@/lib/utils/cn';
 import { usePlatform } from '@/platform/PlatformContext';
-
-const DOCUMENT_EXTENSIONS = [
-  'md',
-  'markdown',
-  'txt',
-  'text',
-  'pdf',
-  'docx',
-  'doc',
-  'pptx',
-  'epub',
-  'html',
-  'htm',
-  'rtf',
-];
+import { useDocumentDropStore } from '@/stores/documentDropStore';
 
 const RATE_MIN = 0.5;
 const RATE_MAX = 2;
@@ -208,7 +195,7 @@ export function DocumentsTab() {
       const selected = await open({
         multiple: false,
         directory: false,
-        filters: [{ name: t('documents.fileFilter'), extensions: DOCUMENT_EXTENSIONS }],
+        filters: [{ name: t('documents.fileFilter'), extensions: [...DOCUMENT_EXTENSIONS] }],
       });
       const path = Array.isArray(selected) ? selected[0] : selected;
       if (path) await openDocument(path);
@@ -220,6 +207,16 @@ export function DocumentsTab() {
       });
     }
   }, [openDocument, platform.metadata.isTauri, t, toast]);
+
+  // A document dropped on the app arrives here from anywhere in the UI.
+  const pendingPath = useDocumentDropStore((state) => state.pendingPath);
+  const setPendingPath = useDocumentDropStore((state) => state.setPendingPath);
+
+  useEffect(() => {
+    if (!pendingPath) return;
+    setPendingPath(null);
+    void openDocument(pendingPath);
+  }, [pendingPath, openDocument, setPendingPath]);
 
   const groupedSnippets = useMemo(() => {
     const groups = new Map<string, Snippet[]>();

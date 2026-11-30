@@ -1,11 +1,15 @@
 import { RouterProvider } from '@tanstack/react-router';
+import { FileText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import douyaerLogo from '@/assets/douyaer-logo.png';
 import { DictateWindow } from '@/components/DictateWindow/DictateWindow';
 import ShinyText from '@/components/ShinyText';
 import { TitleBarDragRegion } from '@/components/TitleBarDragRegion';
 import { useAutoUpdater } from '@/hooks/useAutoUpdater';
+import { useDocumentDrop } from '@/hooks/useDocumentDrop';
 import { useThemeSync } from '@/hooks/useThemeSync';
+import { useUiScale } from '@/hooks/useUiScale';
 import { apiClient } from '@/lib/api/client';
 import type { HealthResponse } from '@/lib/api/types';
 import { useChordSync } from '@/lib/hooks/useChordSync';
@@ -97,6 +101,12 @@ function MainApp() {
 
   // Automatically check for app updates on startup and show toast notifications
   useAutoUpdater({ checkOnMount: true, showToast: true });
+
+  // Scale the whole interface and listen for the zoom shortcuts.
+  useUiScale();
+
+  // Open a document that was dropped on the app window.
+  const { dragging } = useDocumentDrop();
 
   // Replay the saved chord into the Rust hotkey listener every time
   // capture_settings resolves or the user edits the chord.
@@ -302,7 +312,27 @@ function MainApp() {
     );
   }
 
-  return <RouterProvider router={router} />;
+  return (
+    <>
+      <RouterProvider router={router} />
+      {dragging && <DocumentDropOverlay />}
+    </>
+  );
+}
+
+/**
+ * The hint shown while a document hovers over the app window.
+ */
+function DocumentDropOverlay() {
+  const { t } = useTranslation();
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[200] flex items-center justify-center bg-background/70 backdrop-blur-sm">
+      <div className="rounded-xl border-2 border-dashed border-accent px-10 py-8 text-center shadow-lg">
+        <FileText className="mx-auto mb-3 h-9 w-9 text-accent" />
+        <p className="text-base font-medium">{t('documents.dropHint')}</p>
+      </div>
+    </div>
+  );
 }
 
 export default App;

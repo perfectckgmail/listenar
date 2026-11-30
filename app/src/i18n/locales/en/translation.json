@@ -1435,6 +1435,7 @@
     "emptySnippets": "No snippets captured yet.",
     "emptyState": "Open a document to start reading.",
     "fileFilter": "Documents",
+    "dropHint": "Drop to open this document",
     "sentences": "sentences",
     "chunks": "chunks",
     "play": "Play",

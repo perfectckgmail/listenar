@@ -1387,6 +1387,7 @@
     "emptySnippets": "还没有保存片段。",
     "emptyState": "打开一个文档开始朗读。",
     "fileFilter": "文档",
+    "dropHint": "松手即可打开这个文档",
     "sentences": "句",
     "chunks": "段",
     "play": "播放",
