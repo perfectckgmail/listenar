@@ -140,6 +140,7 @@ export function TranslationPanel({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button
+        type="button"
         size="sm"
         variant={enabled ? 'default' : 'secondary'}
         onClick={() => setEnabled((value) => !value)}
@@ -189,6 +190,7 @@ export function TranslationPanel({
           />
 
           <Button
+            type="button"
             size="sm"
             variant="secondary"
             disabled={!selectedModel || isTranslating}
@@ -199,7 +201,13 @@ export function TranslationPanel({
           </Button>
 
           {appliedTranslation && (
-            <Button size="sm" variant="ghost" onClick={clearTranslation} disabled={isTranslating}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={clearTranslation}
+              disabled={isTranslating}
+            >
               <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
               {t('translation.clear')}
             </Button>

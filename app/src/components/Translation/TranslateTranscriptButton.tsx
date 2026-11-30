@@ -107,6 +107,7 @@ export function TranslateTranscriptButton({
       />
 
       <Button
+        type="button"
         size="sm"
         variant="outline"
         disabled={disabled || isBusy || !selectedModel}

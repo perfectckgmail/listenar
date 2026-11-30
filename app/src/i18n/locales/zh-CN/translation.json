@@ -1440,9 +1440,12 @@
     "apply": "翻译",
     "retranslate": "重新翻译",
     "clear": "取消翻译",
+    "restore": "还原原文",
     "done": "翻译完成",
     "errorTitle": "翻译失败",
     "appliedTo": "已译为{{language}}",
+    "voiceSwitched": "已换用「{{name}}」",
+    "voiceSwitchedDescription": "原来的音色读不了{{language}}，换了一个能读的。",
     "model": {
       "placeholder": "选择翻译模型",
       "anyPair": "任意语言对",

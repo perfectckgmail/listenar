@@ -1488,9 +1488,12 @@
     "apply": "Translate",
     "retranslate": "Translate again",
     "clear": "Back to the original",
+    "restore": "Back to the original",
     "done": "Translation finished",
     "errorTitle": "Translation failed",
     "appliedTo": "Translated into {{language}}",
+    "voiceSwitched": "Switched to \"{{name}}\"",
+    "voiceSwitchedDescription": "The voice you had cannot read {{language}}, so another one took over.",
     "model": {
       "placeholder": "Pick a translation model",
       "anyPair": "Any pair",

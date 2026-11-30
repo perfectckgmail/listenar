@@ -51,10 +51,10 @@ export function TranslationDownloadDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="secondary" onClick={onCancel} disabled={downloading}>
+          <Button type="button" variant="secondary" onClick={onCancel} disabled={downloading}>
             {t('translation.download.cancel')}
           </Button>
-          <Button onClick={onConfirm} disabled={downloading}>
+          <Button type="button" onClick={onConfirm} disabled={downloading}>
             {downloading ? t('translation.download.downloading') : t('translation.download.confirm')}
           </Button>
         </DialogFooter>
