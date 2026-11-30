@@ -10,9 +10,11 @@ from sqlalchemy.orm import sessionmaker
 
 from backend import config
 from backend.backends import translation_models
+from backend.backends.marian_translation_backend import MarianTranslationBackend
 from backend.database.models import Base
 from backend.routes import translation as translation_routes
 from backend.services import documents, narration, profiles, snippets, translation
+from backend.utils.text_segmentation import split_sentences
 
 MARKDOWN = """# Design notes
 
@@ -197,6 +199,85 @@ class TestTranslationService:
                     target_language="zh",
                 )
             )
+
+
+class TestSentenceAtATime:
+    """Marian checkpoints are trained on one sentence.
+
+    Handed a whole paragraph they lose the beginning of it, so the text is cut
+    into sentences before it reaches a model.
+    """
+
+    def test_a_paragraph_is_cut_into_sentences_before_it_is_translated(self, monkeypatch):
+        seen: list[list[str]] = []
+
+        async def fake(sentences, **kwargs):
+            seen.append(list(sentences))
+            return [f"【译】{sentence}" for sentence in sentences]
+
+        monkeypatch.setattr(translation, "translate_sentences", fake)
+
+        result = asyncio.run(
+            translation.translate_text(
+                "The reader opens a document. Every sentence keeps its own translation. "
+                "The whole thing runs on your own machine.",
+                model_name="marian-en-zh",
+                source_language="en",
+                target_language="zh",
+            )
+        )
+
+        assert len(seen[0]) == 3
+        assert result == (
+            "【译】The reader opens a document. "
+            "【译】Every sentence keeps its own translation. "
+            "【译】The whole thing runs on your own machine."
+        )
+
+    def test_the_first_sentence_survives_a_model_that_loses_it(self, monkeypatch):
+        """The cut is what keeps a checkpoint from losing the first sentence."""
+
+        async def fake_marian(lines, **kwargs):
+            # What a Marian checkpoint does with a paragraph: the first
+            # sentence of it does not come back.
+            results = []
+            for line in lines:
+                parts = split_sentences(line)
+                if len(parts) > 1:
+                    results.extend(f"【译】{part}" for part in parts[1:])
+                else:
+                    results.append(f"【译】{line}")
+            return results
+
+        monkeypatch.setattr(translation, "_translate_with_marian", fake_marian)
+        monkeypatch.setattr(translation, "ensure_downloaded", lambda spec: None)
+
+        result = asyncio.run(
+            translation.translate_text(
+                "The reader opens a document and reads it aloud. "
+                "Every sentence keeps its own translation.",
+                model_name="marian-en-zh",
+                source_language="en",
+                target_language="zh",
+            )
+        )
+
+        assert "The reader opens a document and reads it aloud." in result
+        assert "Every sentence keeps its own translation." in result
+
+    def test_the_backend_cuts_at_the_sentence_endings(self):
+        backend = MarianTranslationBackend()
+        pieces = backend._split("One sentence here. Another one follows. And a third one.")
+        assert len(pieces) == 3
+        assert pieces[0] == "One sentence here."
+
+    def test_a_sentence_that_is_too_long_is_cut_at_a_word(self):
+        backend = MarianTranslationBackend()
+        long_text = "word " * 200
+        pieces = backend._split(long_text)
+        assert len(pieces) > 1
+        assert all(len(piece) <= 400 for piece in pieces)
+        assert "".join(pieces).replace(" ", "") == long_text.replace(" ", "")
 
 
 class TestSessionTranslation:

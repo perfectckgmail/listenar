@@ -12,6 +12,7 @@ with one pair, so swapping models back and forth would only cost time.
 import asyncio
 import logging
 
+from ..utils.text_segmentation import split_sentences
 from .base import empty_device_cache, get_torch_device, is_model_cached, model_load_progress
 
 logger = logging.getLogger(__name__)
@@ -90,19 +91,34 @@ class MarianTranslationBackend:
         logger.info("Marian model unloaded")
 
     def _split(self, text: str) -> list[str]:
-        """Cut a long sentence at the last space before the limit."""
-        if len(text) <= MAX_INPUT_CHARS:
-            return [text]
+        """Cut a text into pieces a sentence-level model can carry.
+
+        Marian is trained on one sentence at a time.  Handed several sentences
+        at once it does not translate all of them -- the beginning of the text
+        is the part that goes missing -- so the text is cut at sentence
+        endings first and only a single oversized sentence is cut again at a
+        word boundary.
+
+        Args:
+            text: The text to cut.
+
+        Returns:
+            The pieces, each one sentence or less.
+        """
         pieces: list[str] = []
-        rest = text
-        while len(rest) > MAX_INPUT_CHARS:
-            cut = rest.rfind(" ", 0, MAX_INPUT_CHARS)
-            if cut <= 0:
-                cut = MAX_INPUT_CHARS
-            pieces.append(rest[:cut].strip())
-            rest = rest[cut:].strip()
-        if rest:
-            pieces.append(rest)
+        for sentence in split_sentences(text) or [text]:
+            if len(sentence) <= MAX_INPUT_CHARS:
+                pieces.append(sentence)
+                continue
+            rest = sentence
+            while len(rest) > MAX_INPUT_CHARS:
+                cut = rest.rfind(" ", 0, MAX_INPUT_CHARS)
+                if cut <= 0:
+                    cut = MAX_INPUT_CHARS
+                pieces.append(rest[:cut].strip())
+                rest = rest[cut:].strip()
+            if rest:
+                pieces.append(rest)
         return [piece for piece in pieces if piece]
 
     def translate_sync(self, texts: list[str]) -> list[str]:

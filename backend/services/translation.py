@@ -23,6 +23,7 @@ from dataclasses import dataclass
 
 from ..backends import get_translation_model_config, get_translation_model_configs
 from ..backends.translation_models import LANGUAGE_NAMES
+from ..utils.text_segmentation import split_sentences
 
 logger = logging.getLogger(__name__)
 
@@ -438,6 +439,11 @@ async def translate_text(
 ) -> str:
     """Translate one piece of text.
 
+    The text is cut into sentences before it is handed to a model.  The Marian
+    checkpoints are trained on one sentence at a time, and a whole paragraph
+    given to one of them comes back with the beginning of it missing -- the
+    words that survive are the ones the model felt like keeping.
+
     Args:
         text: The text to translate.
         model_name: The model to translate with.
@@ -449,13 +455,14 @@ async def translate_text(
     """
     if not text.strip():
         return text
+    sentences = split_sentences(text) or [text]
     translated = await translate_sentences(
-        [text],
+        sentences,
         model_name=model_name,
         source_language=source_language,
         target_language=target_language,
     )
-    return translated[0]
+    return " ".join(part.strip() for part in translated if part.strip()).strip()
 
 
 def clear_cache() -> None:
