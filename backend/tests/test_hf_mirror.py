@@ -1,5 +1,6 @@
 """Tests for the Hugging Face endpoint selection in ``backend.utils.hf_mirror``."""
 
+import time
 from typing import ClassVar
 
 import pytest
@@ -156,3 +157,134 @@ def test_a_relative_redirect_is_resolved_on_the_mirror(monkeypatch):
     assert metadata.commit_hash == "0123456789abcdef0123456789abcdef01234567"
     assert metadata.size == 4321
     assert all(url.startswith("https://hf-mirror.com/") for url in seen["urls"])
+
+
+class TestRequestTimeout:
+    """A request that waits for ever is how a download hangs at zero percent."""
+
+    def test_a_request_without_a_timeout_is_given_one(self):
+        assert hf_mirror._request_timeout({}) == hf_mirror.REQUEST_TIMEOUT
+
+    def test_no_request_waits_longer_than_the_ceiling(self):
+        assert hf_mirror._request_timeout({"timeout": 600}) == hf_mirror.REQUEST_TIMEOUT
+
+    def test_a_shorter_timeout_is_kept(self):
+        assert hf_mirror._request_timeout({"timeout": 10}) == 10.0
+
+    def test_a_timeout_of_zero_is_not_a_timeout(self):
+        assert hf_mirror._request_timeout({"timeout": 0}) == hf_mirror.REQUEST_TIMEOUT
+
+    def test_the_ceiling_is_thirty_seconds(self):
+        assert hf_mirror.REQUEST_TIMEOUT == 30.0
+
+    def test_a_chain_of_redirects_shares_one_deadline(self):
+        """Every hop gets the time that is left, not a fresh allowance."""
+
+        class FakeResponse:
+            status = 307
+            headers: ClassVar[dict[str, str]] = {"Location": "/next"}
+
+            def release_conn(self):
+                pass
+
+        class SlowPool:
+            def __init__(self):
+                self.calls = 0
+
+            def request(self, method, url, **kwargs):
+                self.calls += 1
+                time.sleep(0.05)
+                return FakeResponse()
+
+        pool = SlowPool()
+        started = time.monotonic()
+        hf_mirror._follow_redirects("https://hf-mirror.com/file.json", {}, 0.2, pool)
+        elapsed = time.monotonic() - started
+
+        assert elapsed < 1.0
+        assert pool.calls < hf_mirror.MAX_REDIRECTS
+
+
+class TestTheMirrorPath:
+    """On a mirror the standard request is the one that hangs."""
+
+    def test_the_standard_request_is_skipped_on_a_mirror(self, monkeypatch):
+        monkeypatch.setenv("VOICEBOX_HF_ENDPOINT", "https://hf-mirror.com")
+        standard = []
+
+        def fake_standard(url, *args, **kwargs):
+            standard.append(url)
+            raise AssertionError("the standard request must not be made on a mirror")
+
+        def fake_mirror(url, *args, **kwargs):
+            return "metadata"
+
+        monkeypatch.setattr(hf_mirror, "_metadata_with_redirects", fake_mirror)
+
+        reader = hf_mirror._patched_metadata_reader(fake_standard)
+        assert reader("https://hf-mirror.com/owner/repo/resolve/main/file.json") == "metadata"
+        assert standard == []
+
+    def test_the_standard_request_is_still_tried_on_the_official_hub(self, monkeypatch):
+        monkeypatch.delenv("VOICEBOX_HF_ENDPOINT", raising=False)
+        monkeypatch.delenv("HF_ENDPOINT", raising=False)
+        standard = []
+
+        class FakeMetadata:
+            size = 1234
+
+        def fake_standard(url, *args, **kwargs):
+            standard.append(url)
+            return FakeMetadata()
+
+        monkeypatch.setattr(hf_mirror, "_metadata_with_redirects", lambda *a, **k: "fallback")
+
+        reader = hf_mirror._patched_metadata_reader(fake_standard)
+        result = reader("https://huggingface.co/owner/repo/resolve/main/file.json")
+
+        assert result.size == 1234
+        assert standard == ["https://huggingface.co/owner/repo/resolve/main/file.json"]
+
+
+class TestFailedRequests:
+    """A model that is not there must be reported, not crash."""
+
+    @staticmethod
+    def _pool_returning(status, headers):
+        """A pool whose every answer is the same failure."""
+
+        class FakeResponse:
+            reason = "Not Found"
+
+            def __init__(self):
+                self.status = status
+                self.headers = headers
+
+            def release_conn(self):
+                pass
+
+        class FakePool:
+            def request(self, method, url, **kwargs):
+                return FakeResponse()
+
+        return FakePool
+
+    def test_a_missing_file_is_reported_as_an_entry_not_found(self, monkeypatch):
+        import urllib3
+        from huggingface_hub.errors import EntryNotFoundError
+
+        pool = self._pool_returning(404, {"X-Error-Code": "EntryNotFound"})
+        monkeypatch.setattr(urllib3, "PoolManager", lambda *args, **kwargs: pool())
+
+        with pytest.raises(EntryNotFoundError):
+            hf_mirror._metadata_with_redirects("https://hf-mirror.com/owner/repo/resolve/main/file.json")
+
+    def test_a_missing_repository_is_reported_as_a_repository_not_found(self, monkeypatch):
+        import urllib3
+        from huggingface_hub.errors import RepositoryNotFoundError
+
+        pool = self._pool_returning(404, {"X-Error-Code": "RepoNotFound"})
+        monkeypatch.setattr(urllib3, "PoolManager", lambda *args, **kwargs: pool())
+
+        with pytest.raises(RepositoryNotFoundError):
+            hf_mirror._metadata_with_redirects("https://hf-mirror.com/owner/repo/resolve/main/file.json")

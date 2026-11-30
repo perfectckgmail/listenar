@@ -22,6 +22,7 @@ import inspect
 import logging
 import os
 import sys
+import time
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 logger = logging.getLogger(__name__)
@@ -33,6 +34,13 @@ MIRROR_ENDPOINT = "https://hf-mirror.com"
 
 # How many hops a metadata request may take before it is given up on.
 MAX_REDIRECTS = 6
+
+# How long the whole chain of metadata requests may take.  A request without a
+# timeout waits for as long as the network takes, which is how a download that
+# cannot reach the network ends up sitting at zero percent for ever instead of
+# reporting that it cannot reach anything.  Thirty seconds is long enough for a
+# slow mirror to answer and short enough that a dead network is told about.
+REQUEST_TIMEOUT = 30.0
 
 
 def _should_enable() -> bool:
@@ -110,27 +118,58 @@ def _commit_from_url(url: str) -> str | None:
     return None
 
 
-def _follow_redirects(url: str, headers: dict, timeout, pool) -> tuple[str, object]:
+def _request_timeout(options: dict) -> float:
+    """The timeout for a single metadata request.
+
+    A request without a timeout waits for as long as the network takes.  The
+    Hub's own default is ten seconds, and a caller may ask for longer; thirty
+    seconds is the ceiling, so no request of ours waits longer than that.
+
+    Args:
+        options: The arguments the metadata call was made with.
+
+    Returns:
+        The number of seconds a single request may take.
+    """
+    timeout = options.get("timeout")
+    try:
+        value = float(timeout)
+    except (TypeError, ValueError):
+        return REQUEST_TIMEOUT
+    if value <= 0:
+        return REQUEST_TIMEOUT
+    return min(value, REQUEST_TIMEOUT)
+
+
+def _follow_redirects(url: str, headers: dict, timeout: float, pool) -> tuple[str, object]:
     """Follow the redirect chain of a metadata request.
+
+    The whole chain shares one deadline: every hop is given the time that is
+    left, so a chain of redirects cannot add up to a wait of minutes.
 
     Args:
         url: The file to ask about.
         headers: The headers to send.
-        timeout: How long to wait for the answer.
+        timeout: How long the whole chain may take.
         pool: The HTTP pool to use.
 
     Returns:
         The URL the file lives at, and the last response of the chain.
     """
+    deadline = time.monotonic() + timeout
     current = url
     response = None
     for _ in range(MAX_REDIRECTS):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            logger.warning("Gave up on %s after %.0f seconds", url, timeout)
+            break
         response = pool.request(
             "HEAD",
             current,
             headers=headers,
             redirect=False,
-            timeout=timeout,
+            timeout=remaining,
             retries=False,
         )
         if response.status not in (301, 302, 303, 307, 308):
@@ -140,6 +179,34 @@ def _follow_redirects(url: str, headers: dict, timeout, pool) -> tuple[str, obje
             break
         current = _keep_on_mirror(urljoin(current, location))
     return current, response
+
+
+def _raise_for_status(url: str, response) -> None:
+    """Report a failed metadata request the way the Hub reports it.
+
+    The Hub tells a missing file from a missing repository by the
+    ``X-Error-Code`` header, and it wants a ``requests`` response to do it.
+    The request was made with urllib3, so the answer is dressed up as one
+    before it is handed over -- otherwise a model that is not there comes
+    back as an attribute error instead of a 404.
+
+    Args:
+        url: The file that was asked about.
+        response: The answer the server gave.
+
+    Raises:
+        Exception: The Hub's own error for this status code.
+    """
+    import requests
+    from huggingface_hub.utils import hf_raise_for_status
+    from requests.structures import CaseInsensitiveDict
+
+    dressed = requests.Response()
+    dressed.status_code = response.status
+    dressed.headers = CaseInsensitiveDict(dict(response.headers))
+    dressed.url = url
+    dressed.reason = response.reason or ""
+    hf_raise_for_status(dressed)
 
 
 def _metadata_with_redirects(url: str, *args, **kwargs):
@@ -171,10 +238,10 @@ def _metadata_with_redirects(url: str, *args, **kwargs):
     hf_headers["Accept-Encoding"] = "identity"
 
     pool = urllib3.PoolManager()
-    location, response = _follow_redirects(url, hf_headers, options.get("timeout"), pool)
+    location, response = _follow_redirects(url, hf_headers, _request_timeout(options), pool)
     if response is not None and response.status >= 400:
         response.release_conn()
-        response.raise_for_status()
+        _raise_for_status(url, response)
 
     headers = response.headers if response is not None else {}
     etag = headers.get("X-Linked-Etag") or headers.get("ETag")
@@ -258,6 +325,37 @@ def resolve_endpoint(probe_timeout: float = 3.0) -> str:
     return MIRROR_ENDPOINT
 
 
+def _patched_metadata_reader(original):
+    """Build the metadata reader that replaces the Hub's own.
+
+    Args:
+        original: The Hub's own metadata reader.
+
+    Returns:
+        The reader to put in its place.
+    """
+
+    def get_hf_file_metadata(url, *args, **kwargs):
+        # On a mirror the standard request is the one that hangs.  It carries
+        # an Accept header, so the mirror points at the official host, which
+        # this machine cannot reach -- and the wait for that host to time out
+        # is paid again for every single file.  Go straight to the request
+        # that stays on the mirror instead.
+        if _mirror_endpoint():
+            return _metadata_with_redirects(url, *args, **kwargs)
+
+        try:
+            metadata = original(url, *args, **kwargs)
+            if metadata.size is not None:
+                return metadata
+        except Exception as exc:
+            logger.debug("Standard metadata read failed for %s: %s", url, exc)
+
+        return _metadata_with_redirects(url, *args, **kwargs)
+
+    return get_hf_file_metadata
+
+
 def enable_redirect_following() -> bool:
     """Let ``huggingface_hub`` follow the redirect a mirror answers with.
 
@@ -279,18 +377,7 @@ def enable_redirect_following() -> bool:
 
     original = file_download.get_hf_file_metadata
     file_download._voicebox_original_metadata = original
-
-    def get_hf_file_metadata(url, *args, **kwargs):
-        try:
-            metadata = original(url, *args, **kwargs)
-            if metadata.size is not None:
-                return metadata
-        except Exception as exc:
-            logger.debug("Standard metadata read failed for %s: %s", url, exc)
-
-        return _metadata_with_redirects(url, *args, **kwargs)
-
-    file_download.get_hf_file_metadata = get_hf_file_metadata
+    file_download.get_hf_file_metadata = _patched_metadata_reader(original)
     file_download._voicebox_redirect_patched = True
     _PATCHED = True
     logger.info("Enabled Hugging Face mirror redirect handling")
