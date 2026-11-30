@@ -95,7 +95,7 @@ export function MicrophonePermissionDialog() {
           </DialogDescription>
         </DialogHeader>
         {stillBlocked && (
-          <p className="text-sm text-amber-600 dark:text-amber-400">
+          <p className="text-sm text-amber-800 dark:text-amber-400">
             {t(`microphonePermission.stillBlocked.${os === 'macos' ? 'macos' : 'default'}`)}
           </p>
         )}

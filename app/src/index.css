@@ -1,6 +1,12 @@
 @import "tailwindcss" source(".");
 @import "loaders.css/loaders.min.css";
 
+/* The app picks its own theme (light, dark, or follow the system) and puts it
+   on the html element as a class. The dark variant therefore follows that
+   class instead of the operating system: otherwise the colours and the dark
+   utilities would disagree whenever the two differ. */
+@custom-variant dark (&:is(.dark *));
+
 @theme {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

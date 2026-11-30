@@ -19,6 +19,13 @@ const STATUS_VARIANT: Record<DocumentExportJob['status'], 'secondary' | 'default
   cancelled: 'secondary',
 };
 
+// The brand colour is a light gold, so white text on it stays unreadable in
+// the light theme. The running badge therefore uses a tinted gold background
+// with the normal ink colour, which reads well in both themes.
+const STATUS_CLASS: Partial<Record<DocumentExportJob['status'], string>> = {
+  running: 'border-accent/50 bg-accent/20 text-foreground hover:bg-accent/30',
+};
+
 function formatBytes(bytes: number | null | undefined): string {
   if (!bytes || bytes <= 0) return '';
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
@@ -94,11 +101,11 @@ export function ExportJobsPanel() {
 
   return (
     <section>
-      <h3 className="px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
+      <h3 className="px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-foreground/70">
         {t('documents.exports')}
       </h3>
       {jobs.length === 0 ? (
-        <p className="px-1 text-sm text-muted-foreground/70">{t('documents.emptyExports')}</p>
+        <p className="px-1 text-sm text-foreground/70">{t('documents.emptyExports')}</p>
       ) : (
         <ul className="space-y-2">
           {jobs.map((job) => {
@@ -107,7 +114,10 @@ export function ExportJobsPanel() {
               <li key={job.id} className="rounded-lg border border-border/70 px-2.5 py-2">
                 <div className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate text-xs font-medium">{job.title}</span>
-                  <Badge variant={STATUS_VARIANT[job.status]} className="shrink-0 text-xs">
+                  <Badge
+                    variant={STATUS_VARIANT[job.status]}
+                    className={cn('shrink-0 text-xs', STATUS_CLASS[job.status])}
+                  >
                     {t(`documents.exportStatus.${job.status}`)}
                   </Badge>
                 </div>
@@ -115,12 +125,12 @@ export function ExportJobsPanel() {
                 {busy ? (
                   <div className="mt-1.5 flex items-center gap-2">
                     <Progress value={Math.round(job.progress * 100)} className="h-1.5 flex-1" />
-                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground/70">
+                    <span className="shrink-0 text-xs tabular-nums text-foreground/70">
                       {job.completed_chunks}/{job.total_chunks}
                     </span>
                   </div>
                 ) : (
-                  <p className="mt-1 truncate text-xs text-muted-foreground/70">
+                  <p className="mt-1 truncate text-xs text-foreground/70">
                     {job.status === 'done'
                       ? [formatClock(job.duration_ms), formatBytes(job.audio_size)]
                           .filter(Boolean)

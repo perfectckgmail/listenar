@@ -45,7 +45,7 @@ export function ReferencePhraseCard({ phrase, onNext, isFallback = false }: Refe
       <p className="text-xs text-muted-foreground">{t('profileForm.phrase.hint')}</p>
 
       {isFallback && (
-        <p className="text-xs text-amber-600 dark:text-amber-500">{t('profileForm.phrase.fallbackHint')}</p>
+        <p className="text-xs text-amber-800 dark:text-amber-500">{t('profileForm.phrase.fallbackHint')}</p>
       )}
     </div>
   );
