@@ -151,6 +151,50 @@ class TestExportWorker:
         assert job.finished_at is not None
 
 
+class TestDeletedJob:
+    @pytest.mark.asyncio
+    async def test_a_deleted_job_is_not_written_back(self, data_dir, session, monkeypatch):
+        """Deleting a running export must not leave a file behind.
+
+        The worker keeps writing its progress while it speaks. Without a
+        guard, the last write after the deletion would put the job back on
+        disk and it would come back at the next start.
+        """
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        async def slow_synthesize(chunk, **kwargs):
+            started.set()
+            await release.wait()
+            return np.zeros(12000, dtype=np.float32), 24000
+
+        async def fake_prepare(engine, model_size=None):
+            return model_size or "0.6B"
+
+        async def fake_voice_prompt(job):
+            return {"voice_type": "cloned"}
+
+        monkeypatch.setattr(narration, "synthesize_chunk", slow_synthesize)
+        monkeypatch.setattr(narration, "prepare_engine", fake_prepare)
+        monkeypatch.setattr(document_exports, "_build_voice_prompt", fake_voice_prompt)
+
+        job = document_exports.start_export(session=session, profile_id="p", engine="qwen")
+        await asyncio.wait_for(started.wait(), timeout=10)
+
+        job_file = data_dir / "document_exports" / f"{job.id}.json"
+        assert job_file.exists()
+
+        assert document_exports.delete_job(job.id) is True
+        assert job_file.exists() is False
+
+        release.set()
+        await asyncio.sleep(0.2)
+
+        assert job_file.exists() is False
+        assert document_exports.get_job(job.id) is None
+        assert document_exports.list_jobs() == []
+
+
 class TestJobList:
     @pytest.mark.asyncio
     async def test_lists_the_jobs_newest_first(self, data_dir, session, speak):

@@ -86,7 +86,14 @@ def _audio_file(job_id: str) -> Path:
 
 
 def _persist(job: ExportJob) -> None:
-    """Write the job to disk so that it survives a restart."""
+    """Write the job to disk so that it survives a restart.
+
+    A job that was deleted while it was still running is not written back:
+    the file would otherwise come back at the next start and show up as a
+    job that failed for no reason.
+    """
+    if job.id not in _jobs:
+        return
     try:
         _job_file(job.id).write_text(
             json.dumps(asdict(job), ensure_ascii=False, indent=2),
@@ -115,6 +122,7 @@ def load_jobs() -> None:
             job.status = STATUS_FAILED
             job.error = "The server stopped while this export was running."
             job.finished_at = job.finished_at or _now()
+            _jobs[job.id] = job
             _persist(job)
         _jobs[job.id] = job
 
