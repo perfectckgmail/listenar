@@ -534,19 +534,23 @@ export function HistoryTable() {
                     </div>
 
                     {/* Left side - Meta information */}
-                    <div className="flex flex-col gap-1.5 w-48 shrink-0 justify-center">
+                    {/* The width is a share of the panel, not a fixed size: the
+                        panel keeps its width when the interface is scaled, so a
+                        fixed column would take more and more room away from
+                        the transcript. */}
+                    <div className="flex flex-col gap-1.5 w-[36%] min-w-0 shrink justify-center">
                       <div className="font-medium text-sm truncate" title={gen.profile_name}>
                         {gen.profile_name}
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground">{gen.language}</span>
-                        <span className="text-xs text-muted-foreground">
+                      <div className="flex items-center gap-2 overflow-hidden">
+                        <span className="shrink-0 text-xs text-muted-foreground">{gen.language}</span>
+                        <span className="truncate text-xs text-muted-foreground">
                           {formatEngineName(gen.engine, gen.model_size)}
                         </span>
                         {isFailed ? (
-                          <span className="text-xs text-destructive">Failed</span>
+                          <span className="shrink-0 text-xs text-destructive">Failed</span>
                         ) : !isGenerating ? (
-                          <span className="text-xs text-muted-foreground">
+                          <span className="shrink-0 text-xs text-muted-foreground">
                             {formatDuration(gen.duration ?? 0)}
                           </span>
                         ) : null}

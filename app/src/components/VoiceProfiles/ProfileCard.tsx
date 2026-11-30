@@ -68,7 +68,9 @@ export function ProfileCard({ profile, disabled }: ProfileCardProps) {
   return (
     <Card
       className={cn(
-        'cursor-pointer transition-all flex flex-col h-[162px]',
+        // The height follows the interface scale and the card still grows
+        // when the text needs more room than that.
+        'cursor-pointer transition-all flex flex-col h-full min-h-[10.125rem]',
         disabled ? 'opacity-40 hover:opacity-60' : 'hover:shadow-md',
         isSelected && !disabled && 'ring-2 border-transparent ring-accent shadow-md',
       )}
@@ -88,7 +90,7 @@ export function ProfileCard({ profile, disabled }: ProfileCardProps) {
         <p className="text-xs text-muted-foreground mb-1.5 line-clamp-2 leading-relaxed">
           {profile.description || t('profiles.card.noDescription')}
         </p>
-        <div className="mb-2 flex items-center gap-1.5">
+        <div className="mb-2 flex flex-wrap items-center gap-1.5">
           <Badge variant="outline" className="text-xs h-5 px-1.5 text-muted-foreground">
             {profile.language}
           </Badge>

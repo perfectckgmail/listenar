@@ -146,7 +146,9 @@ function PresetCard({
     <button
       type="button"
       className={cn(
-        'w-full text-left rounded-xl border p-3 h-[88px] transition-all duration-150',
+        // The height follows the interface scale and the card still grows
+        // when the text needs more room than that.
+        'w-full text-left rounded-xl border p-3 min-h-[5.5rem] transition-all duration-150',
         isSelected
           ? 'border-accent/50 bg-accent/10'
           : 'border-border bg-card hover:bg-muted/50 hover:border-border',
@@ -168,10 +170,10 @@ function PresetCard({
         {description || t('effects.noDescription')}
       </p>
       <div className="flex items-center gap-2 mt-1.5 pl-6">
-        <span className="text-xs text-muted-foreground">
+        <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
           {t('effects.effectCount', { count: effectCount })}
         </span>
-        <span className="text-xs text-muted-foreground/50">
+        <span className="min-w-0 text-xs text-muted-foreground/50">
           {preset.effects_chain
             .filter((e) => e.enabled)
             .map((e) => e.type)
