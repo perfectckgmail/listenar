@@ -21,6 +21,7 @@ from ..models import (
     DocumentSentence,
     DocumentSentenceTiming,
     DocumentSession,
+    DocumentTranslation,
 )
 from ..utils.language_runs import split_language_runs
 from ..utils.markdown_blocks import Block, parse_markdown_blocks
@@ -217,6 +218,99 @@ def build_session(path: str, markdown: str, doc_id: str | None = None) -> Docume
         total_weight=sum(sentence.weight for sentence in sentences),
         char_count=sum(len(sentence.text) for sentence in sentences),
     )
+
+
+def apply_translation(
+    session: DocumentSession,
+    translations: list[str],
+    *,
+    source_language: str | None,
+    target_language: str,
+    model_name: str,
+    model_display_name: str = "",
+) -> None:
+    """Attach a translation to every sentence and chunk of a session.
+
+    The original wording stays where it is: ``display_text`` keeps the
+    source sentence and ``translation`` carries the new one, so the reader can
+    show both and a captured excerpt can quote them side by side.
+
+    Args:
+        session: The session to translate into.
+        translations: One translation per sentence, in order.
+        source_language: The language the document was written in.
+        target_language: The language it is now translated into.
+        model_name: The model that produced the translation.
+        model_display_name: The model's name, for the reader to show.
+    """
+    for sentence, translation in zip(session.sentences, translations, strict=False):
+        sentence.translation = translation
+
+    for chunk in session.chunks:
+        chunk.translation = "".join(
+            normalize_for_speech(session.sentences[index].translation or "", target_language)
+            for index in range(chunk.first_sentence, chunk.last_sentence + 1)
+        )
+
+    session.translation = DocumentTranslation(
+        source_language=source_language,
+        target_language=target_language,
+        model_name=model_name,
+        model_display_name=model_display_name,
+    )
+
+
+def clear_translation(session: DocumentSession) -> None:
+    """Take the translation off a session, back to the original wording."""
+    for sentence in session.sentences:
+        sentence.translation = None
+    for chunk in session.chunks:
+        chunk.translation = None
+    session.translation = None
+
+
+async def translate_session(
+    session: DocumentSession,
+    *,
+    model_name: str,
+    source_language: str | None = None,
+    target_language: str,
+) -> DocumentSession:
+    """Translate a whole document and return a session that speaks it.
+
+    A copy is returned: the open session in the cache keeps its original
+    wording, so the reader can still switch the translation off.
+
+    Args:
+        session: The document to translate.
+        model_name: The model to translate with.
+        source_language: The language the document is written in.
+        target_language: The language to translate it into.
+
+    Returns:
+        A translated copy of the session.
+    """
+    from . import translation as translation_service
+
+    spec = translation_service.resolve_model(model_name)
+    sources = [sentence.display_text for sentence in session.sentences]
+    translations = await translation_service.translate_sentences(
+        sources,
+        model_name=model_name,
+        source_language=source_language,
+        target_language=target_language,
+    )
+
+    translated = session.model_copy(deep=True)
+    apply_translation(
+        translated,
+        translations,
+        source_language=source_language,
+        target_language=target_language,
+        model_name=model_name,
+        model_display_name=spec.display_name,
+    )
+    return translated
 
 
 def _convert_to_markdown(file_path: Path) -> str:

@@ -29,6 +29,8 @@ export interface VoiceProfileResponse {
   design_prompt?: string;
   default_engine?: string;
   personality?: string | null;
+  /** The languages this voice can read. */
+  speaks_languages?: string[];
   generation_count: number;
   sample_count: number;
   created_at: string;
@@ -170,8 +172,13 @@ export interface CaptureResponse {
   duration_ms?: number | null;
   transcript_raw: string;
   transcript_refined?: string | null;
+  /** The transcript in the language the reader asked for, when translated. */
+  transcript_translated?: string | null;
   stt_model?: string | null;
   llm_model?: string | null;
+  translation_model?: string | null;
+  translation_source?: string | null;
+  translation_target?: string | null;
   refinement_flags?: RefinementFlags | null;
   created_at: string;
 }
@@ -615,6 +622,8 @@ export interface DocumentSentence {
   kind: string;
   /** Heading depth (1-6); zero for other kinds. */
   level: number;
+  /** The sentence in the target language, when the document was translated. */
+  translation?: string | null;
 }
 
 export interface DocumentChunk {
@@ -624,12 +633,22 @@ export interface DocumentChunk {
   text: string;
   language: string;
   weight: number;
+  /** The chunk in the target language, when the document was translated. */
+  translation?: string | null;
 }
 
 export interface DocumentOutlineEntry {
   level: number;
   title: string;
   sentence_index: number;
+}
+
+/** The translation a document is being read in. */
+export interface DocumentTranslation {
+  source_language?: string | null;
+  target_language: string;
+  model_name: string;
+  model_display_name?: string;
 }
 
 export interface DocumentSession {
@@ -642,6 +661,7 @@ export interface DocumentSession {
   outline: DocumentOutlineEntry[];
   total_weight: number;
   char_count: number;
+  translation?: DocumentTranslation | null;
 }
 
 export interface DocumentSentenceTiming {
@@ -754,10 +774,77 @@ export interface DocumentExportRequest {
   instruct?: string | null;
   pitch?: number | null;
   normalize?: boolean;
+  /** Translate the document first and speak the translation. */
+  translate?: boolean;
+  translation_model?: string | null;
+  translation_source?: string | null;
+  translation_target?: string | null;
 }
 
 export interface DocumentExportListResponse {
   jobs: DocumentExportJob[];
+}
+
+/* ─── Translation ───────────────────────────────────────────────────────── */
+
+/** One model that can translate. */
+export interface TranslationModelInfo {
+  model_name: string;
+  display_name: string;
+  engine: string;
+  /** "marian" for a single-pair model, "qwen3" for the multilingual one. */
+  family: string;
+  hf_repo_id?: string | null;
+  model_size?: string | null;
+  /** Empty for a model that translates any pair. */
+  source_language?: string | null;
+  /** Empty for a model that translates any pair. */
+  target_language?: string | null;
+  size_mb: number;
+  downloaded: boolean;
+  loading: boolean;
+  /** The other list this model also appears in, e.g. "llm". */
+  shared_with?: string | null;
+}
+
+/** One language pair that can be translated. */
+export interface TranslationPairInfo {
+  source_language: string;
+  target_language: string;
+  model_name: string;
+  downloaded: boolean;
+}
+
+export interface TranslationModelListResponse {
+  models: TranslationModelInfo[];
+  pairs: TranslationPairInfo[];
+}
+
+export interface TranslationRequest {
+  text: string;
+  model_name: string;
+  source_language?: string | null;
+  target_language: string;
+}
+
+export interface TranslationResponse {
+  translation: string;
+  model_name: string;
+  source_language?: string | null;
+  target_language: string;
+}
+
+export interface DocumentTranslateRequest {
+  doc_id: string;
+  model_name: string;
+  source_language?: string | null;
+  target_language: string;
+}
+
+export interface CaptureTranslateRequest {
+  model_name: string;
+  source_language?: string | null;
+  target_language: string;
 }
 
 export interface MemoryPressure {

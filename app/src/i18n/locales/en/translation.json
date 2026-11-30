@@ -1407,7 +1407,8 @@
       "title": "Downloaded models",
       "total": "{{size}} on disk",
       "hint": "Deleting one frees the disk space. You will have to download it again to use it."
-    }
+    },
+    "sections.translation": "Translation models"
   },
   "microphonePermission": {
     "title": "Microphone access is blocked",
@@ -1476,6 +1477,39 @@
       "done": "Done",
       "failed": "Failed",
       "cancelled": "Cancelled"
-    }
+    },
+    "exportTranslationMp3": "Export the translation"
+  },
+  "translation": {
+    "toggle": "Translate",
+    "source": "Source language",
+    "target": "Target language",
+    "autoDetect": "Detect automatically",
+    "apply": "Translate",
+    "retranslate": "Translate again",
+    "clear": "Back to the original",
+    "done": "Translation finished",
+    "errorTitle": "Translation failed",
+    "appliedTo": "Translated into {{language}}",
+    "model": {
+      "placeholder": "Pick a translation model",
+      "anyPair": "Any pair",
+      "shared": "Shared"
+    },
+    "download": {
+      "title": "The translation model has to be downloaded",
+      "description": "\"{{name}}\" is not on disk yet and needs about {{size}} of free space. Download it now?",
+      "cancel": "Cancel",
+      "confirm": "Download and continue",
+      "downloading": "Downloading..."
+    },
+    "capture": {
+      "action": "Translate",
+      "done": "Transcript translated"
+    },
+    "modelsHint": "The models that translate. Qwen3 shares its weights with the language models above, so it is only downloaded once.",
+    "multilingual": "Multilingual models",
+    "singlePair": "Single-pair models (Marian)",
+    "noPair": "There is no small model for this pair; use one of the multilingual models above."
   }
 }

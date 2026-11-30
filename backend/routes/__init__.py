@@ -28,6 +28,7 @@ def register_routers(app: FastAPI) -> None:
     from .openai_compat import router as openai_compat_router
     from .documents import router as documents_router
     from .document_exports import router as document_exports_router
+    from .translation import router as translation_router
 
     app.include_router(health_router)
     app.include_router(profiles_router)
@@ -52,3 +53,4 @@ def register_routers(app: FastAPI) -> None:
     app.include_router(openai_compat_router)
     app.include_router(documents_router)
     app.include_router(document_exports_router)
+    app.include_router(translation_router)

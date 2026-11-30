@@ -16,7 +16,7 @@ from ..utils import hf_mirror  # noqa: F401
 import asyncio
 import logging
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import partial
 from typing import Protocol, Optional, Tuple, List
 from typing_extensions import runtime_checkable
@@ -73,6 +73,14 @@ class ModelConfig:
     retries_runaway: bool = False
     supports_instruct: bool = False
     languages: list[str] = field(default_factory=lambda: ["en"])
+    # The language pair a translation model is locked to.  Empty for models
+    # that translate any pair.
+    translation_source: str | None = None
+    translation_target: str | None = None
+    # The other list this model also appears in, e.g. a Qwen3 LLM shows up
+    # under the language models and under the translation models.  The two
+    # entries share one download.
+    shared_with: str | None = None
 
 
 @runtime_checkable
@@ -225,6 +233,12 @@ _stt_backend: Optional[STTBackend] = None
 _llm_backends: dict[str, LLMBackend] = {}
 _llm_backends_lock = threading.Lock()
 
+# The resident Marian checkpoint.  It stays None until a translation asks
+# for one, so the models page can report "not loaded" without paying for
+# the transformers import.
+_marian_backend = None
+_marian_backend_lock = threading.Lock()
+
 # Custom OpenAI-compatible LLM endpoint config, seeded from persisted
 # capture settings on startup and refreshed whenever the settings service
 # writes an update. Empty strings and None both mean "unset" and fall back
@@ -254,6 +268,10 @@ TTS_ENGINES = {
 
 LLM_ENGINES = {
     "qwen_llm": "Qwen3 LLM",
+}
+
+TRANSLATION_ENGINES = {
+    "marian": "Marian MT",
 }
 
 # Engines that accept the "auto" language: the model runs its own
@@ -594,7 +612,7 @@ def _get_qwen_llm_configs() -> list[ModelConfig]:
 
 
 def get_all_model_configs() -> list[ModelConfig]:
-    """Return the full list of model configs (TTS + STT + LLM)."""
+    """Return the full list of model configs (TTS + STT + LLM + translation)."""
     return (
         _get_qwen_model_configs()
         + _get_qwen_custom_voice_configs()
@@ -602,7 +620,52 @@ def get_all_model_configs() -> list[ModelConfig]:
         + _get_non_qwen_tts_configs()
         + _get_whisper_configs()
         + _get_qwen_llm_configs()
+        + _get_marian_configs()
     )
+
+
+def _get_marian_configs() -> list[ModelConfig]:
+    """Return one Marian config per language pair.
+
+    Each checkpoint knows exactly one pair, so the pair is part of the
+    model's identity: the id, the name and the language it produces.
+    """
+    from .translation_models import MARIAN_PAIRS
+
+    return [
+        ModelConfig(
+            model_name=f"marian-{pair.source}-{pair.target}",
+            display_name=f"Marian {pair.source}→{pair.target}",
+            engine="marian",
+            hf_repo_id=pair.repo_id,
+            model_size="default",
+            size_mb=300,
+            languages=[pair.target],
+            translation_source=pair.source,
+            translation_target=pair.target,
+        )
+        for pair in MARIAN_PAIRS
+    ]
+
+
+def get_translation_model_configs() -> list[ModelConfig]:
+    """Return the models that can translate.
+
+    The Qwen3 LLMs are in the list as well: they translate any pair the app
+    knows about, and their weights are the ones the transcript cleanup
+    already uses -- one download serves both features, and the model shows
+    up in both lists.
+    """
+    llm_configs = [replace(config, shared_with="llm") for config in _get_qwen_llm_configs()]
+    return _get_marian_configs() + llm_configs
+
+
+def get_translation_model_config(model_name: str) -> ModelConfig | None:
+    """Look up a translation model by name."""
+    for config in get_translation_model_configs():
+        if config.model_name == model_name:
+            return config
+    return None
 
 
 def get_tts_model_configs() -> list[ModelConfig]:
@@ -803,6 +866,13 @@ def unload_model_by_config(config: ModelConfig) -> bool:
             return True
         return False
 
+    if config.engine == "marian":
+        backend = _marian_backend
+        if backend is not None and backend.is_loaded() and backend.repo_id == config.hf_repo_id:
+            backend.unload_model()
+            return True
+        return False
+
     if config.engine == "qwen_llm":
         # Always address the local Qwen backend here: when a custom
         # OpenAI-compatible endpoint is active, ``get_llm_model()`` returns
@@ -851,6 +921,10 @@ def check_model_loaded(config: ModelConfig) -> bool:
             whisper_model = transcribe.get_whisper_model()
             return whisper_model.is_loaded() and getattr(whisper_model, "model_size", None) == config.model_size
 
+        if config.engine == "marian":
+            backend = _marian_backend
+            return backend is not None and backend.is_loaded() and backend.repo_id == config.hf_repo_id
+
         if config.engine == "qwen_llm":
             backend = get_llm_backend_for_engine("qwen_llm")
             loaded_size = getattr(backend, "_current_model_size", None) or getattr(backend, "model_size", None)
@@ -880,6 +954,9 @@ def get_model_load_func(config: ModelConfig):
     if config.engine == "whisper":
         return lambda: transcribe.get_whisper_model().load_model(config.model_size)
 
+    if config.engine == "marian":
+        return lambda: load_translation_model(config.model_name, config.hf_repo_id)
+
     if config.engine == "qwen":
         return lambda: tts.get_tts_model().load_model(config.model_size)
 
@@ -890,6 +967,37 @@ def get_model_load_func(config: ModelConfig):
         return lambda: get_llm_backend_for_engine("qwen_llm").load_model(config.model_size)
 
     return lambda: get_tts_backend_for_engine(config.engine).load_model()
+
+
+def get_translation_backend():
+    """The resident Marian backend, created on first use.
+
+    Returns:
+        The backend that holds the loaded checkpoint.
+    """
+    global _marian_backend
+    with _marian_backend_lock:
+        if _marian_backend is None:
+            from .marian_translation_backend import MarianTranslationBackend
+
+            _marian_backend = MarianTranslationBackend()
+        return _marian_backend
+
+
+async def load_translation_model(model_name: str, repo_id: str):
+    """Load a Marian checkpoint and return the backend that holds it.
+
+    Args:
+        model_name: The id the model is known by; the download progress
+            is reported under it.
+        repo_id: The HuggingFace repo of the checkpoint.
+
+    Returns:
+        The Marian backend.
+    """
+    backend = get_translation_backend()
+    await backend.load_model(model_name, repo_id)
+    return backend
 
 
 def get_tts_backend() -> TTSBackend:

@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 import { AudioBars } from '@/components/AudioBars';
 import { CapturePill } from '@/components/CapturePill/CapturePill';
 import { CaptureInlinePlayer } from '@/components/CapturesTab/CaptureInlinePlayer';
+import { TranslateTranscriptButton } from '@/components/Translation/TranslateTranscriptButton';
 import { DictationReadinessChecklist } from '@/components/CapturesTab/DictationReadinessChecklist';
 import {
   AlertDialog,
@@ -64,7 +65,7 @@ import type {
   CaptureSource,
   VoiceProfileResponse,
 } from '@/lib/api/types';
-import type { LanguageCode } from '@/lib/constants/languages';
+import { ALL_LANGUAGES, type LanguageCode } from '@/lib/constants/languages';
 import { BOTTOM_SAFE_AREA_PADDING } from '@/lib/constants/ui';
 import { useCaptureRecordingSession } from '@/lib/hooks/useCaptureRecordingSession';
 import { useDictationReadiness } from '@/lib/hooks/useDictationReadiness';
@@ -147,6 +148,8 @@ export function CapturesTab() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [showRefined, setShowRefined] = useState(true);
+  // The language a transcript is translated into.
+  const [translationTarget, setTranslationTarget] = useState('zh');
   const [launchedPlayAsId, setLaunchedPlayAsId] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
@@ -350,6 +353,32 @@ export function CapturesTab() {
     } catch (err) {
       exportToastError(err);
     }
+  };
+
+  /**
+   * Translate the selected transcript and keep both languages.
+   *
+   * The translation lands on the capture itself, so the reader can switch
+   * between the transcript it was recorded with and the one they asked for.
+   */
+  const handleTranslate = async (
+    target: string,
+    model: { model_name: string; source_language?: string | null },
+  ) => {
+    if (!selected) return;
+    const updated = await apiClient.translateCapture(selected.id, {
+      model_name: model.model_name,
+      source_language: model.source_language ?? null,
+      target_language: target,
+    });
+    queryClient.setQueryData<CaptureListResponse>(['captures'], (prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        items: prev.items.map((item) => (item.id === updated.id ? updated : item)),
+      };
+    });
+    toast({ title: t('translation.capture.done') });
   };
 
   const handleExportTranscript = async () => {
@@ -690,6 +719,33 @@ export function CapturesTab() {
                 }
                 readOnly
                 className="text-base leading-relaxed min-h-[260px] border-0 bg-transparent resize-none focus-visible:ring-0 focus-visible:ring-offset-0 p-6"
+              />
+            </div>
+
+            {/* The translation, shown next to the transcript it came from */}
+            {selected.transcript_translated && (
+              <div className="mt-3 rounded-xl border border-accent/30 bg-accent/5 p-4">
+                <div className="mb-1.5 text-xs font-medium text-muted-foreground">
+                  {t('translation.appliedTo', {
+                    language:
+                      ALL_LANGUAGES[
+                        (selected.translation_target ?? 'zh') as keyof typeof ALL_LANGUAGES
+                      ] ?? selected.translation_target,
+                  })}
+                </div>
+                <p className="text-base leading-relaxed whitespace-pre-wrap">
+                  {selected.transcript_translated}
+                </p>
+              </div>
+            )}
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <TranslateTranscriptButton
+                sourceLanguage={selected.language === 'auto' ? null : selected.language}
+                targetLanguage={translationTarget}
+                onTargetLanguageChange={setTranslationTarget}
+                onTranslate={handleTranslate}
+                disabled={!selected.transcript_refined && !selected.transcript_raw}
               />
             </div>
 

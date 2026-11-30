@@ -43,6 +43,7 @@ def run_migrations(engine) -> None:
     _migrate_effect_presets(engine, inspector, tables)
     _migrate_generation_versions(engine, inspector, tables)
     _migrate_capture_settings(engine, inspector, tables)
+    _migrate_captures(engine, inspector, tables)
     _migrate_mcp_bindings(engine, inspector, tables)
     _migrate_documents(engine, inspector, tables)
     _migrate_snippets(engine, inspector, tables)
@@ -204,6 +205,21 @@ def _migrate_generation_versions(engine, inspector, tables: set[str]) -> None:
     columns = _get_columns(inspector, "generation_versions")
     if "source_version_id" not in columns:
         _add_column(engine, "generation_versions", "source_version_id VARCHAR", "source_version_id")
+
+
+def _migrate_captures(engine, inspector, tables: set[str]) -> None:
+    """Bring the ``captures`` table up to the current column set."""
+    if "captures" not in tables:
+        return
+    columns = _get_columns(inspector, "captures")
+    if "transcript_translated" not in columns:
+        _add_column(engine, "captures", "transcript_translated TEXT", "transcript_translated")
+    if "translation_model" not in columns:
+        _add_column(engine, "captures", "translation_model VARCHAR", "translation_model")
+    if "translation_source" not in columns:
+        _add_column(engine, "captures", "translation_source VARCHAR", "translation_source")
+    if "translation_target" not in columns:
+        _add_column(engine, "captures", "translation_target VARCHAR", "translation_target")
 
 
 def _migrate_capture_settings(engine, inspector, tables: set[str]) -> None:

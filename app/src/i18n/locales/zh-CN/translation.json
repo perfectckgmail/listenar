@@ -1359,7 +1359,8 @@
       "title": "已下载的模型",
       "total": "共占用 {{size}}",
       "hint": "删除后会释放磁盘空间；下次再用这个模型时需要重新下载。"
-    }
+    },
+    "sections.translation": "翻译模型"
   },
   "microphonePermission": {
     "title": "麦克风访问已被阻止",
@@ -1428,6 +1429,39 @@
       "done": "已完成",
       "failed": "失败",
       "cancelled": "已取消"
-    }
+    },
+    "exportTranslationMp3": "导出译文 MP3"
+  },
+  "translation": {
+    "toggle": "翻译",
+    "source": "源语言",
+    "target": "目标语言",
+    "autoDetect": "自动识别",
+    "apply": "翻译",
+    "retranslate": "重新翻译",
+    "clear": "取消翻译",
+    "done": "翻译完成",
+    "errorTitle": "翻译失败",
+    "appliedTo": "已译为{{language}}",
+    "model": {
+      "placeholder": "选择翻译模型",
+      "anyPair": "任意语言对",
+      "shared": "共用"
+    },
+    "download": {
+      "title": "需要下载翻译模型",
+      "description": "「{{name}}」还没有下载，需要占用约 {{size}} 的磁盘空间。现在下载吗？",
+      "cancel": "取消",
+      "confirm": "下载并继续",
+      "downloading": "下载中…"
+    },
+    "capture": {
+      "action": "翻译",
+      "done": "转录已翻译"
+    },
+    "modelsHint": "翻译用的模型。Qwen3 与上面的「语言模型」共用同一份权重，只下载一次。",
+    "multilingual": "多语言模型",
+    "singlePair": "单一语言对模型（Marian）",
+    "noPair": "这一对语言没有单独的小模型，请用上面的多语言模型。"
   }
 }

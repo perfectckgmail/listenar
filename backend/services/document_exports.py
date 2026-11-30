@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from .. import config, models
-from ..services import narration, profiles
+from ..services import documents, narration, profiles
 
 logger = logging.getLogger(__name__)
 
@@ -184,6 +184,10 @@ def start_export(
     instruct: str | None = None,
     pitch: float | None = None,
     normalize: bool = True,
+    translate: bool = False,
+    translation_model: str | None = None,
+    translation_source: str | None = None,
+    translation_target: str | None = None,
 ) -> ExportJob:
     """Start a background export and return the job that was created.
 
@@ -198,6 +202,11 @@ def start_export(
         instruct: An extra instruction for engines that support one.
         pitch: A pitch shift in semitones.
         normalize: Whether to normalize the loudness of the result.
+        translate: Whether to translate the document first and speak the
+            translation.
+        translation_model: The model that translates it.
+        translation_source: The language the document is written in.
+        translation_target: The language to translate it into.
 
     Returns:
         The new job.  Its audio is not ready yet.
@@ -218,6 +227,10 @@ def start_export(
             "instruct": instruct,
             "pitch": pitch,
             "normalize": normalize,
+            "translate": translate,
+            "translation_model": translation_model,
+            "translation_source": translation_source,
+            "translation_target": translation_target,
         },
     )
     _jobs[job.id] = job
@@ -262,6 +275,14 @@ async def _run_export(job: ExportJob, session: models.DocumentSession) -> None:
     try:
         await narration.prepare_engine(job.engine, request.get("model_size"))
         voice_prompt = await _build_voice_prompt(job)
+
+        if request.get("translate"):
+            session = await documents.translate_session(
+                session,
+                model_name=request.get("translation_model"),
+                source_language=request.get("translation_source"),
+                target_language=request.get("translation_target"),
+            )
 
         for chunk in session.chunks:
             language = narration.resolve_speech_language(request.get("language"), chunk, session, job.engine)

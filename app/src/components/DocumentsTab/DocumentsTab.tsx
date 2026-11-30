@@ -21,6 +21,7 @@ import {
   ExportDocumentButton,
   ExportJobsPanel,
 } from '@/components/DocumentsTab/ExportJobsPanel';
+import { TranslationPanel } from '@/components/Translation/TranslationPanel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -84,6 +85,9 @@ export function DocumentsTab() {
     null,
   );
   const [customized, setCustomized] = useState(false);
+  // The language the document is read in.  It is the target language while
+  // the document is translated, and null while it is read as it is.
+  const [readingLanguage, setReadingLanguage] = useState<string | null>(null);
   const progressTimer = useRef<number | null>(null);
 
   const { settings: captureSettings } = useCaptureSettings();
@@ -158,6 +162,32 @@ export function DocumentsTab() {
     const cloned = profiles.find((profile) => profile.voice_type === 'cloned') ?? profiles[0];
     if (!profileId) setProfileId(cloned.id);
   }, [profileId, profilesQuery.data]);
+
+  /**
+   * The voices that can read the language the document is in.
+   *
+   * A translated document is read in its target language, so the voice has
+   * to be able to speak it -- a Chinese Kokoro preset cannot read English
+   * text out loud.
+   */
+  const readableProfiles = useMemo(() => {
+    const all = profilesQuery.data ?? [];
+    if (!readingLanguage) return all;
+    const matching = all.filter((profile) =>
+      (profile.speaks_languages ?? []).includes(readingLanguage),
+    );
+    // Nothing matches: keep the full list rather than an empty picker.
+    return matching.length > 0 ? matching : all;
+  }, [profilesQuery.data, readingLanguage]);
+
+  useEffect(() => {
+    if (!readingLanguage) return;
+    if (readableProfiles.some((profile) => profile.id === profileId)) return;
+    const next = readableProfiles[0];
+    if (!next) return;
+    setProfileId(next.id);
+    setCustomized(true);
+  }, [profileId, readableProfiles, readingLanguage]);
 
   const openDocument = useCallback(
     async (path: string) => {
@@ -482,6 +512,13 @@ export function DocumentsTab() {
                 </div>
               ) : null}
 
+              <TranslationPanel
+                session={session}
+                onSessionChange={setSession}
+                onTargetChange={setReadingLanguage}
+                onInvalidate={player.invalidate}
+              />
+
               <div className="flex flex-wrap items-center gap-4">
                 <Button
                   size="icon"
@@ -510,7 +547,7 @@ export function DocumentsTab() {
                     <SelectValue placeholder={t('documents.voice')} />
                   </SelectTrigger>
                   <SelectContent>
-                    {(profilesQuery.data ?? []).map((profile) => (
+                    {readableProfiles.map((profile) => (
                       <SelectItem key={profile.id} value={profile.id}>
                         {profile.name}
                         {profile.voice_type === 'cloned' ? ` · ${t('documents.cloned')}` : ''}
@@ -584,7 +621,20 @@ export function DocumentsTab() {
                   {t('documents.captureSnippet')}
                 </Button>
 
-                <ExportDocumentButton docId={session.doc_id} profileId={profileId} pitch={pitch} />
+                <ExportDocumentButton
+                  docId={session.doc_id}
+                  profileId={profileId}
+                  pitch={pitch}
+                  translation={
+                    session.translation
+                      ? {
+                          model_name: session.translation.model_name,
+                          source_language: session.translation.source_language,
+                          target_language: session.translation.target_language,
+                        }
+                      : null
+                  }
+                />
               </div>
             </header>
 

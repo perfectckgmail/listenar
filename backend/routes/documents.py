@@ -267,6 +267,14 @@ async def capture_snippet(
     if not excerpt:
         raise HTTPException(status_code=400, detail="The selected range is empty.")
 
+    # A translated document keeps both languages: the translation is what the
+    # reader heard, the original is what the document says.
+    translated = ""
+    if session.translation is not None:
+        translated = "".join(
+            sentence.translation or "" for sentence in session.sentences[start : end + 1]
+        ).strip()
+
     snippet = snippets.create_snippet(
         db,
         doc_id=session.doc_id,
@@ -279,6 +287,10 @@ async def capture_snippet(
         end_sentence=end,
         voice_profile=data.voice_profile,
         rate=data.rate,
+        translation=translated or None,
+        translation_language=session.translation.target_language if session.translation else None,
+        translation_model=session.translation.model_name if session.translation else None,
+        source_language=session.translation.source_language if session.translation else None,
     )
     return models.SnippetResponse.model_validate(snippet)
 

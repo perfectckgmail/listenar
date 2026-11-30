@@ -49,6 +49,14 @@ export interface DocumentPlayer {
     options?: { play?: boolean; session?: DocumentSession | null },
   ) => Promise<void>;
   markResumeSentence: (sentenceIndex: number, session: DocumentSession) => void;
+  /**
+   * Forget the synthesized chunks.
+   *
+   * The audio is baked into the text that was read, so a document that
+   * changed -- a fresh translation, for instance -- needs its chunks
+   * synthesized again.
+   */
+  invalidate: () => void;
   captureWindow: (
     rewindSeconds: number,
   ) => { start: number; end: number; startMs: number; endMs: number } | null;
@@ -493,8 +501,28 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
     [],
   );
 
-  const markResumeSentence = useCallback((sentenceIndex: number, target: DocumentSession) => {
-    const sentence = target.sentences.find((item) => item.index === sentenceIndex);
+  /**
+   * Forget the synthesized chunks and stop reading.
+   *
+   * The audio is baked into the text that was read, so a document that
+   * changed -- a fresh translation, for instance -- needs its chunks
+   * synthesized again.
+   */
+  const invalidate = useCallback(() => {
+    cacheRef.current.clear();
+    pendingRef.current.clear();
+    stopSources();
+    scheduledRef.current = null;
+    playingRef.current = false;
+    pausePositionRef.current = null;
+    activeSentenceRef.current = -1;
+    setActiveSentence(-1);
+    setActiveChunk(-1);
+    setProgressMs(0);
+    setIsPlaying(false);
+  }, [stopSources]);
+
+  const markResumeSentence = useCallback((sentenceIndex: number, target: DocumentSession) => {    const sentence = target.sentences.find((item) => item.index === sentenceIndex);
     if (!sentence) return;
     const chunk = target.chunks[sentence.chunk_index];
     if (!chunk) return;
@@ -546,6 +574,7 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
     stop,
     seekToSentence,
     markResumeSentence,
+    invalidate,
     captureWindow,
   };
 }

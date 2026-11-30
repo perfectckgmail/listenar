@@ -373,7 +373,11 @@ class Capture(Base):
     duration_ms = Column(Integer, nullable=True)
     transcript_raw = Column(Text, nullable=False, default="")
     transcript_refined = Column(Text, nullable=True)
+    transcript_translated = Column(Text, nullable=True)
     stt_model = Column(String, nullable=True)
     llm_model = Column(String, nullable=True)
+    translation_model = Column(String, nullable=True)
+    translation_source = Column(String, nullable=True)
+    translation_target = Column(String, nullable=True)
     refinement_flags = Column(Text, nullable=True)  # JSON blob
     created_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)

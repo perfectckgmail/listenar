@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Loader2, Trash2, X } from 'lucide-react';
+import { Download, Languages, Loader2, Trash2, X } from 'lucide-react';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
@@ -189,29 +189,40 @@ export function ExportJobsPanel() {
  * The button that starts a background export of the open document.
  *
  * It is shown next to the reader's controls, because that is where the
- * reader already picked the voice and the pitch.
+ * reader already picked the voice and the pitch.  When the document has a
+ * translation, a second button exports the translation instead.
  */
 export function ExportDocumentButton({
   docId,
   profileId,
   pitch,
   disabled,
+  translation,
 }: {
   docId: string;
   profileId: string | null;
   pitch: number;
   disabled?: boolean;
+  translation?: {
+    model_name: string;
+    source_language?: string | null;
+    target_language: string;
+  } | null;
 }) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const startMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (useTranslation: boolean) =>
       apiClient.startDocumentExport({
         doc_id: docId,
         profile_id: profileId,
         pitch: pitch || null,
+        translate: useTranslation,
+        translation_model: translation?.model_name ?? null,
+        translation_source: translation?.source_language ?? null,
+        translation_target: translation?.target_language ?? null,
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['documents', 'exports'] });
@@ -227,19 +238,34 @@ export function ExportDocumentButton({
   });
 
   return (
-    <Button
-      size="sm"
-      variant="ghost"
-      disabled={disabled || startMutation.isPending}
-      onClick={() => startMutation.mutate()}
-      className={cn('shrink-0')}
-    >
-      {startMutation.isPending ? (
-        <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-      ) : (
-        <Download className="mr-1.5 h-4 w-4" />
+    <div className="flex shrink-0 items-center gap-1">
+      <Button
+        size="sm"
+        variant="ghost"
+        disabled={disabled || startMutation.isPending}
+        onClick={() => startMutation.mutate(false)}
+        className={cn('shrink-0')}
+      >
+        {startMutation.isPending ? (
+          <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+        ) : (
+          <Download className="mr-1.5 h-4 w-4" />
+        )}
+        {t('documents.exportToMp3')}
+      </Button>
+
+      {translation && (
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={disabled || startMutation.isPending}
+          onClick={() => startMutation.mutate(true)}
+          className={cn('shrink-0')}
+        >
+          <Languages className="mr-1.5 h-4 w-4" />
+          {t('documents.exportTranslationMp3')}
+        </Button>
       )}
-      {t('documents.exportToMp3')}
-    </Button>
+    </div>
   );
 }

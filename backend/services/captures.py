@@ -51,8 +51,12 @@ def _to_response(row: DBCapture) -> CaptureResponse:
         duration_ms=row.duration_ms,
         transcript_raw=row.transcript_raw or "",
         transcript_refined=row.transcript_refined,
+        transcript_translated=row.transcript_translated,
         stt_model=row.stt_model,
         llm_model=row.llm_model,
+        translation_model=row.translation_model,
+        translation_source=row.translation_source,
+        translation_target=row.translation_target,
         refinement_flags=flags_model,
         created_at=row.created_at,
     )
@@ -202,6 +206,60 @@ async def refine_capture(
     row.transcript_refined = refined
     row.llm_model = llm_size
     row.refinement_flags = json.dumps(flags.to_dict())
+    # The translation was made from the previous wording -- it is stale now.
+    row.transcript_translated = None
+    row.translation_model = None
+    row.translation_source = None
+    row.translation_target = None
+    db.commit()
+    db.refresh(row)
+    return _to_response(row)
+
+
+async def translate_capture(
+    capture_id: str,
+    *,
+    model_name: str,
+    source_language: str | None,
+    target_language: str,
+    db: Session,
+) -> CaptureResponse | None:
+    """Translate a capture's transcript and keep both languages.
+
+    The refined text is translated when there is one -- it is the text the
+    reader reads -- and the raw transcript otherwise.
+
+    Args:
+        capture_id: The capture to translate.
+        model_name: The model to translate with.
+        source_language: The language the transcript is in.
+        target_language: The language to translate it into.
+        db: The database session.
+
+    Returns:
+        The updated capture, or None when it is unknown.
+    """
+    from . import translation as translation_service
+
+    row = db.query(DBCapture).filter_by(id=capture_id).first()
+    if not row:
+        return None
+
+    source_text = row.transcript_refined or row.transcript_raw or ""
+    if not source_text.strip():
+        return _to_response(row)
+
+    translated = await translation_service.translate_text(
+        source_text,
+        model_name=model_name,
+        source_language=source_language,
+        target_language=target_language,
+    )
+
+    row.transcript_translated = translated
+    row.translation_model = model_name
+    row.translation_source = source_language
+    row.translation_target = target_language
     db.commit()
     db.refresh(row)
     return _to_response(row)
@@ -234,6 +292,11 @@ async def retranscribe_capture(
     row.transcript_refined = None
     row.llm_model = None
     row.refinement_flags = None
+    # So is the translation, which was made from the old wording.
+    row.transcript_translated = None
+    row.translation_model = None
+    row.translation_source = None
+    row.translation_target = None
     db.commit()
     db.refresh(row)
     return _to_response(row)

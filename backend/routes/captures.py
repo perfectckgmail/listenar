@@ -247,3 +247,31 @@ async def retranscribe_capture_endpoint(
     if not capture:
         raise HTTPException(status_code=404, detail="Capture not found")
     return capture
+
+
+@router.post("/captures/{capture_id}/translate", response_model=models.CaptureResponse)
+async def translate_capture_endpoint(
+    capture_id: str,
+    request: models.CaptureTranslateRequest,
+    db: Session = Depends(get_db),
+):
+    """Translate a capture's transcript and keep both languages."""
+    from ..services import translation as translation_service
+
+    try:
+        capture = await captures_service.translate_capture(
+            capture_id=capture_id,
+            model_name=request.model_name,
+            source_language=request.source_language,
+            target_language=request.target_language,
+            db=db,
+        )
+    except translation_service.TranslationError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except Exception as e:
+        logger.exception("Translation failed for capture %s", capture_id)
+        raise HTTPException(status_code=500, detail=str(e)) from e
+
+    if not capture:
+        raise HTTPException(status_code=404, detail="Capture not found")
+    return capture

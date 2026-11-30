@@ -79,7 +79,16 @@ export function DocumentText({
                 : 'hover:bg-foreground/[0.06]',
             )}
           >
-            {sentence.display_text}
+            {sentence.translation ? (
+              <>
+                {sentence.translation}
+                <span className="ml-1.5 text-[0.8em] text-muted-foreground/70">
+                  {sentence.display_text}
+                </span>
+              </>
+            ) : (
+              sentence.display_text
+            )}
           </button>
         ));
 

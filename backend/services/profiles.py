@@ -68,6 +68,7 @@ def _profile_to_response(
         design_prompt=getattr(profile, "design_prompt", None),
         default_engine=getattr(profile, "default_engine", None),
         personality=getattr(profile, "personality", None),
+        speaks_languages=speak_languages_for_profile(profile),
         generation_count=generation_count,
         sample_count=sample_count,
         created_at=profile.created_at,
@@ -136,6 +137,83 @@ def default_engine_for_profile(profile) -> str:
     if getattr(profile, "voice_type", None) == "designed":
         return DEFAULT_DESIGN_ENGINE
     return "qwen"
+
+
+# What each engine can read.  A voice that cannot read the target language
+# is not offered for it -- that is what the reader filters its voice list
+# by when a document is translated.
+ENGINE_LANGUAGES: dict[str, list[str]] = {
+    "qwen": ["zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"],
+    "qwen_custom_voice": ["zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"],
+    "qwen_voice_design": ["zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"],
+    "luxtts": ["en"],
+    "chatterbox": [
+        "ar", "da", "de", "el", "en", "es", "fi", "fr", "he", "hi", "it", "ja",
+        "ko", "ms", "nl", "no", "pl", "pt", "ru", "sv", "sw", "tr", "zh",
+    ],
+    "chatterbox_turbo": ["en"],
+    "tada": ["en", "ar", "zh", "de", "es", "fr", "it", "ja", "pl", "pt"],
+    "kokoro": ["en", "es", "fr", "hi", "it", "pt", "ja", "zh"],
+    "omnivoice": [
+        "ar", "da", "de", "el", "en", "es", "fi", "fr", "he", "hi", "it", "ja",
+        "ko", "ms", "nl", "no", "pl", "pt", "ru", "sv", "sw", "tr", "zh",
+    ],
+}
+
+
+def _preset_voice_language(engine: str, voice_id: str | None) -> list[str] | None:
+    """The languages a preset voice can read.
+
+    A Kokoro preset is locked to the language it was trained for: its voice
+    letters carry the phonemes of one language only.  A Qwen CustomVoice
+    preset reads every language its engine supports.
+
+    Args:
+        engine: The engine the preset belongs to.
+        voice_id: The preset's voice id.
+
+    Returns:
+        The languages it can read, or None when the preset is unknown.
+    """
+    if engine == "kokoro":
+        from ..backends.kokoro_backend import KOKORO_VOICES
+
+        for preset_id, _name, _gender, language in KOKORO_VOICES:
+            if preset_id == voice_id:
+                return [language]
+        return None
+
+    if engine == "qwen_custom_voice":
+        return list(ENGINE_LANGUAGES["qwen_custom_voice"])
+
+    return list(ENGINE_LANGUAGES.get(engine, []))
+
+
+def speak_languages_for_profile(profile) -> list[str]:
+    """The languages a voice profile can read.
+
+    A cloned or designed voice reads everything its engine supports; a
+    preset voice reads what it was trained for.  The reader uses this to
+    offer only the voices that can speak the language it is about to read.
+
+    Args:
+        profile: The profile to inspect.
+
+    Returns:
+        The language codes the profile can read.
+    """
+    voice_type = getattr(profile, "voice_type", None) or "cloned"
+
+    if voice_type == "preset":
+        languages = _preset_voice_language(
+            getattr(profile, "preset_engine", None),
+            getattr(profile, "preset_voice_id", None),
+        )
+        if languages:
+            return languages
+
+    engine = default_engine_for_profile(profile)
+    return list(ENGINE_LANGUAGES.get(engine, ENGINE_LANGUAGES["qwen"]))
 
 
 def resolve_profile(db: Session, profile_id: str | None) -> DBVoiceProfile:

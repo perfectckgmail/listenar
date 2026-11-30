@@ -20,6 +20,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DeleteModelButton } from '@/components/ModelsTab/DeleteModelButton';
 import { DownloadedModelsPanel } from '@/components/ModelsTab/DownloadedModelsPanel';
+import { TranslationModelsSection } from '@/components/ModelsTab/TranslationModelsSection';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -581,6 +582,15 @@ export function ModelManagement() {
               </div>
             </div>
           ))}
+
+          <TranslationModelsSection
+            models={modelStatus.models}
+            onDownload={handleDownload}
+            onOpenDetail={openModelDetail}
+            downloadingNames={new Set(activeTasks?.downloads
+              .filter((download) => download.status === 'downloading')
+              .map((download) => download.model_name) ?? [])}
+          />
 
           {/* Error console */}
           {errorCount > 0 && (

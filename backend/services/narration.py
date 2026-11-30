@@ -73,9 +73,12 @@ def resolve_speech_language(
 ) -> str:
     """Decide which language rules a chunk should be read with.
 
-    An explicit choice from the client always wins.  Without one the reader
-    works the language out per sentence, because a Chinese paragraph often
-    carries English product names and code identifiers:
+    A translated document is read in its target language, whatever the client
+    asked for: the words the engine gets are the translated ones.
+
+    Otherwise an explicit choice from the client always wins.  Without one the
+    reader works the language out per sentence, because a Chinese paragraph
+    often carries English product names and code identifiers:
 
     - Engines that detect the language themselves get ``"auto"`` for a mixed
       chunk, so they read the Chinese and the English with their own rules.
@@ -85,6 +88,9 @@ def resolve_speech_language(
     """
     from ..backends import engine_supports_auto_language
     from ..utils.language_runs import is_mixed_language
+
+    if session.translation is not None:
+        return session.translation.target_language
 
     choice = (requested or "").strip().lower()
     if choice not in ("", "auto", "mixed"):
@@ -167,12 +173,12 @@ async def synthesize_chunk(
     async with synthesis_lock:
         audio, sample_rate = await generate_chunked(
             tts_model,
-            chunk.text,
+            chunk.speech_text,
             voice_prompt,
             language=language,
             seed=seed,
             instruct=instruct,
-            max_chunk_chars=max(len(chunk.text), 1),
+            max_chunk_chars=max(len(chunk.speech_text), 1),
             crossfade_ms=0,
             trim_fn=trim_fn,
             runaway_detector=runaway_detector,

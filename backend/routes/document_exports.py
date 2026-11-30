@@ -59,6 +59,10 @@ async def start_document_export(
         instruct=data.instruct,
         pitch=data.pitch,
         normalize=data.normalize,
+        translate=data.translate,
+        translation_model=data.translation_model,
+        translation_source=data.translation_source,
+        translation_target=data.translation_target,
     )
     return document_exports.to_model(job)
 

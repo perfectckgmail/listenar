@@ -58,6 +58,11 @@ import type {
   DocumentExportJob,
   DocumentExportListResponse,
   DocumentExportRequest,
+  TranslationModelListResponse,
+  TranslationRequest,
+  TranslationResponse,
+  DocumentTranslateRequest,
+  CaptureTranslateRequest,
   DocumentHistoryResponse,
   DocumentProgressUpdate,
   DocumentRecord,
@@ -1120,6 +1125,60 @@ class ApiClient {
   /** The URL of the MP3 file of a finished export. */
   getDocumentExportAudioUrl(jobId: string): string {
     return `${this.getBaseUrl()}/documents/exports/${jobId}/audio`;
+  }
+
+  // Translation
+  /**
+   * The models that can translate, and the language pairs they cover.
+   *
+   * The pair narrows the list down to the models that can do the job the
+   * reader picked.
+   */
+  async getTranslationModels(
+    sourceLanguage?: string | null,
+    targetLanguage?: string | null,
+  ): Promise<TranslationModelListResponse> {
+    const params = new URLSearchParams();
+    if (sourceLanguage) params.set('source_language', sourceLanguage);
+    if (targetLanguage) params.set('target_language', targetLanguage);
+    const query = params.toString();
+    return this.request<TranslationModelListResponse>(
+      `/translation/models${query ? `?${query}` : ''}`,
+    );
+  }
+
+  async translateText(data: TranslationRequest): Promise<TranslationResponse> {
+    return this.request<TranslationResponse>('/translation/text', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  /** Translate a whole document and attach the translation to the session. */
+  async translateDocument(data: DocumentTranslateRequest): Promise<DocumentSession> {
+    return this.request<DocumentSession>('/translation/document', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  /** Take the translation off a document, back to the original wording. */
+  async clearDocumentTranslation(docId: string): Promise<DocumentSession> {
+    return this.request<DocumentSession>(
+      `/translation/document/clear?doc_id=${encodeURIComponent(docId)}`,
+      { method: 'POST' },
+    );
+  }
+
+  /** Translate a capture's transcript and keep both languages. */
+  async translateCapture(
+    captureId: string,
+    body: CaptureTranslateRequest,
+  ): Promise<CaptureResponse> {
+    return this.request<CaptureResponse>(`/captures/${captureId}/translate`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
   }
 }
 

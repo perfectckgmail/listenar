@@ -44,6 +44,9 @@ class VoiceProfileResponse(BaseModel):
     design_prompt: Optional[str] = None
     default_engine: Optional[str] = None
     personality: Optional[str] = None
+    # The languages this voice can read.  The reader offers only the voices
+    # that can speak the language it is about to read.
+    speaks_languages: list[str] = []
     generation_count: int = 0
     sample_count: int = 0
     created_at: datetime
@@ -206,8 +209,12 @@ class CaptureResponse(BaseModel):
     duration_ms: Optional[int] = None
     transcript_raw: str
     transcript_refined: Optional[str] = None
+    transcript_translated: str | None = None
     stt_model: Optional[str] = None
     llm_model: Optional[str] = None
+    translation_model: str | None = None
+    translation_source: str | None = None
+    translation_target: str | None = None
     refinement_flags: Optional[RefinementFlagsModel] = None
     created_at: datetime
 
@@ -249,6 +256,18 @@ class CaptureRetranscribeRequest(BaseModel):
 
     model: Optional[str] = Field(None, pattern="^(base|small|medium|large|turbo)$")
     language: Optional[str] = Field(None, pattern="^(en|zh|ja|ko|de|fr|ru|pt|es|it)$")
+
+
+class CaptureTranslateRequest(BaseModel):
+    """Request to translate a capture's transcript.
+
+    The capture keeps both languages: the transcript it was recorded with,
+    and the translation the reader asked for.
+    """
+
+    model_name: str = Field(..., min_length=1, max_length=100)
+    source_language: str | None = Field(default=None, max_length=10)
+    target_language: str = Field(..., min_length=1, max_length=10)
 
 
 class CaptureSettingsResponse(BaseModel):
@@ -887,6 +906,8 @@ class DocumentSentence(BaseModel):
 
     ``text`` is what the engine speaks; ``display_text`` is the original
     wording, kept so the reader can highlight the source faithfully.
+    ``translation`` is the sentence in the target language, when the document
+    has been translated.
     """
 
     index: int
@@ -898,6 +919,7 @@ class DocumentSentence(BaseModel):
     weight: float
     kind: str = "paragraph"
     level: int = 0
+    translation: str | None = None
 
 
 class DocumentChunk(BaseModel):
@@ -906,6 +928,9 @@ class DocumentChunk(BaseModel):
     Chunk boundaries follow paragraph boundaries so prosody never runs across
     two unrelated paragraphs.  ``weight`` is the estimated relative duration,
     used to spread a chunk's real duration across its sentences.
+
+    ``translation`` is the chunk in the target language.  When it is set, it
+    is what the engine speaks and what the timings belong to.
     """
 
     index: int
@@ -914,6 +939,12 @@ class DocumentChunk(BaseModel):
     text: str
     language: str
     weight: float
+    translation: str | None = None
+
+    @property
+    def speech_text(self) -> str:
+        """The text the engine should speak for this chunk."""
+        return self.translation or self.text
 
 
 class DocumentOutlineEntry(BaseModel):
@@ -922,6 +953,19 @@ class DocumentOutlineEntry(BaseModel):
     level: int
     title: str
     sentence_index: int
+
+
+class DocumentTranslation(BaseModel):
+    """The translation a document is being read in.
+
+    It travels with the session so the reader knows which language the voice
+    is speaking and which model produced the words.
+    """
+
+    source_language: str | None = None
+    target_language: str
+    model_name: str
+    model_display_name: str = ""
 
 
 class DocumentSession(BaseModel):
@@ -941,6 +985,7 @@ class DocumentSession(BaseModel):
     outline: list[DocumentOutlineEntry]
     total_weight: float
     char_count: int
+    translation: DocumentTranslation | None = None
 
 
 class DocumentExtractRequest(BaseModel):
@@ -1091,6 +1136,12 @@ class DocumentExportRequest(BaseModel):
     instruct: str | None = Field(None, max_length=500)
     pitch: float | None = Field(None, ge=-12.0, le=12.0)
     normalize: bool = True
+    # When set, the document is translated first and the translation is what
+    # gets spoken.
+    translate: bool = False
+    translation_model: str | None = Field(None, max_length=100)
+    translation_source: str | None = Field(None, max_length=10)
+    translation_target: str | None = Field(None, max_length=10)
 
 
 class DocumentExportJob(BaseModel):
@@ -1122,3 +1173,77 @@ class DocumentExportListResponse(BaseModel):
     """The export jobs, newest first."""
 
     jobs: list[DocumentExportJob]
+
+
+# ─── Translation ─────────────────────────────────────────────────────────
+
+
+class TranslationModelInfo(BaseModel):
+    """One model that can translate.
+
+    ``source_language`` and ``target_language`` are empty for a model that
+    translates any pair.  ``shared_with`` names the other list the model also
+    appears in -- a Qwen3 LLM shows up under the language models and under the
+    translation models, and one download serves both.
+    """
+
+    model_name: str
+    display_name: str
+    engine: str
+    family: str
+    hf_repo_id: str | None = None
+    model_size: str | None = None
+    source_language: str | None = None
+    target_language: str | None = None
+    size_mb: int = 0
+    downloaded: bool = False
+    loading: bool = False
+    shared_with: str | None = None
+
+
+class TranslationPairInfo(BaseModel):
+    """One language pair that can be translated, and the model that does it."""
+
+    source_language: str
+    target_language: str
+    model_name: str
+    downloaded: bool = False
+
+
+class TranslationModelListResponse(BaseModel):
+    """The models that can translate, plus the language pairs they cover."""
+
+    models: list[TranslationModelInfo]
+    pairs: list[TranslationPairInfo]
+
+
+class TranslationRequest(BaseModel):
+    """Request to translate a piece of text."""
+
+    text: str = Field(..., min_length=1, max_length=20000)
+    model_name: str = Field(..., min_length=1, max_length=100)
+    source_language: str | None = Field(None, max_length=10)
+    target_language: str = Field(..., min_length=1, max_length=10)
+
+
+class TranslationResponse(BaseModel):
+    """The translated text."""
+
+    translation: str
+    model_name: str
+    source_language: str | None = None
+    target_language: str
+
+
+class DocumentTranslateRequest(BaseModel):
+    """Request to translate a whole document.
+
+    The translation is attached to the open session, so the reader speaks the
+    translation from the next chunk on and the captured excerpts can show
+    both languages.
+    """
+
+    doc_id: str
+    model_name: str = Field(..., min_length=1, max_length=100)
+    source_language: str | None = Field(None, max_length=10)
+    target_language: str = Field(..., min_length=1, max_length=10)

@@ -144,6 +144,23 @@ def build_snippet_file_name(title: str, start_ms: int, end_ms: int) -> str:
     return f"{stem}__{format_timecode(start_ms)}-{format_timecode(end_ms)}.md"
 
 
+def build_bilingual_body(translation: str, original: str) -> str:
+    """Lay out an excerpt in two languages.
+
+    The translation comes first, in a quote block, because that is what the
+    reader was listening to; the original follows underneath, in plain text.
+
+    Args:
+        translation: The excerpt in the target language.
+        original: The excerpt in the language it was written in.
+
+    Returns:
+        The Markdown body of the snippet.
+    """
+    quoted = "\n".join(f"> {line}" for line in translation.strip().splitlines() if line.strip())
+    return f"{quoted}\n\n{original.strip()}\n"
+
+
 def write_snippet_file(
     *,
     source_path: str,
@@ -155,6 +172,10 @@ def write_snippet_file(
     end_sentence: int,
     voice_profile: str | None = None,
     rate: float | None = None,
+    translation: str | None = None,
+    translation_language: str | None = None,
+    translation_model: str | None = None,
+    source_language: str | None = None,
 ) -> Path:
     """Write a snippet to disk and return the path it was written to.
 
@@ -168,6 +189,11 @@ def write_snippet_file(
         end_sentence: Index of the last sentence in the excerpt.
         voice_profile: The voice that was reading, for reference.
         rate: The playback rate that was in use, for reference.
+        translation: The excerpt in the target language, when the document
+            was translated.
+        translation_language: The language of that translation.
+        translation_model: The model that produced it.
+        source_language: The language the document was written in.
 
     Returns:
         The path of the written file.
@@ -196,9 +222,14 @@ def write_snippet_file(
         "rate": rate,
         "captured_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
+    if translation:
+        metadata["source_language"] = source_language
+        metadata["translation_language"] = translation_language
+        metadata["translation_model"] = translation_model
 
     heading = f"# {source_title} · {format_display(start_ms)}-{format_display(end_ms)}"
-    body = f"{render_front_matter(metadata)}\n\n{heading}\n\n{text.strip()}\n"
+    body_text = build_bilingual_body(translation, text) if translation else f"{text.strip()}\n"
+    body = f"{render_front_matter(metadata)}\n\n{heading}\n\n{body_text}"
     target.write_text(body, encoding="utf-8")
     logger.info("Wrote snippet %s", target)
     return target
@@ -217,6 +248,10 @@ def create_snippet(
     end_sentence: int,
     voice_profile: str | None = None,
     rate: float | None = None,
+    translation: str | None = None,
+    translation_language: str | None = None,
+    translation_model: str | None = None,
+    source_language: str | None = None,
 ) -> DBSnippet:
     """Write a snippet to disk and index it in the database.
 
@@ -232,6 +267,11 @@ def create_snippet(
         end_sentence: Index of the last sentence in the excerpt.
         voice_profile: The voice that was reading, for reference.
         rate: The playback rate that was in use, for reference.
+        translation: The excerpt in the target language, when the document
+            was translated.
+        translation_language: The language of that translation.
+        translation_model: The model that produced it.
+        source_language: The language the document was written in.
 
     Returns:
         The indexed snippet.
@@ -246,6 +286,10 @@ def create_snippet(
         end_sentence=end_sentence,
         voice_profile=voice_profile,
         rate=rate,
+        translation=translation,
+        translation_language=translation_language,
+        translation_model=translation_model,
+        source_language=source_language,
     )
 
     snippet = DBSnippet(
@@ -257,7 +301,7 @@ def create_snippet(
         start_ms=int(start_ms),
         end_ms=int(end_ms),
         title=source_title,
-        preview=build_preview(text),
+        preview=build_preview(translation or text),
         voice_profile=voice_profile,
         rate=rate,
     )
