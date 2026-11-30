@@ -3,6 +3,7 @@ import { AudioLines, BookOpen, Box, Captions, type LucideIcon, Mic, Settings, Vo
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import douyaerLogo from '@/assets/douyaer-logo.png';
+import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils/cn';
 import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { usePlatform } from '@/platform/PlatformContext';
@@ -64,30 +65,30 @@ export function Sidebar({ isMacOS }: SidebarProps) {
           const accentOpacity = Math.max(0.08, 0.5 - index * 0.07);
 
           return (
-            <Link
-              key={tab.id}
-              to={tab.path}
-              className={cn(
-                'relative w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 overflow-hidden',
-                isActive
-                  ? 'bg-white/[0.07] text-foreground shadow-lg backdrop-blur-sm border border-white/[0.08]'
-                  : 'text-muted-foreground hover:bg-muted/50',
-              )}
-              title={tab.label ?? (tab.labelKey ? t(tab.labelKey) : tab.id)}
-              aria-label={tab.label ?? (tab.labelKey ? t(tab.labelKey) : tab.id)}
-            >
-              {isActive && (
-                <div
-                  className="absolute inset-0 rounded-full pointer-events-none"
-                  style={{
-                    maskImage: 'linear-gradient(to bottom, black, transparent 60%)',
-                    WebkitMaskImage: 'linear-gradient(to bottom, black, transparent 60%)',
-                    border: `1px solid hsl(var(--accent) / ${accentOpacity})`,
-                  }}
-                />
-              )}
-              <Icon className="h-5 w-5 relative z-10" />
-            </Link>
+            <Tooltip key={tab.id} label={tab.label ?? (tab.labelKey ? t(tab.labelKey) : tab.id)}>
+              <Link
+                to={tab.path}
+                className={cn(
+                  'relative w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 overflow-hidden',
+                  isActive
+                    ? 'bg-white/[0.07] text-foreground shadow-lg backdrop-blur-sm border border-white/[0.08]'
+                    : 'text-muted-foreground hover:bg-muted/50',
+                )}
+                aria-label={tab.label ?? (tab.labelKey ? t(tab.labelKey) : tab.id)}
+              >
+                {isActive && (
+                  <div
+                    className="absolute inset-0 rounded-full pointer-events-none"
+                    style={{
+                      maskImage: 'linear-gradient(to bottom, black, transparent 60%)',
+                      WebkitMaskImage: 'linear-gradient(to bottom, black, transparent 60%)',
+                      border: `1px solid hsl(var(--accent) / ${accentOpacity})`,
+                    }}
+                  />
+                )}
+                <Icon className="h-5 w-5 relative z-10" />
+              </Link>
+            </Tooltip>
           );
         })}
       </div>
