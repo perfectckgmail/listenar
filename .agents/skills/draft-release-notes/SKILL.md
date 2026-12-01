@@ -65,7 +65,7 @@ Tie it to concrete shipped changes. No vague hype.>
 
 ### <Feature/Theme Group>
 - Bullet points with specifics
-- Reference PRs where available: ([#123](https://github.com/douyaer/listenar/pull/123))
+- Reference PRs where available: ([#123](https://github.com/perfectckgmail/listenar/pull/123))
 
 ### <Another Group>
 - ...

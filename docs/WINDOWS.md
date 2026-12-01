@@ -78,7 +78,7 @@ git push origin main --tags
 需要：Python 3.12、Rust（MSVC 工具链）、Visual Studio 生成工具的 C++ 组件、Bun。
 
 ```powershell
-git clone https://github.com/douyaer/listenar.git
+git clone https://github.com/perfectckgmail/listenar.git
 cd listenar
 pwsh -File scripts\build-windows-installer.ps1
 ```

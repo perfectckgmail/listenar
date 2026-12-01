@@ -11,26 +11,26 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/douyaer/listenar/releases">
-    <img src="https://img.shields.io/github/downloads/douyaer/listenar/total?style=flat&color=blue" alt="Downloads" />
+  <a href="https://github.com/perfectckgmail/listenar/releases">
+    <img src="https://img.shields.io/github/downloads/perfectckgmail/listenar/total?style=flat&color=blue" alt="Downloads" />
   </a>
-  <a href="https://github.com/douyaer/listenar/releases/latest">
-    <img src="https://img.shields.io/github/v/release/douyaer/listenar?style=flat" alt="Release" />
+  <a href="https://github.com/perfectckgmail/listenar/releases/latest">
+    <img src="https://img.shields.io/github/v/release/perfectckgmail/listenar?style=flat" alt="Release" />
   </a>
-  <a href="https://github.com/douyaer/listenar/stargazers">
-    <img src="https://img.shields.io/github/stars/douyaer/listenar?style=flat" alt="Stars" />
+  <a href="https://github.com/perfectckgmail/listenar/stargazers">
+    <img src="https://img.shields.io/github/stars/perfectckgmail/listenar?style=flat" alt="Stars" />
   </a>
-  <a href="https://github.com/douyaer/listenar/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/douyaer/listenar?style=flat" alt="License" />
+  <a href="https://github.com/perfectckgmail/listenar/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/perfectckgmail/listenar?style=flat" alt="License" />
   </a>
-  <a href="https://deepwiki.com/douyaer/listenar">
+  <a href="https://deepwiki.com/perfectckgmail/listenar">
     <img src="https://img.shields.io/static/v1?label=Ask&message=DeepWiki&color=5B6EF7" alt="Ask DeepWiki" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/douyaer/listenar">GitHub</a> •
-  <a href="https://github.com/douyaer/listenar/tree/main/docs">Docs</a> •
+  <a href="https://github.com/perfectckgmail/listenar">GitHub</a> •
+  <a href="https://github.com/perfectckgmail/listenar/tree/main/docs">Docs</a> •
   <a href="#download">Download</a> •
   <a href="#features">Features</a> •
   <a href="#api">API</a> •
@@ -40,7 +40,7 @@
 <br/>
 
 <p align="center">
-  <a href="https://github.com/douyaer/listenar">
+  <a href="https://github.com/perfectckgmail/listenar">
     <img src=".github/assets/app-screenshot-1.webp" alt="豆芽儿·聆章 App Screenshot" width="800" />
   </a>
 </p>
@@ -86,12 +86,12 @@ The two cloud incumbents sit on opposite halves of the voice I/O loop — Eleven
 
 | Platform              | Download                                               |
 | --------------------- | ------------------------------------------------------ |
-| macOS (Apple Silicon) | [Download DMG](https://github.com/douyaer/listenar/releases/latest/download/listenar_aarch64.dmg) |
-| macOS (Intel)         | [Download DMG](https://github.com/douyaer/listenar/releases/latest/download/listenar_x64.dmg) |
-| Windows               | [Download setup.exe](https://github.com/douyaer/listenar/releases/latest/download/Listenar-Windows-x64-setup.exe) |
+| macOS (Apple Silicon) | [Download DMG](https://github.com/perfectckgmail/listenar/releases/latest/download/listenar_aarch64.dmg) |
+| macOS (Intel)         | [Download DMG](https://github.com/perfectckgmail/listenar/releases/latest/download/listenar_x64.dmg) |
+| Windows               | [Download setup.exe](https://github.com/perfectckgmail/listenar/releases/latest/download/Listenar-Windows-x64-setup.exe) |
 | Docker                | `docker compose up`                                    |
 
-> **[View all binaries →](https://github.com/douyaer/listenar/releases/latest)**
+> **[View all binaries →](https://github.com/perfectckgmail/listenar/releases/latest)**
 
 > **Linux** — Pre-built binaries are not yet available. See the [Installation guide](docs/content/docs/overview/installation.mdx) for build-from-source instructions.
 
@@ -407,7 +407,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed setup and contribution guide
 ### Quick Start
 
 ```bash
-git clone https://github.com/douyaer/listenar.git
+git clone https://github.com/perfectckgmail/listenar.git
 cd listenar
 
 just setup   # creates Python venv, installs all deps
@@ -470,5 +470,5 @@ MIT License — see [LICENSE](LICENSE) for details.
 ---
 
 <p align="center">
-  <a href="https://github.com/douyaer/listenar">Douyaer · Listenar</a>
+  <a href="https://github.com/perfectckgmail/listenar">Douyaer · Listenar</a>
 </p>

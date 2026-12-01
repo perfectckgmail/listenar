@@ -53,8 +53,8 @@ Finalize the changelog draft, bump the version across all tracked files, and cre
    - Add a new link for the new version
 
    ```markdown
-   [Unreleased]: https://github.com/douyaer/listenar/compare/vX.Y.Z...HEAD
-   [X.Y.Z]: https://github.com/douyaer/listenar/compare/vPREVIOUS...vX.Y.Z
+   [Unreleased]: https://github.com/perfectckgmail/listenar/compare/vX.Y.Z...HEAD
+   [X.Y.Z]: https://github.com/perfectckgmail/listenar/compare/vPREVIOUS...vX.Y.Z
    ```
 
 4. **Stage the changelog.**

@@ -13,7 +13,7 @@ fn open_scope() -> regex::Regex {
 fn allows_web_and_mail_links() {
     let scope = open_scope();
     for url in [
-        "https://github.com/douyaer/listenar",
+        "https://github.com/perfectckgmail/listenar",
         "http://localhost:17493/docs",
         "mailto:hello@listenar.sh",
     ] {

@@ -5,7 +5,7 @@
  * so moving the repository means editing this file and nothing else.
  */
 
-export const REPO_OWNER = 'douyaer';
+export const REPO_OWNER = 'perfectckgmail';
 export const REPO_NAME = 'listenar';
 
 export const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;

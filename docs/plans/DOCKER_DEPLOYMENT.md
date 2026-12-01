@@ -20,16 +20,16 @@ Docker support makes 豆芽儿·聆章 easier to deploy, especially for:
 ```bash
 # CPU-only version
 docker run -p 8000:8000 -v listenar-data:/app/data \
-  ghcr.io/douyaer/listenar:latest
+  ghcr.io/perfectckgmail/listenar:latest
 
 # NVIDIA GPU version
 docker run --gpus all -p 8000:8000 -v listenar-data:/app/data \
-  ghcr.io/douyaer/listenar:latest-cuda
+  ghcr.io/perfectckgmail/listenar:latest-cuda
 
 # AMD GPU version (experimental)
 docker run --device=/dev/kfd --device=/dev/dri -p 8000:8000 \
   -v listenar-data:/app/data \
-  ghcr.io/douyaer/listenar:latest-rocm
+  ghcr.io/perfectckgmail/listenar:latest-rocm
 ```
 
 Then open: `http://localhost:8000`
@@ -43,7 +43,7 @@ version: '3.8'
 
 services:
   listenar:
-    image: ghcr.io/douyaer/listenar:latest-cuda
+    image: ghcr.io/perfectckgmail/listenar:latest-cuda
     ports:
       - "8000:8000"
     volumes:
@@ -325,7 +325,7 @@ version: '3.8'
 
 services:
   listenar:
-    image: ghcr.io/douyaer/listenar:latest-cuda
+    image: ghcr.io/perfectckgmail/listenar:latest-cuda
     container_name: listenar
     restart: unless-stopped
     ports:
@@ -403,7 +403,7 @@ version: '3.8'
 services:
   # Main 豆芽儿·聆章 app
   listenar:
-    image: ghcr.io/douyaer/listenar:latest-cuda
+    image: ghcr.io/perfectckgmail/listenar:latest-cuda
     restart: unless-stopped
     volumes:
       - listenar-data:/app/data
@@ -468,7 +468,7 @@ volumes:
    docker run --gpus all -d -p 80:8000 \
      -v listenar-data:/app/data \
      --restart unless-stopped \
-     ghcr.io/douyaer/listenar:latest-cuda
+     ghcr.io/perfectckgmail/listenar:latest-cuda
    ```
 
 ### DigitalOcean
@@ -513,7 +513,7 @@ Create `fly.toml`:
 app = "listenar"
 
 [build]
-  image = "ghcr.io/douyaer/listenar:latest"
+  image = "ghcr.io/perfectckgmail/listenar:latest"
 
 [[services]]
   http_checks = []
@@ -748,7 +748,7 @@ Help improve Docker support:
 1. Test on different platforms (AMD GPU, ARM64, etc.)
 2. Submit Dockerfile optimizations
 3. Share deployment configurations
-4. Report issues: [GitHub Issues](https://github.com/douyaer/listenar/issues)
+4. Report issues: [GitHub Issues](https://github.com/perfectckgmail/listenar/issues)
 
 ## Resources
 
