@@ -728,7 +728,19 @@
     "translatedFrom": "Translated from {{language}}",
     "original": "Original",
     "showOriginal": "Click to read the original",
-    "showTranslation": "Click to read the translation"
+    "showTranslation": "Click to read the translation",
+    "selectAll": "Select all",
+    "selectNone": "Clear selection",
+    "selectRow": "Select this generation",
+    "deleteSelected": "Delete selected ({{count}})",
+    "batchDelete": {
+      "title": "Delete the selected generations",
+      "body": "This will permanently delete {{count}} generations from your history. This cannot be undone.",
+      "deleting": "Deleting…",
+      "deleteAll": "Delete all",
+      "done": "Deleted {{count}} generations",
+      "failed": "Could not delete"
+    }
   },
   "generation": {
     "placeholder": {

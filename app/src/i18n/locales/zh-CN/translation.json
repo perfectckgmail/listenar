@@ -728,7 +728,19 @@
     "translatedFrom": "由{{language}}翻译而来",
     "original": "原文",
     "showOriginal": "点一下看原文",
-    "showTranslation": "点一下看译文"
+    "showTranslation": "点一下看译文",
+    "selectAll": "全选",
+    "selectNone": "取消全选",
+    "selectRow": "选中这条生成",
+    "deleteSelected": "删除所选（{{count}}）",
+    "batchDelete": {
+      "title": "删除所选生成",
+      "body": "将从历史记录中永久删除 {{count}} 条生成。此操作不可撤销。",
+      "deleting": "删除中…",
+      "deleteAll": "全部删除",
+      "done": "已删除 {{count}} 条生成",
+      "failed": "删除失败"
+    }
   },
   "generation": {
     "placeholder": {

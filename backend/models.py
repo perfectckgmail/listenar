@@ -156,6 +156,15 @@ class HistoryQuery(BaseModel):
     offset: int = Field(default=0, ge=0)
 
 
+class HistoryBatchDeleteRequest(BaseModel):
+    """The generations the reader ticked and wants gone."""
+
+    ids: list[str] = Field(
+        default_factory=list,
+        description="The ids of the generations to delete. Ids that are unknown are skipped.",
+    )
+
+
 class HistoryResponse(BaseModel):
     """Response model for history entry (includes profile name)."""
 

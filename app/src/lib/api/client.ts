@@ -341,6 +341,13 @@ class ApiClient {
     });
   }
 
+  async deleteGenerations(generationIds: string[]): Promise<{ deleted: number }> {
+    return this.request<{ deleted: number }>('/history/batch-delete', {
+      method: 'POST',
+      body: JSON.stringify({ ids: generationIds }),
+    });
+  }
+
   async clearFailedGenerations(): Promise<{ deleted: number }> {
     return this.request<{ deleted: number }>(`/history/failed`, {
       method: 'DELETE',

@@ -327,8 +327,59 @@ async def delete_generation(
     # Delete from database
     db.delete(generation)
     db.commit()
-    
+
     return True
+
+
+async def delete_generations(
+    generation_ids: list[str],
+    db: Session,
+) -> int:
+    """
+    Delete several generations at once.
+
+    The reader can tick a few rows in the history and want them gone in one
+    go, so the rows are collected first and then removed together: the audio
+    files and the version rows go with them, and one commit covers the lot.
+
+    Args:
+        generation_ids: The ids of the generations to delete.  Ids that are
+            not in the database are skipped.
+        db: Database session
+
+    Returns:
+        How many generations were deleted
+    """
+    wanted = [gid for gid in dict.fromkeys(generation_ids) if gid]
+    if not wanted:
+        return 0
+
+    generations = db.query(DBGeneration).filter(DBGeneration.id.in_(wanted)).all()
+    if not generations:
+        return 0
+
+    for generation in generations:
+        # Delete all version files and records; the rows are committed together
+        # with the generation rows below (one commit for the whole delete).
+        _delete_generation_children(generation.id, db, commit=False)
+
+        # Delete main audio file (if not already removed by version cleanup)
+        if generation.audio_path:
+            audio_path = config.resolve_storage_path(generation.audio_path)
+            if audio_path is not None and audio_path.exists():
+                try:
+                    audio_path.unlink()
+                except OSError:
+                    # Version files are already gone by now, so rolling back
+                    # would leave rows pointing at missing audio. Mirror the
+                    # sweep below: keep going and leave the locked file as an
+                    # orphan instead.
+                    logger.warning("Could not delete generation audio %s", audio_path)
+
+        db.delete(generation)
+
+    db.commit()
+    return len(generations)
 
 
 async def delete_failed_generations(db: Session) -> int:

@@ -29,6 +29,17 @@ export function useDeleteGeneration() {
   });
 }
 
+export function useDeleteGenerations() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (generationIds: string[]) => apiClient.deleteGenerations(generationIds),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['history'] });
+    },
+  });
+}
+
 export function useClearFailedGenerations() {
   const queryClient = useQueryClient();
 

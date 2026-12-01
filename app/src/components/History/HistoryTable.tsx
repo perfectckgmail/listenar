@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { AudioBars } from '@/components/AudioBars';
 import { EffectsChainEditor } from '@/components/Effects/EffectsChainEditor';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -55,6 +56,7 @@ import { BOTTOM_SAFE_AREA_PADDING } from '@/lib/constants/ui';
 import {
   useClearFailedGenerations,
   useDeleteGeneration,
+  useDeleteGenerations,
   useExportGeneration,
   useExportGenerationAudio,
   useHistory,
@@ -82,6 +84,9 @@ export function HistoryTable() {
   const [generationToDelete, setGenerationToDelete] = useState<{ id: string; name: string } | null>(
     null,
   );
+  // The rows the reader ticked, so several of them can go in one go.
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [batchDeleteDialogOpen, setBatchDeleteDialogOpen] = useState(false);
   // The rows whose original wording is on show instead of the translation.
   const [showOriginalIds, setShowOriginalIds] = useState<string[]>([]);
   const [effectsDialogOpen, setEffectsDialogOpen] = useState(false);
@@ -107,6 +112,7 @@ export function HistoryTable() {
   });
 
   const deleteGeneration = useDeleteGeneration();
+  const deleteGenerations = useDeleteGenerations();
   const clearFailed = useClearFailedGenerations();
   const [clearFailedDialogOpen, setClearFailedDialogOpen] = useState(false);
   const exportGeneration = useExportGeneration();
@@ -269,6 +275,41 @@ export function HistoryTable() {
       setDeleteDialogOpen(false);
       setGenerationToDelete(null);
     }
+  };
+
+  /** Tick a row, or untick it when it is already ticked. */
+  const handleToggleSelect = (generationId: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(generationId)
+        ? prev.filter((id) => id !== generationId)
+        : [...prev, generationId],
+    );
+  };
+
+  /** Tick every row that is on show, or untick them all. */
+  const handleToggleSelectAll = () => {
+    setSelectedIds((prev) => (prev.length === allHistory.length ? [] : allHistory.map((g) => g.id)));
+  };
+
+  const handleBatchDeleteConfirm = () => {
+    if (!selectedIds.length) return;
+    deleteGenerations.mutate(selectedIds, {
+      onSuccess: (data) => {
+        setBatchDeleteDialogOpen(false);
+        setSelectedIds([]);
+        toast({
+          title: t('history.batchDelete.done', { count: data.deleted }),
+        });
+      },
+      onError: (error) => {
+        setBatchDeleteDialogOpen(false);
+        toast({
+          title: t('history.batchDelete.failed'),
+          description: error instanceof Error ? error.message : 'Unknown error',
+          variant: 'destructive',
+        });
+      },
+    });
   };
 
   /** Show the wording before the translation, or the translation again. */
@@ -459,6 +500,37 @@ export function HistoryTable() {
         </div>
       ) : (
         <>
+          {history.length > 0 && (
+            <div className="flex items-center justify-between px-1 pb-2">
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="history-select-all"
+                  checked={selectedIds.length > 0 && selectedIds.length === history.length}
+                  onCheckedChange={handleToggleSelectAll}
+                  aria-label={t('history.selectAll')}
+                />
+                <label
+                  htmlFor="history-select-all"
+                  className="text-xs text-muted-foreground cursor-pointer select-none"
+                >
+                  {selectedIds.length > 0 && selectedIds.length === history.length
+                    ? t('history.selectNone')
+                    : t('history.selectAll')}
+                </label>
+              </div>
+              {selectedIds.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs text-destructive hover:text-destructive"
+                  onClick={() => setBatchDeleteDialogOpen(true)}
+                >
+                  <Trash2 className="h-3 w-3 mr-1.5" />
+                  {t('history.deleteSelected', { count: selectedIds.length })}
+                </Button>
+              )}
+            </div>
+          )}
           {failedCount > 0 && (
             <div className="flex items-center justify-between px-1 pb-2">
               <span className="text-xs text-muted-foreground">
@@ -496,6 +568,7 @@ export function HistoryTable() {
               const isVersionsExpanded = expandedVersionsId === gen.id;
               const isCancelling =
                 cancelGeneration.isPending && cancelGeneration.variables === gen.id;
+              const isSelected = selectedIds.includes(gen.id);
               // A translated reading keeps the wording it was written in, so the
               // reader can look at the original next to the translation.
               const hasOriginal = !!gen.original_text;
@@ -532,6 +605,8 @@ export function HistoryTable() {
                       const target = e.target as HTMLElement;
                       if (
                         target.closest('textarea') ||
+                        // Ticking a row is not a request to play it.
+                        target.closest('[role="checkbox"]') ||
                         window.getSelection()?.toString()
                       ) {
                         return;
@@ -548,6 +623,15 @@ export function HistoryTable() {
                       }
                     }}
                   >
+                    {/* Tick the row so several of them can go at once. */}
+                    <div className="flex items-center shrink-0 justify-center">
+                      <Checkbox
+                        checked={isSelected}
+                        onCheckedChange={() => handleToggleSelect(gen.id)}
+                        aria-label={t('history.selectRow')}
+                      />
+                    </div>
+
                     {/* Status icon */}
                     <div className="flex items-center shrink-0 w-10 justify-center overflow-hidden">
                       <AudioBars
@@ -874,6 +958,31 @@ export function HistoryTable() {
               disabled={deleteGeneration.isPending}
             >
               {deleteGeneration.isPending ? t('history.deleteDialog.deleting') : t('common.delete')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={batchDeleteDialogOpen} onOpenChange={setBatchDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('history.batchDelete.title')}</DialogTitle>
+            <DialogDescription>
+              {t('history.batchDelete.body', { count: selectedIds.length })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBatchDeleteDialogOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleBatchDeleteConfirm}
+              disabled={deleteGenerations.isPending}
+            >
+              {deleteGenerations.isPending
+                ? t('history.batchDelete.deleting')
+                : t('history.batchDelete.deleteAll')}
             </Button>
           </DialogFooter>
         </DialogContent>

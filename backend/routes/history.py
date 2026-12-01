@@ -139,6 +139,16 @@ async def delete_generation(
     return {"message": "Generation deleted successfully"}
 
 
+@router.post("/history/batch-delete")
+async def delete_generations(
+    payload: models.HistoryBatchDeleteRequest,
+    db: Session = Depends(get_db),
+):
+    """Delete several generations at once."""
+    deleted = await history.delete_generations(payload.ids, db)
+    return {"deleted": deleted}
+
+
 @router.get("/history/{generation_id}/export")
 async def export_generation(
     generation_id: str,
