@@ -191,6 +191,8 @@ def _migrate_generations(engine, inspector, tables: set[str]) -> None:
         )
     if "translated_from" not in columns:
         _add_column(engine, "generations", "translated_from VARCHAR", "translated_from")
+    if "original_text" not in columns:
+        _add_column(engine, "generations", "original_text TEXT", "original_text")
 
 
 def _migrate_effect_presets(engine, inspector, tables: set[str]) -> None:

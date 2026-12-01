@@ -93,6 +93,8 @@ export interface GenerationRequest {
   effects_chain?: EffectConfig[];
   /** The language the text was written in when it was translated first. */
   translated_from?: string;
+  /** The wording before the translation, so the history can show both. */
+  original_text?: string;
 }
 
 export interface GenerationVersionResponse {
@@ -124,6 +126,8 @@ export interface GenerationResponse {
   source?: string;
   /** The language the text was written in when it was translated first. */
   translated_from?: string;
+  /** The wording before the translation, so the history can show both. */
+  original_text?: string;
   created_at: string;
   versions?: GenerationVersionResponse[];
   active_version_id?: string;

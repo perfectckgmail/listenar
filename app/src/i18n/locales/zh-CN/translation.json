@@ -725,7 +725,10 @@
       "applying": "应用中…"
     },
     "translated": "翻译",
-    "translatedFrom": "由{{language}}翻译而来"
+    "translatedFrom": "由{{language}}翻译而来",
+    "original": "原文",
+    "showOriginal": "点一下看原文",
+    "showTranslation": "点一下看译文"
   },
   "generation": {
     "placeholder": {

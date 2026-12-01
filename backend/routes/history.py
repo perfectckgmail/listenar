@@ -108,6 +108,7 @@ async def get_generation(
         is_favorited=bool(gen.is_favorited),
         source=gen.source or "manual",
         translated_from=gen.translated_from,
+        original_text=gen.original_text,
         created_at=gen.created_at,
     )
 

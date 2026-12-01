@@ -114,6 +114,10 @@ class GenerationRequest(BaseModel):
         max_length=16,
         description="The language the text was written in when it was translated. Set only when the text was translated before it was read out loud.",
     )
+    original_text: str | None = Field(
+        None,
+        description="The wording before the translation, so the history can show the original next to the translation.",
+    )
 
 
 class GenerationResponse(BaseModel):
@@ -134,6 +138,7 @@ class GenerationResponse(BaseModel):
     is_favorited: bool = False
     source: str = "manual"
     translated_from: Optional[str] = None
+    original_text: str | None = None
     created_at: datetime
     versions: Optional[List["GenerationVersionResponse"]] = None
     active_version_id: Optional[str] = None
@@ -170,6 +175,7 @@ class HistoryResponse(BaseModel):
     is_favorited: bool = False
     source: str = "manual"
     translated_from: Optional[str] = None
+    original_text: str | None = None
     created_at: datetime
     versions: Optional[List["GenerationVersionResponse"]] = None
     active_version_id: Optional[str] = None

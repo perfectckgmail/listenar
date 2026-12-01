@@ -80,6 +80,14 @@ interface UseGenerationFormOptions {
    * translation, so where it came from is kept beside it.
    */
   getTranslationOrigin?: () => string | undefined;
+  /**
+   * The wording before the translation.
+   *
+   * Like the language it is not a field of the form, and it travels with the
+   * generation so the history can show the reader the original next to the
+   * translation.
+   */
+  getOriginalText?: () => string | undefined;
 }
 
 /**
@@ -214,8 +222,10 @@ export function useGenerationForm(options: UseGenerationFormOptions = {}) {
         normalize: normalizeAudio,
         effects_chain: effectsChain?.length ? effectsChain : undefined,
         // A text that was translated before it was read says where it came
-        // from, so the history can mark it as a translation.
+        // from, so the history can mark it as a translation, and it keeps the
+        // original wording so the reader can still read that.
         translated_from: options.getTranslationOrigin?.(),
+        original_text: options.getOriginalText?.(),
       });
 
       // Track this generation for SSE status updates

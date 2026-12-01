@@ -89,8 +89,10 @@ async def generate_speech(
         source = "personality_speak"
 
     # A text that was translated before it was read out loud says so, so the
-    # history can mark it as a translation.
+    # history can mark it as a translation.  The wording before the
+    # translation travels with it, so the reader can still read the original.
     translated_from = data.translated_from
+    original_text = data.original_text
     if translated_from:
         source = "translated"
 
@@ -109,6 +111,7 @@ async def generate_speech(
         model_size=model_size if engine_has_model_sizes(engine) else None,
         source=source,
         translated_from=translated_from,
+        original_text=original_text,
     )
 
     task_manager.start_generation(

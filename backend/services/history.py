@@ -103,6 +103,7 @@ async def create_generation(
     model_size: Optional[str] = None,
     source: str = "manual",
     translated_from: str | None = None,
+    original_text: str | None = None,
 ) -> GenerationResponse:
     """
     Create a new generation history entry.
@@ -127,6 +128,9 @@ async def create_generation(
         translated_from: The language the text was written in when it was
             translated before it was read out loud. ``None`` for a text that
             was read as it was written.
+        original_text: The wording before the translation, so the history can
+            show the reader the original next to the translation. ``None``
+            for a text that was not translated.
 
     Returns:
         Created generation entry
@@ -145,6 +149,7 @@ async def create_generation(
         status=status,
         source=source,
         translated_from=translated_from,
+        original_text=original_text,
         created_at=datetime.now(UTC),
     )
 
@@ -273,6 +278,7 @@ async def list_generations(
             is_favorited=bool(generation.is_favorited),
             source=generation.source or "manual",
             translated_from=generation.translated_from,
+            original_text=generation.original_text,
             created_at=generation.created_at,
             versions=versions,
             active_version_id=active_version_id,

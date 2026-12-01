@@ -4,6 +4,7 @@ import {
   AudioLines,
   Download,
   FileArchive,
+  FileText,
   Languages,
   Loader2,
   MoreHorizontal,
@@ -81,6 +82,8 @@ export function HistoryTable() {
   const [generationToDelete, setGenerationToDelete] = useState<{ id: string; name: string } | null>(
     null,
   );
+  // The rows whose original wording is on show instead of the translation.
+  const [showOriginalIds, setShowOriginalIds] = useState<string[]>([]);
   const [effectsDialogOpen, setEffectsDialogOpen] = useState(false);
   const [effectsTargetId, setEffectsTargetId] = useState<string | null>(null);
   const [effectsTargetVersions, setEffectsTargetVersions] = useState<GenerationVersionResponse[]>(
@@ -266,6 +269,15 @@ export function HistoryTable() {
       setDeleteDialogOpen(false);
       setGenerationToDelete(null);
     }
+  };
+
+  /** Show the wording before the translation, or the translation again. */
+  const handleToggleOriginal = (generationId: string) => {
+    setShowOriginalIds((prev) =>
+      prev.includes(generationId)
+        ? prev.filter((id) => id !== generationId)
+        : [...prev, generationId],
+    );
   };
 
   const handleRetry = async (generationId: string) => {
@@ -484,6 +496,11 @@ export function HistoryTable() {
               const isVersionsExpanded = expandedVersionsId === gen.id;
               const isCancelling =
                 cancelGeneration.isPending && cancelGeneration.variables === gen.id;
+              // A translated reading keeps the wording it was written in, so the
+              // reader can look at the original next to the translation.
+              const hasOriginal = !!gen.original_text;
+              const showingOriginal = hasOriginal && showOriginalIds.includes(gen.id);
+              const displayedText = showingOriginal ? (gen.original_text ?? gen.text) : gen.text;
               return (
                 <div
                   key={gen.id}
@@ -513,7 +530,10 @@ export function HistoryTable() {
                     onMouseDown={(e) => {
                       if (!isPlayable) return;
                       const target = e.target as HTMLElement;
-                      if (target.closest('textarea') || window.getSelection()?.toString()) {
+                      if (
+                        target.closest('textarea') ||
+                        window.getSelection()?.toString()
+                      ) {
                         return;
                       }
                       handlePlay(gen.id, gen.text, gen.profile_id);
@@ -547,21 +567,40 @@ export function HistoryTable() {
                       <div className="flex items-center gap-2 overflow-hidden">
                         <span className="shrink-0 text-xs text-muted-foreground">{gen.language}</span>
                         {gen.source === 'translated' && (
-                          <span
-                            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/10 px-1.5 py-px text-[10px] leading-4 text-accent"
+                          <button
+                            type="button"
+                            className={cn(
+                              'inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[10px] leading-4 transition-colors',
+                              showingOriginal
+                                ? 'bg-muted text-muted-foreground'
+                                : 'bg-accent/10 text-accent',
+                            )}
                             title={
-                              gen.translated_from && gen.translated_from !== 'auto'
-                                ? t('history.translatedFrom', {
-                                    language:
-                                      ALL_LANGUAGES[gen.translated_from as LanguageCode] ??
-                                      gen.translated_from,
-                                  })
-                                : t('history.translated')
+                              showingOriginal
+                                ? t('history.showTranslation')
+                                : `${
+                                    gen.translated_from && gen.translated_from !== 'auto'
+                                      ? t('history.translatedFrom', {
+                                          language:
+                                            ALL_LANGUAGES[gen.translated_from as LanguageCode] ??
+                                            gen.translated_from,
+                                        })
+                                      : t('history.translated')
+                                  } · ${t('history.showOriginal')}`
                             }
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (hasOriginal) handleToggleOriginal(gen.id);
+                            }}
                           >
-                            <Languages className="h-2.5 w-2.5" />
-                            {t('history.translated')}
-                          </span>
+                            {showingOriginal ? (
+                              <FileText className="h-2.5 w-2.5" />
+                            ) : (
+                              <Languages className="h-2.5 w-2.5" />
+                            )}
+                            {showingOriginal ? t('history.original') : t('history.translated')}
+                          </button>
                         )}
                         <span className="truncate text-xs text-muted-foreground">
                           {formatEngineName(gen.engine, gen.model_size)}
@@ -588,7 +627,7 @@ export function HistoryTable() {
                     {/* Right side - Transcript textarea */}
                     <div className="flex-1 min-w-0 flex">
                       <Textarea
-                        value={gen.text}
+                        value={displayedText}
                         className="flex-1 resize-none text-sm text-muted-foreground select-text"
                         readOnly
                         aria-label={`Transcript for sample from ${gen.profile_name}, ${formatDuration(gen.duration ?? 0)}`}

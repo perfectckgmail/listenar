@@ -161,6 +161,9 @@ export function FloatingGenerateBox({
       return preset?.effects_chain;
     },
     getTranslationOrigin: () => translatedFromRef.current ?? undefined,
+    // The wording before the translation travels with the generation, so the
+    // history can show the reader the original next to the translation.
+    getOriginalText: () => originalTextRef.current ?? undefined,
   });
 
   // The box is built again every time the reader walks to another part of

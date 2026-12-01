@@ -87,6 +87,9 @@ class Generation(Base):
     # The language the text was written in when it was translated, so the
     # history can say where a translation came from.
     translated_from = Column(String, nullable=True)
+    # The wording before the translation, so the history can show the reader
+    # the original next to the translation.
+    original_text = Column(Text, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
 
 
