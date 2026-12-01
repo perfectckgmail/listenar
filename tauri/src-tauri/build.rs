@@ -1,10 +1,15 @@
-#[cfg(target_os = "macos")]
 use std::process::Command;
 
 fn main() {
+    // The build script itself runs on the host, but it is the *target* that
+    // decides which resources have to be produced. `#[cfg(target_os)]` would
+    // answer for the host instead, so a macOS host cross-compiling for
+    // Windows would still try to run actool and link ScreenCaptureKit.
+    let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    let is_macos = target_os == "macos";
+
     // Link Swift runtime libraries for screencapturekit crate
-    #[cfg(target_os = "macos")]
-    {
+    if is_macos {
         // ScreenCaptureKit does not exist on macOS 11, so weak-link it to
         // allow the app to launch and gate usage at runtime instead.
         println!("cargo:rustc-link-arg=-Wl,-weak_framework,ScreenCaptureKit");
@@ -32,8 +37,7 @@ fn main() {
     std::fs::create_dir_all(&gen_dir).expect("Failed to create gen directory");
 
     // Compile macOS Liquid Glass icon
-    #[cfg(target_os = "macos")]
-    {
+    if is_macos {
         // douyaer.icon is in tauri/assets/douyaer.icon (one level up from src-tauri)
         let icon_source = format!("{}/../assets/douyaer.icon", project_root);
 
