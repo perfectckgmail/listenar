@@ -156,6 +156,28 @@ export const ENGINE_DESCRIPTIONS: Record<string, string> = {
 /** Engines that only support English and should force language to 'en' on select. */
 const ENGLISH_ONLY_ENGINES = new Set(['luxtts', 'chatterbox_turbo']);
 
+/**
+ * The model sizes the generation form can hold.
+ *
+ * Engines that come in one size only -- Kokoro, LuxTTS and the like -- carry
+ * their size in their name for the reader, but the form has no box for
+ * those: it holds the size only for the engines that have more than one.
+ */
+export const FORM_MODEL_SIZES = ['1.7B', '0.6B', '1B', '3B'] as const;
+
+/**
+ * Whether the generation form can hold this model size.
+ *
+ * @param size The size the model carries, or undefined when it has none.
+ *
+ * @returns True when the size is one the form knows.
+ */
+export function isFormModelSize(
+  size: string | undefined,
+): size is Exclude<GenerationFormValues['modelSize'], undefined> {
+  return !!size && (FORM_MODEL_SIZES as readonly string[]).includes(size);
+}
+
 /** Engines that support cloned (reference audio) profiles. */
 const CLONING_ENGINES = new Set([
   'qwen',

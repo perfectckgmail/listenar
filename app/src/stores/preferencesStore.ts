@@ -18,6 +18,14 @@ export interface Preferences {
   engine: string;
   /** The size of the model, for the engines that have more than one. */
   modelSize: string;
+  /**
+   * Whether the reader picked the model by hand.
+   *
+   * A model that was picked on purpose is not swapped for another one
+   * behind the reader's back -- not even when it is not on the disk: then
+   * the reader is asked whether to fetch it.
+   */
+  modelChosen: boolean;
   /** The language the text is read in. */
   language: string;
   /** The effects preset that is applied. */
@@ -45,7 +53,7 @@ export interface Preferences {
 
 const DEFAULT_PREFERENCES: Preferences = {
   engine: 'qwen',
-  modelSize: '1.7B',
+  modelSize: '0.6B',
   language: AUTO_LANGUAGE,
   effectPresetId: null,
   personality: false,
@@ -55,6 +63,7 @@ const DEFAULT_PREFERENCES: Preferences = {
   translationModelName: '',
   translationTargetChosen: false,
   translationModelChosen: false,
+  modelChosen: false,
 };
 
 interface PreferencesStore {

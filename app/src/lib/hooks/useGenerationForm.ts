@@ -185,7 +185,7 @@ export function useGenerationForm(options: UseGenerationFormOptions = {}) {
       // text, so Chinese paragraphs with English product names come out right.
       language: AUTO_LANGUAGE,
       seed: undefined,
-      modelSize: '1.7B',
+      modelSize: '0.6B',
       instruct: '',
       engine: (selectedEngine as GenerationFormValues['engine']) || 'qwen',
       personality: false,

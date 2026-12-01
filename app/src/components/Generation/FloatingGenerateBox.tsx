@@ -22,7 +22,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
-import { engineSupportsInstruct } from '@/lib/constants/engines';
+import { engineSupportsInstruct, getAvailableOptions, isFormModelSize } from '@/lib/constants/engines';
 import {
   ALL_LANGUAGES,
   AUTO_LANGUAGE,
@@ -32,6 +32,7 @@ import {
   type LanguageCode,
 } from '@/lib/constants/languages';
 import { useGenerationForm, type GenerationFormValues } from '@/lib/hooks/useGenerationForm';
+import { useModelStatusMap } from '@/lib/hooks/useModelStatus';
 import { useProfile, useProfiles } from '@/lib/hooks/useProfiles';
 import { useStory } from '@/lib/hooks/useStories';
 import { cn } from '@/lib/utils/cn';
@@ -429,6 +430,35 @@ export function FloatingGenerateBox({
       form.setValue('personality', false);
     }
   }, [selectedProfile, effectPresets, form, setPreferences, translatedLanguage]);
+
+  // The model that reads the text when the reader has not picked one: the
+  // first one of the engine in play that is already on the disk.  A model
+  // that still has to be fetched is no good as a default -- the reader would
+  // have to wait for a download before hearing anything at all.  A model the
+  // reader picked by hand is left alone, even when it is not on the disk:
+  // then the reader is asked whether to fetch it.
+  const modelStatus = useModelStatusMap();
+  useEffect(() => {
+    if (preferences.modelChosen) return;
+    const engineInPlay =
+      selectedProfile?.default_engine ??
+      selectedProfile?.preset_engine ??
+      watchedEngine ??
+      preferences.engine;
+    const options = getAvailableOptions(selectedProfile).filter(
+      (option) => option.engine === engineInPlay,
+    );
+    const onDisk = options.find((option) => modelStatus.get(option.modelName)?.downloaded);
+    if (!onDisk) return;
+    // Engines that come in one size only carry their size in their name; the
+    // form has no box for those, so the size it holds stays as it is.
+    const size = isFormModelSize(onDisk.size) ? onDisk.size : undefined;
+    if (size === preferences.modelSize) return;
+    setPreferences({ modelSize: size ?? preferences.modelSize });
+    if (size && form.getValues('modelSize') !== size) {
+      form.setValue('modelSize', size);
+    }
+  }, [form, modelStatus, preferences, selectedProfile, setPreferences, watchedEngine]);
 
   // Auto-resize textarea based on content (only when expanded)
   useEffect(() => {
@@ -944,11 +974,13 @@ export function FloatingGenerateBox({
                       compact
                       onEngineChange={(value) => {
                         // The model that was used last time is the one that is
-                        // offered again.
+                        // offered again -- and a model the reader picked by
+                        // hand is not swapped for another one later on.
                         const [engine, modelSize] = value.split(':');
                         setPreferences({
                           engine,
                           modelSize: modelSize ?? preferences.modelSize,
+                          modelChosen: true,
                         });
                       }}
                     />
