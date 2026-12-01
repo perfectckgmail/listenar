@@ -109,6 +109,11 @@ class GenerationRequest(BaseModel):
     effects_chain: Optional[List["EffectConfig"]] = Field(
         None, description="Effects chain to apply after generation (overrides profile default)"
     )
+    translated_from: Optional[str] = Field(
+        None,
+        max_length=16,
+        description="The language the text was written in when it was translated. Set only when the text was translated before it was read out loud.",
+    )
 
 
 class GenerationResponse(BaseModel):
@@ -128,6 +133,7 @@ class GenerationResponse(BaseModel):
     error: Optional[str] = None
     is_favorited: bool = False
     source: str = "manual"
+    translated_from: Optional[str] = None
     created_at: datetime
     versions: Optional[List["GenerationVersionResponse"]] = None
     active_version_id: Optional[str] = None
@@ -162,6 +168,8 @@ class HistoryResponse(BaseModel):
     status: str = "completed"
     error: Optional[str] = None
     is_favorited: bool = False
+    source: str = "manual"
+    translated_from: Optional[str] = None
     created_at: datetime
     versions: Optional[List["GenerationVersionResponse"]] = None
     active_version_id: Optional[str] = None
@@ -376,7 +384,7 @@ class GenerationSettingsUpdate(BaseModel):
 
 class MCPClientBindingResponse(BaseModel):
     """Per-MCP-client voice binding — what voice / engine the server should
-    use when a given client_id calls voicebox_speak without args, plus an
+    use when a given client_id calls listenar_speak without args, plus an
     opt-in personality-rewrite default."""
 
     client_id: str
@@ -413,7 +421,7 @@ class MCPClientBindingListResponse(BaseModel):
 
 
 class SpeakRequest(BaseModel):
-    """Body for POST /speak — non-MCP REST surface that mirrors voicebox_speak."""
+    """Body for POST /speak — non-MCP REST surface that mirrors listenar_speak."""
 
     text: str = Field(..., min_length=1, max_length=10000)
     profile: Optional[str] = Field(
@@ -512,7 +520,7 @@ class HealthResponse(BaseModel):
     backend_variant: Optional[str] = None  # Binary variant (cpu, cuda, or rocm)
     supports_rocm: bool = False  # AMD GPU on Windows or Linux (/dev/kfd) — ROCm backend applicable
     gpu_compatibility_warning: Optional[str] = None  # Warning if GPU arch unsupported
-    cloud_enabled: bool = False  # VOICEBOX_CLOUD_ENABLED — the app shows the Cloud section only when true
+    cloud_enabled: bool = False  # LISTENAR_CLOUD_ENABLED — the app shows the Cloud section only when true
 
 
 class DirectoryCheck(BaseModel):
@@ -574,6 +582,30 @@ class ModelMigrateRequest(BaseModel):
     """Request model for migrating models to a new directory."""
 
     destination: str
+
+
+class CacheItem(BaseModel):
+    """One pile of files that can be reclaimed."""
+
+    category: str
+    name: str
+    path: str
+    size_mb: float
+
+
+class CacheUsageResponse(BaseModel):
+    """Response model for the cache usage report."""
+
+    items: list[CacheItem]
+    total_mb: float
+
+
+class CacheCleanupResponse(BaseModel):
+    """Response model for a cache cleanup run."""
+
+    items: list[CacheItem]
+    freed_mb: float
+    removed: int
 
 
 class ActiveDownloadTask(BaseModel):
@@ -888,7 +920,7 @@ class CloudLoginStartResponse(BaseModel):
 
 
 class CloudStatusResponse(BaseModel):
-    """Current link between this device and a Voicebox Cloud account."""
+    """Current link between this device and a Listenar Cloud account."""
 
     connected: bool
     device_name: Optional[str] = None

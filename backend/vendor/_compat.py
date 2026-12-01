@@ -1,6 +1,6 @@
 """Compatibility shims for code vendored from transformers 5.x.
 
-Voicebox pins ``transformers<=4.57.6``. The Higgs Audio V2 tokenizer vendored
+Listenar pins ``transformers<=4.57.6``. The Higgs Audio V2 tokenizer vendored
 into this package was written against 5.x and reaches for three symbols that
 4.57.6 does not export. All three are thin and stable, so we reimplement them
 here rather than move the whole app to transformers 5 and break the seven

@@ -1,5 +1,5 @@
 ---
-# ROCm (AMD GPU) overlay for Voicebox
+# ROCm (AMD GPU) overlay for Listenar
 #
 #   docker compose -f docker-compose.yml -f docker-compose.rocm.yml up --build
 #
@@ -9,7 +9,7 @@
 # published for ROCm 6.x). Override with ROCM_VERSION if you need another.
 
 services:
-  voicebox:
+  listenar:
     build:
       context: .
       args:

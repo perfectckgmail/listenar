@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "voicebox": {
+    "listenar": {
       "type": "http",
       "url": "http://127.0.0.1:17493/mcp",
       "headers": {
-        "X-Voicebox-Client-Id": "claude-code"
+        "X-Listenar-Client-Id": "claude-code"
       }
     }
   }

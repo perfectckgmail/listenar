@@ -1,5 +1,5 @@
 {
-  "name": "@voicebox/app",
+  "name": "@listenar/app",
   "version": "0.6.1",
   "private": true,
   "type": "module",

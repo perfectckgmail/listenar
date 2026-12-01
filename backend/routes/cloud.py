@@ -1,4 +1,4 @@
-"""Voicebox Cloud device login routes.
+"""Listenar Cloud device login routes.
 
 The browser-based pairing flow:
   1. POST /cloud/login/start  — opens the browser to the cloud authorize page.
@@ -7,9 +7,9 @@ The browser-based pairing flow:
   3. GET  /cloud/status       — the UI polls this to learn when it connected.
   4. POST /cloud/disconnect   — forget the local credential.
 
-Every route is mounted but answers 404 unless VOICEBOX_CLOUD_ENABLED is set
+Every route is mounted but answers 404 unless LISTENAR_CLOUD_ENABLED is set
 (see ``config.is_cloud_enabled``), so a build with cloud off never reaches out
-to voicebox.sh.
+to listenar.sh.
 """
 
 import socket
@@ -22,7 +22,7 @@ from .. import config, models
 from ..database import get_db
 from ..services import cloud as cloud_service
 
-CLOUD_DISABLED_DETAIL = "Voicebox Cloud is disabled. Set VOICEBOX_CLOUD_ENABLED=1 to enable it."
+CLOUD_DISABLED_DETAIL = "Listenar Cloud is disabled. Set LISTENAR_CLOUD_ENABLED=1 to enable it."
 
 
 def require_cloud_enabled() -> None:
@@ -57,14 +57,14 @@ async def cloud_callback(
     heading = "You're connected" if ok else "Couldn't connect"
     accent = "#16a34a" if ok else "#dc2626"
     sub = (
-        "Voicebox is now linked to your account. You can close this tab and return to the app."
+        "Listenar is now linked to your account. You can close this tab and return to the app."
         if ok
         else message
     )
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Voicebox Cloud</title>
+<title>Listenar Cloud</title>
 <style>
   body {{ margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
     font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background:#0b0b0d; color:#e7e7ea; }}

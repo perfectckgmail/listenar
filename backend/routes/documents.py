@@ -31,13 +31,13 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL_SIZE = "0.6B"
-TIMINGS_HEADER = "X-Voicebox-Timings"
-CHUNK_HEADER = "X-Voicebox-Chunk-Index"
-DURATION_HEADER = "X-Voicebox-Duration-Ms"
-SAMPLE_RATE_HEADER = "X-Voicebox-Sample-Rate"
-ENGINE_HEADER = "X-Voicebox-Engine"
-MEMORY_HEADER = "X-Voicebox-Memory-Free"
-MEMORY_VERDICT_HEADER = "X-Voicebox-Memory-Verdict"
+TIMINGS_HEADER = "X-Listenar-Timings"
+CHUNK_HEADER = "X-Listenar-Chunk-Index"
+DURATION_HEADER = "X-Listenar-Duration-Ms"
+SAMPLE_RATE_HEADER = "X-Listenar-Sample-Rate"
+ENGINE_HEADER = "X-Listenar-Engine"
+MEMORY_HEADER = "X-Listenar-Memory-Free"
+MEMORY_VERDICT_HEADER = "X-Listenar-Memory-Verdict"
 
 
 def _load_session(db: Session, doc_id: str) -> models.DocumentSession | None:
@@ -111,7 +111,7 @@ async def speak_chunk(
     """Synthesize one chunk of a document.
 
     The body is a WAV file.  The sentence timings inside the chunk travel in
-    the ``X-Voicebox-Timings`` header so the reader can highlight while the
+    the ``X-Listenar-Timings`` header so the reader can highlight while the
     audio plays instead of waiting for the whole document.
     """
     session = _load_session(db, data.doc_id)

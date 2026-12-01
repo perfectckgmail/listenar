@@ -1,6 +1,6 @@
 """Locate ffmpeg and transcode WAV exports into compressed containers.
 
-Voicebox does not bundle ffmpeg. Export paths that need it (MP3, M4B) shell out
+Listenar does not bundle ffmpeg. Export paths that need it (MP3, M4B) shell out
 to whatever the user has installed and raise a clear ``RuntimeError`` when it
 is missing so the API can turn that into an actionable 503.
 """
@@ -28,7 +28,7 @@ if sys.platform == "win32":
 MISSING_MESSAGE = (
     "ffmpeg is required for MP3/M4B export but was not found. Install it "
     "(macOS: brew install ffmpeg; Windows: winget install Gyan.FFmpeg; "
-    "Linux: apt install ffmpeg) and restart Voicebox, or export as WAV."
+    "Linux: apt install ffmpeg) and restart Listenar, or export as WAV."
 )
 
 ENCODERS = {
@@ -42,7 +42,7 @@ ENCODERS = {
 
 def find_ffmpeg(name: str = "ffmpeg") -> str | None:
     """Return the path to ``name`` (ffmpeg/ffprobe) or None when not installed."""
-    override = os.environ.get("VOICEBOX_FFMPEG_DIR")
+    override = os.environ.get("LISTENAR_FFMPEG_DIR")
     if override:
         candidate = Path(override) / (f"{name}.exe" if sys.platform == "win32" else name)
         if candidate.is_file():

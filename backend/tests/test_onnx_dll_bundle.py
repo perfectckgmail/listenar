@@ -40,7 +40,7 @@ def test_cuda_build_uses_pyi_hooks_dir():
 
 
 def test_committed_spec_uses_pyi_hooks_dir():
-    tree = ast.parse((BACKEND_DIR / "voicebox-server.spec").read_text())
+    tree = ast.parse((BACKEND_DIR / "listenar-server.spec").read_text())
     hookspath = next(
         kw.value
         for node in ast.walk(tree)

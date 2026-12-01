@@ -745,7 +745,7 @@
     "createVoice": "음성 만들기",
     "import": {
       "invalidTitle": "잘못된 파일 형식",
-      "invalidDescription": "올바른 .voicebox.zip 파일을 선택해 주세요",
+      "invalidDescription": "올바른 .listenar.zip 파일을 선택해 주세요",
       "successTitle": "프로필 가져오기 완료",
       "successDescription": "음성 프로필을 성공적으로 가져왔습니다",
       "failedTitle": "프로필 가져오기 실패",
@@ -782,10 +782,6 @@
     "general": {
       "docs": {
         "title": "문서 읽기"
-      },
-      "discord": {
-        "title": "Discord 참여하기",
-        "subtitle": "도움말 & 음성 공유"
       },
       "serverUrl": {
         "title": "서버 URL",
@@ -1075,15 +1071,15 @@
       },
       "defaultVoice": {
         "title": "기본 음성",
-        "description": "에이전트가 특정 프로필 없이 voicebox_speak를 호출하고 클라이언트별 바인딩도 없을 때 사용됩니다.",
+        "description": "에이전트가 특정 프로필 없이 listenar_speak를 호출하고 클라이언트별 바인딩도 없을 때 사용됩니다.",
         "label": "기본 재생 음성",
         "labelHint": "캡처 탭의 'Play as 음성' 드롭다운과 공유 — 수동 재생용 기본 음성입니다.",
         "none": "(없음)"
       },
       "bindings": {
         "title": "에이전트별 음성",
-        "description": "특정 에이전트를 특정 음성에 바인딩하여 누가 말하는지 바로 알 수 있습니다. 에이전트는 X-Voicebox-Client-Id 헤더(또는 stdio용 VOICEBOX_CLIENT_ID 환경변수)로 자신을 식별합니다.",
-        "empty": "아직 바인딩이 없습니다. 아래에서 추가한 후 MCP 클라이언트가 일치하는 <code>X-Voicebox-Client-Id</code>를 보내도록 설정하세요.",
+        "description": "특정 에이전트를 특정 음성에 바인딩하여 누가 말하는지 바로 알 수 있습니다. 에이전트는 X-Listenar-Client-Id 헤더(또는 stdio용 LISTENAR_CLIENT_ID 환경변수)로 자신을 식별합니다.",
+        "empty": "아직 바인딩이 없습니다. 아래에서 추가한 후 MCP 클라이언트가 일치하는 <code>X-Listenar-Client-Id</code>를 보내도록 설정하세요.",
         "lastSeen": "마지막 접속 {{when}}",
         "lastSeenTitle": "마지막 접속 {{when}}",
         "neverConnected": "연결된 적 없음",

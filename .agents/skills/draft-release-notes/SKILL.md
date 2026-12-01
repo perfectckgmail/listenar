@@ -65,7 +65,7 @@ Tie it to concrete shipped changes. No vague hype.>
 
 ### <Feature/Theme Group>
 - Bullet points with specifics
-- Reference PRs where available: ([#123](https://github.com/jamiepine/voicebox/pull/123))
+- Reference PRs where available: ([#123](https://github.com/douyaer/listenar/pull/123))
 
 ### <Another Group>
 - ...
@@ -73,7 +73,7 @@ Tie it to concrete shipped changes. No vague hype.>
 ### Bug Fixes
 - ...
 
-_豆芽儿·聆章 is free and open source, built with [Capy](https://capy.ai?utm_source=voicebox&utm_medium=changelog&utm_campaign=built-with-capy)._
+_豆芽儿·聆章 is free and open source, built with [Capy](https://capy.ai?utm_source=listenar&utm_medium=changelog&utm_campaign=built-with-capy)._
 ```
 
 ### Style Guidelines

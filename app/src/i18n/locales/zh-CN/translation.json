@@ -87,6 +87,8 @@
       "playAsFailed": "播放失败",
       "noVoice": "暂无声音档案",
       "noVoiceDescription": "使用「播放为」之前请先创建声音档案。",
+      "voiceCannotSpeak": "这个声音读不了该语言",
+      "voiceCannotSpeakDescription": "「{{language}}」的译文需要换一个能说该语言的声音来朗读。",
       "transcriptCopied": "转录已复制",
       "copyFailed": "复制失败",
       "exportSuccess": "已导出到 {{path}}",
@@ -721,7 +723,9 @@
       "sourcePlaceholder": "选择来源版本",
       "apply": "应用",
       "applying": "应用中…"
-    }
+    },
+    "translated": "翻译",
+    "translatedFrom": "由{{language}}翻译而来"
   },
   "generation": {
     "placeholder": {
@@ -740,7 +744,8 @@
       "show": "显示传达说明",
       "hide": "隐藏传达说明",
       "tooltip": "传达说明 (语气、情感、节奏)",
-      "placeholder": "传达说明——例如:温柔缓慢地说、威严清晰…"
+      "placeholder": "传达说明——例如:温柔缓慢地说、威严清晰…",
+      "placeholderOmnivoice": "声音属性，用逗号分隔——例如 female、low pitch、british accent（固定词汇：性别、年龄、音高、气声、口音）"
     },
     "voiceSelector": {
       "placeholder": "选择声音…"
@@ -766,6 +771,18 @@
       "noneDescription": "请先在上方选择一个声音档案，再生成语音。",
       "missingTitle": "声音不可用",
       "missingDescription": "这个声音已被删除或不可用，请在上方重新选择一个声音。"
+    },
+    "modelMissing": {
+      "title": "需要先准备一个模型",
+      "description": "「{{name}}」还没有下载到本地，需要先准备好才能朗读。现在怎么办？",
+      "descriptionWithSize": "「{{name}}」还没有下载到本地，需要占用约 {{size}} 的磁盘空间。现在怎么办？",
+      "chooseLocal": "换一个已经在本地的模型：",
+      "localPlaceholder": "选择本地已有的模型",
+      "noLocalModel": "本地还没有别的可用模型，只能先下载。",
+      "cancel": "取消",
+      "download": "下载后生成",
+      "useLocal": "用本地模型生成",
+      "downloadFailed": "下载失败"
     }
   },
   "main": {
@@ -773,7 +790,7 @@
     "createVoice": "创建声音",
     "import": {
       "invalidTitle": "文件类型无效",
-      "invalidDescription": "请选择有效的 .voicebox.zip 文件",
+      "invalidDescription": "请选择有效的 .listenar.zip 文件",
       "successTitle": "声音已导入",
       "successDescription": "成功导入声音档案",
       "failedTitle": "导入声音档案失败",
@@ -788,6 +805,7 @@
       "general": "常规",
       "generation": "生成",
       "captures": "捕获",
+      "storage": "存储",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "日志",
@@ -810,10 +828,6 @@
     "general": {
       "docs": {
         "title": "阅读文档"
-      },
-      "discord": {
-        "title": "加入 Discord",
-        "subtitle": "获取帮助 & 分享声音"
       },
       "serverUrl": {
         "title": "服务器 URL",
@@ -885,6 +899,10 @@
         "title": "界面缩放",
         "description": "整体放大或缩小界面文字。快捷键：⌘（macOS）或 Ctrl（Windows）加加号放大，减号缩小，0 键复位。",
         "reset": "复位"
+      },
+      "github": {
+        "title": "源码仓库",
+        "subtitle": "在 GitHub 上反馈与参与"
       }
     },
     "generation": {
@@ -930,6 +948,37 @@
           "title": "面向代理。",
           "body": "REST API 支持按档案控制——给任何 AI 一个您克隆的声音。"
         }
+      }
+    },
+    "storage": {
+      "title": "存储",
+      "description": "用久了，磁盘上会积下一些不再需要的东西：下了一半的模型、没有任何引用的模型文件、应用被强制关闭时没来得及删除的临时目录。",
+      "reclaimable": {
+        "title": "可清理的内容",
+        "description": "共 {{count}} 项没有用处的文件",
+        "empty": "磁盘上很干净，没有需要清理的东西。"
+      },
+      "cleanButton": "清理",
+      "cleaning": "清理中…",
+      "cleanedTitle": "清理完成",
+      "cleanedDescription": "已释放 {{size}} 磁盘空间。",
+      "cleanFailed": "清理失败",
+      "loadFailed": "读取缓存信息失败",
+      "refresh": {
+        "title": "重新检查",
+        "description": "重新扫描磁盘，看看有没有新的垃圾。",
+        "button": "刷新"
+      },
+      "confirm": {
+        "title": "确认清理？",
+        "description": "将删除上面列出的内容，共 {{size}}。已经装好的模型和你的声音、生成记录都不会受影响。",
+        "action": "确认清理"
+      },
+      "categories": {
+        "incomplete_model": "没有下完的模型",
+        "orphan_blob": "没有任何引用的模型文件",
+        "app_temp": "应用临时目录",
+        "app_cache": "应用缓存"
       }
     },
     "captures": {
@@ -1057,6 +1106,21 @@
         "preserveTechnical": {
           "title": "保留技术术语",
           "description": "完全按原样保留代码标识符、命令名称和缩写。在向代码提示词中听写时建议开启。"
+        },
+        "customEndpoint": {
+          "title": "自定义 LLM 接口（高级）",
+          "description": "把精修和人设改写交给任意兼容 OpenAI 的服务——llama.cpp、vLLM、LM Studio、LocalAI、Ollama 的兼容层，或直接用 OpenAI API。留空则使用内置的 Qwen3。",
+          "endpointLabel": "接口地址",
+          "endpointPlaceholder": "http://localhost:8090/v1",
+          "modelLabel": "模型名称",
+          "modelPlaceholder": "模型名称（例如 qwen3-4b）",
+          "apiKeyLabel": "API 密钥",
+          "apiKeyPlaceholder": "API 密钥（可选）",
+          "apiKeyPlaceholderReplace": "输入新密钥即可替换已保存的密钥",
+          "apiKeyConfigured": "已保存",
+          "apiKeyClear": "清除",
+          "statusBuiltin": "使用上面选中的内置 Qwen3 模型。",
+          "statusRemote": "所有精修和人设改写都会发送到 {{endpoint}}。"
         }
       },
       "playback": {
@@ -1106,6 +1170,10 @@
         "windowsCaveat": {
           "title": "Windows 上的提示",
           "body": "当 豆芽儿·聆章 自身或任何以管理员身份运行的应用处于焦点时,快捷键不会触发。我们正在解决这个问题。"
+        },
+        "remote": {
+          "title": "精修在远端运行。",
+          "body": "Whisper 仍在本机转录，但精修后的文本和人设改写会发送到 {{endpoint}}。语音本身始终不离开本机。"
         }
       }
     },
@@ -1130,15 +1198,15 @@
       },
       "defaultVoice": {
         "title": "默认声音",
-        "description": "当代理调用 voicebox_speak 但未指定具体档案、且没有按客户端绑定时使用。",
+        "description": "当代理调用 listenar_speak 但未指定具体档案、且没有按客户端绑定时使用。",
         "label": "默认播放声音",
         "labelHint": "与「捕获」标签页的「播放为」下拉菜单共享——被动播放的统一默认声音。",
         "none": "(无)"
       },
       "bindings": {
         "title": "按代理设置声音",
-        "description": "将特定代理绑定到特定声音,这样不用看也能分辨谁在说话。代理通过 X-Voicebox-Client-Id 请求头(stdio 则用 VOICEBOX_CLIENT_ID 环境变量)来标识自己。",
-        "empty": "暂无绑定。在下方添加一个,然后将您的 MCP 客户端配置为发送匹配的 <code>X-Voicebox-Client-Id</code>。",
+        "description": "将特定代理绑定到特定声音,这样不用看也能分辨谁在说话。代理通过 X-Listenar-Client-Id 请求头(stdio 则用 LISTENAR_CLIENT_ID 环境变量)来标识自己。",
+        "empty": "暂无绑定。在下方添加一个,然后将您的 MCP 客户端配置为发送匹配的 <code>X-Listenar-Client-Id</code>。",
         "lastSeen": "最后活跃 {{when}}",
         "lastSeenTitle": "最后活跃 {{when}}",
         "neverConnected": "从未连接",
@@ -1174,7 +1242,8 @@
         "description": "通过可下载的 CUDA 后端实现 NVIDIA GPU 加速。",
         "downloading": "下载 CUDA 后端中…",
         "downloadingShort": "下载中…",
-        "updating": "更新中…"
+        "updating": "更新中…",
+        "activeTitle": "CUDA 后端已启用"
       },
       "restart": {
         "ready": "服务器重启成功",
@@ -1206,9 +1275,36 @@
         "downloadStart": "启动下载失败",
         "restartFailed": "重启失败",
         "switchCpu": "切换到 CPU 失败",
-        "deleteCuda": "删除 CUDA 后端失败"
+        "deleteCuda": "删除 CUDA 后端失败",
+        "deleteRocm": "删除 ROCm 后端失败"
       },
-      "footer": "豆芽儿·聆章 会自动检测并使用系统上可用的最佳 GPU。在 Apple Silicon Mac 上,MLX 后端通过 Metal Performance Shaders (MPS) 在神经引擎和 GPU 上原生运行,无需额外设置。在 Windows 和 Linux 上,您可以下载可选的 CUDA (NVIDIA) 或 ROCm (AMD) 后端以获得硬件加速推理。Intel XPU 和 DirectML 也通过 PyTorch 获得支持。未检测到 GPU 时,豆芽儿·聆章 会退回到 CPU——所有引擎仍可工作,只是速度较慢。"
+      "footer": "豆芽儿·聆章 会自动检测并使用系统上可用的最佳 GPU。在 Apple Silicon Mac 上,MLX 后端通过 Metal Performance Shaders (MPS) 在神经引擎和 GPU 上原生运行,无需额外设置。在 Windows 和 Linux 上,您可以下载可选的 CUDA (NVIDIA) 或 ROCm (AMD) 后端以获得硬件加速推理。Intel XPU 和 DirectML 也通过 PyTorch 获得支持。未检测到 GPU 时,豆芽儿·聆章 会退回到 CPU——所有引擎仍可工作,只是速度较慢。",
+      "activeBackend": {
+        "description": "当前已启用 GPU 加速。"
+      },
+      "rocm": {
+        "title": "AMD ROCm 后端",
+        "activeTitle": "ROCm 后端已启用",
+        "description": "通过可下载的 ROCm 后端为 AMD 显卡加速。",
+        "downloading": "正在下载 ROCm 后端…",
+        "downloadingShort": "下载中…",
+        "updating": "更新中…"
+      },
+      "downloadRocm": {
+        "title": "下载 AMD ROCm 后端",
+        "description": "下载约 2-3 GB。需要支持 ROCm 的 AMD Radeon 显卡。",
+        "button": "下载"
+      },
+      "switchToRocm": {
+        "title": "切换到 ROCm 后端",
+        "description": "ROCm 后端已下载就绪，重启后生效。",
+        "button": "重启"
+      },
+      "removeRocm": {
+        "title": "移除 ROCm 后端",
+        "description": "删除已下载的 ROCm 程序以释放磁盘空间。",
+        "button": "移除"
+      }
     },
     "logs": {
       "title": "服务器日志",
@@ -1225,7 +1321,10 @@
       "showMore": "展开"
     },
     "about": {
-      "tagline": "开源语音合成工具。克隆声音、生成语音、应用效果、构建语音驱动的应用——全部在您的本地机器上运行。",
+      "name": "豆芽儿·聆章",
+      "nameSecondary": "Douyaer · Listenar",
+      "nameShort": "聆章",
+      "tagline": "开源的本地语音工作台。克隆声音、朗读文档、翻译后再朗读，让 AI 助手用你的声音说话——全部在你的机器上离线完成。",
       "createdBy": "创建者",
       "creator": "曦哥",
       "versionUnknown": "版本未知",
@@ -1247,6 +1346,18 @@
           "title": "文档朗读",
           "description": "导入 PDF、Word、EPUB 等文档，自动分句逐段朗读。"
         },
+        "translate": {
+          "title": "翻译后朗读",
+          "description": "自动认出原文是什么语言，挑一个已经装好的模型翻译，再用你要的语言读出来。"
+        },
+        "engines": {
+          "title": "多引擎多语言",
+          "description": "8 种 TTS 引擎、23 种语言。模型按需下载，没下载时会先问你要不要。"
+        },
+        "storage": {
+          "title": "存储清理",
+          "description": "一键清掉没下完的模型和残留的临时目录，把磁盘空间还回来。"
+        },
         "transcribe": {
           "title": "语音转文字",
           "description": "本地转录录音，把语音变成可编辑的文本。"
@@ -1263,7 +1374,7 @@
         "generations": "条历史",
         "partial": "部分数据未能读取，后端可能尚未启动。"
       },
-      "basedOn": "基于开源项目 Voicebox 二次开发"
+      "offlineNote": "模型、音频、转录全程留在本机，不上传任何数据。"
     }
   },
   "models": {
@@ -1437,6 +1548,7 @@
     "source": "源语言",
     "target": "目标语言",
     "autoDetect": "自动识别",
+    "autoDetected": "{{language}}（自动）",
     "apply": "翻译",
     "retranslate": "重新翻译",
     "clear": "取消翻译",
@@ -1465,6 +1577,7 @@
     "modelsHint": "翻译用的模型。Qwen3 与上面的「语言模型」共用同一份权重，只下载一次。",
     "multilingual": "多语言模型",
     "singlePair": "单一语言对模型（Marian）",
-    "noPair": "这一对语言没有单独的小模型，请用上面的多语言模型。"
+    "noPair": "这一对语言没有单独的小模型，请用上面的多语言模型。",
+    "noModel": "没有可用的翻译模型"
   }
 }

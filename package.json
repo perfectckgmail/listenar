@@ -1,5 +1,5 @@
 {
-  "name": "voicebox",
+  "name": "listenar",
   "version": "0.6.1",
   "private": true,
   "workspaces": [
@@ -16,7 +16,7 @@
     "build:web": "cd web && bun run build",
     "build:release": "./scripts/prepare-release.sh",
     "generate:api": "./scripts/generate-api.sh",
-    "generate:keys": "cd tauri && bun tauri signer generate -w ~/.tauri/voicebox.key",
+    "generate:keys": "cd tauri && bun tauri signer generate -w ~/.tauri/listenar.key",
     "build:server": "./scripts/build-server.sh",
     "update:icons": "./scripts/update-icons.sh",
     "convert:assets": "./scripts/convert-assets.sh",

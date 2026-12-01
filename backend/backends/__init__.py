@@ -488,7 +488,7 @@ def _get_non_qwen_tts_configs() -> list[ModelConfig]:
             size_mb=3300,
             supports_instruct=True,
             # OmniVoice covers 600+ languages; these are the ones already in
-            # Voicebox's language enum. Widening that enum is a separate change
+            # Listenar's language enum. Widening that enum is a separate change
             # that touches the API contract and the frontend.
             languages=[
                 "zh",
@@ -735,7 +735,7 @@ async def track_model_download(config: ModelConfig, load, *, force: bool = False
     disk and verified.
 
     A model that looked cached but has no verified record (downloaded by an
-    older Voicebox, possibly partially) gets one online retry if the load
+    older Listenar, possibly partially) gets one online retry if the load
     fails with a file or network error (OSError) and left nothing resident,
     so missing files are fetched instead of failing offline forever.
     """

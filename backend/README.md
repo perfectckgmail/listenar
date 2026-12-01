@@ -111,14 +111,14 @@ curl http://localhost:17493/generate/{id}/status
 
 ```
 {data_dir}/
-  voicebox.db             # SQLite database
+  listenar.db             # SQLite database
   profiles/{id}/          # Voice samples per profile
   generations/            # Generated audio files
   cache/                  # Voice prompt cache (memory + disk)
   backends/               # Downloaded CUDA binary (if applicable)
 ```
 
-Default location is the OS-specific app data directory. Override with `--data-dir` or the `VOICEBOX_DATA_DIR` environment variable.
+Default location is the OS-specific app data directory. Override with `--data-dir` or the `LISTENAR_DATA_DIR` environment variable.
 
 ## Code quality
 

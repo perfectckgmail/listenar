@@ -134,7 +134,7 @@ export const useUIStore = create<UIStore>()(
       setUiScale: (scale: number) => set({ uiScale: clampUiScale(scale) }),
     }),
     {
-      name: 'voicebox-ui',
+      name: 'listenar-ui',
       partialize: (state) => ({
         selectedProfileId: state.selectedProfileId,
         theme: state.theme,

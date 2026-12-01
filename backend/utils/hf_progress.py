@@ -62,7 +62,7 @@ def _is_tqdm_class(attr: object) -> bool:
     Returns:
         True when the attribute is a tqdm class the tracker may replace.
     """
-    if getattr(attr, "_voicebox_tracked", False):
+    if getattr(attr, "_listenar_tracked", False):
         return False
 
     base_class, auto_class = _pristine_tqdm_classes()
@@ -150,7 +150,7 @@ class HFProgressTracker:
         class TrackedTqdm(original_tqdm):
             """A tqdm subclass that reports progress to our tracker."""
 
-            _voicebox_tracked = True
+            _listenar_tracked = True
 
             def __init__(self, *args, **kwargs):
                 # Extract filename from desc before passing to parent

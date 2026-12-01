@@ -20,7 +20,7 @@ import { router } from '@/router';
 import { useLogStore } from '@/stores/logStore';
 import {
   getDefaultServerUrl,
-  isLoopbackVoiceboxServerUrl,
+  isLoopbackListenarServerUrl,
   useServerStore,
 } from '@/stores/serverStore';
 
@@ -30,10 +30,10 @@ function isDictateView(): boolean {
 }
 
 /**
- * Validate that a health response has the expected Voicebox-specific shape.
+ * Validate that a health response has the expected Listenar-specific shape.
  * Prevents misidentifying an unrelated service on the same port.
  */
-function isVoiceboxHealthResponse(health: HealthResponse): boolean {
+function isListenarHealthResponse(health: HealthResponse): boolean {
   return (
     health?.status === 'healthy' &&
     typeof health.model_loaded === 'boolean' &&
@@ -94,10 +94,17 @@ function App() {
 
 function MainApp() {
   const platform = usePlatform();
+  const { t } = useTranslation();
   const [serverReady, setServerReady] = useState(false);
   const [startupError, setStartupError] = useState<string | null>(null);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const serverStartingRef = useRef(false);
+
+  // The tab carries the name of the app in the language of the reader.  The
+  // translator is rebound on every language change, so it is enough to watch.
+  useEffect(() => {
+    document.title = t('settings.about.name');
+  }, [t]);
 
   // Automatically check for app updates on startup and show toast notifications
   useAutoUpdater({ checkOnMount: true, showToast: true });
@@ -146,7 +153,7 @@ function MainApp() {
     if (!platform.metadata.isTauri) {
       const serverUrl = getDefaultServerUrl();
       const currentServerUrl = useServerStore.getState().serverUrl;
-      if (currentServerUrl !== serverUrl && isLoopbackVoiceboxServerUrl(currentServerUrl)) {
+      if (currentServerUrl !== serverUrl && isLoopbackListenarServerUrl(currentServerUrl)) {
         useServerStore.getState().setServerUrl(serverUrl);
       }
       setServerReady(true); // Web assumes server is running
@@ -165,7 +172,7 @@ function MainApp() {
       console.log('Dev mode: Skipping auto-start of server (run it separately)');
       setServerReady(true); // Mark as ready so UI doesn't show loading screen
       // Mark that server was not started by app (so we don't try to stop it on close)
-      window.__voiceboxServerStartedByApp = false;
+      window.__listenarServerStartedByApp = false;
       return;
     }
 
@@ -187,12 +194,12 @@ function MainApp() {
         useServerStore.getState().setServerUrl(serverUrl);
         setServerReady(true);
         // Mark that we started the server (so we know to stop it on close)
-        window.__voiceboxServerStartedByApp = true;
+        window.__listenarServerStartedByApp = true;
       })
       .catch((error) => {
         console.error('Failed to auto-start server:', error);
         serverStartingRef.current = false;
-        window.__voiceboxServerStartedByApp = false;
+        window.__listenarServerStartedByApp = false;
 
         // Only fall back to health-check polling when the error indicates the
         // port is occupied (likely an external server). For real failures
@@ -206,17 +213,17 @@ function MainApp() {
 
         // Fall back to polling: the server may already be running externally
         // (e.g. started via python/uvicorn/Docker). Poll the health endpoint
-        // until it responds with a valid Voicebox payload, then transition to
+        // until it responds with a valid Listenar payload, then transition to
         // the main UI.
         console.log('Falling back to health-check polling...');
         const pollInterval = setInterval(async () => {
           try {
             const health = await apiClient.getHealth();
-            if (!isVoiceboxHealthResponse(health)) {
-              console.log('Health response is not from a Voicebox server, keep polling...');
+            if (!isListenarHealthResponse(health)) {
+              console.log('Health response is not from a Listenar server, keep polling...');
               return;
             }
-            console.log('External Voicebox server detected via health check');
+            console.log('External Listenar server detected via health check');
             clearInterval(pollInterval);
             setServerReady(true);
           } catch {

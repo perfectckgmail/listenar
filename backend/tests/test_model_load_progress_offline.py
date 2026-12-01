@@ -1,5 +1,5 @@
 """
-Regression test for voicebox #434 (infinite HF retry loop on a cached model).
+Regression test for listenar #434 (infinite HF retry loop on a cached model).
 
 ``model_load_progress`` is the single context manager every backend's
 ``_load_model_sync`` uses around its ``from_pretrained()`` call. It already

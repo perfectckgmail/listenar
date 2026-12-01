@@ -40,7 +40,7 @@ def fake_tar_gz():
     buf = BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
         data = b"fake binary content"
-        info = tarfile.TarInfo(name="voicebox-server-rocm.exe")
+        info = tarfile.TarInfo(name="listenar-server-rocm.exe")
         info.size = len(data)
         tar.addfile(info, BytesIO(data))
     buf.seek(0)
@@ -139,8 +139,8 @@ async def test_download_rocm_binary_progress_reporting(mock_backends_dir, fake_t
     # Pin the platform token so this exercises the exact production URL contract
     # rather than whatever server_asset_platform() happens to return on the host.
     plat = "linux-x86_64"
-    base = "https://github.com/jamiepine/voicebox/releases/download/v0.2.3"
-    server_name = f"voicebox-server-rocm-{plat}.tar.gz"
+    base = "https://github.com/jamiepine/listenar/releases/download/v0.2.3"
+    server_name = f"listenar-server-rocm-{plat}.tar.gz"
     libs_name = f"rocm-libs-{plat}-{rocm.ROCM_LIBS_VERSION}.tar.gz"
     responses = {
         f"{base}/{server_name}": FakeResponse(
@@ -169,7 +169,7 @@ async def test_download_rocm_binary_progress_reporting(mock_backends_dir, fake_t
 
     # Verify extraction
     rocm_dir = rocm.get_rocm_dir()
-    assert (rocm_dir / "voicebox-server-rocm.exe").exists()
+    assert (rocm_dir / "listenar-server-rocm.exe").exists()
 
     # Verify manifest written
     manifest_path = rocm.get_rocm_libs_manifest_path()
@@ -186,13 +186,13 @@ async def test_download_rocm_binary_progress_reporting(mock_backends_dir, fake_t
 
 @pytest.mark.asyncio
 async def test_is_rocm_active(mock_backends_dir, monkeypatch):
-    monkeypatch.setenv("VOICEBOX_BACKEND_VARIANT", "rocm")
+    monkeypatch.setenv("LISTENAR_BACKEND_VARIANT", "rocm")
     assert rocm.is_rocm_active() is True
 
-    monkeypatch.setenv("VOICEBOX_BACKEND_VARIANT", "cpu")
+    monkeypatch.setenv("LISTENAR_BACKEND_VARIANT", "cpu")
     assert rocm.is_rocm_active() is False
 
-    monkeypatch.delenv("VOICEBOX_BACKEND_VARIANT", raising=False)
+    monkeypatch.delenv("LISTENAR_BACKEND_VARIANT", raising=False)
     assert rocm.is_rocm_active() is False
 
 

@@ -10,7 +10,7 @@ URL works fine.
 The shim re-issues the metadata request and follows the redirect itself, so
 the request stays on the mirror.  It is enabled automatically when
 ``HF_ENDPOINT`` points at a mirror (any host other than ``huggingface.co``)
-and can be forced with ``VOICEBOX_HF_FOLLOW_REDIRECTS=1``.
+and can be forced with ``LISTENAR_HF_FOLLOW_REDIRECTS=1``.
 
 The request goes out through urllib3, the same HTTP stack the Hub library
 itself uses: a mirror treats a client that sends an ``Accept`` header
@@ -45,7 +45,7 @@ REQUEST_TIMEOUT = 30.0
 
 def _should_enable() -> bool:
     """Whether the shim applies to this environment."""
-    forced = os.environ.get("VOICEBOX_HF_FOLLOW_REDIRECTS")
+    forced = os.environ.get("LISTENAR_HF_FOLLOW_REDIRECTS")
     if forced is not None:
         return forced.strip().lower() in ("1", "true", "yes", "on")
 
@@ -62,7 +62,7 @@ def _mirror_endpoint() -> str:
         The mirror's base URL, or an empty string when the official Hub is
         in use.
     """
-    endpoint = os.environ.get("VOICEBOX_HF_ENDPOINT", "").strip() or os.environ.get("HF_ENDPOINT", "").strip()
+    endpoint = os.environ.get("LISTENAR_HF_ENDPOINT", "").strip() or os.environ.get("HF_ENDPOINT", "").strip()
     if endpoint and "huggingface.co" not in endpoint:
         return endpoint.rstrip("/")
     return ""
@@ -262,7 +262,7 @@ def _original_metadata_function():
     """The unpatched metadata reader, kept for its signature."""
     from huggingface_hub import file_download
 
-    return getattr(file_download, "_voicebox_original_metadata", file_download.get_hf_file_metadata)
+    return getattr(file_download, "_listenar_original_metadata", file_download.get_hf_file_metadata)
 
 
 def _official_reachable(timeout: float) -> bool:
@@ -302,13 +302,13 @@ def resolve_endpoint(probe_timeout: float = 3.0) -> str:
     not answer — the machine that can reach the official host keeps using
     it, so this costs overseas users nothing.
 
-    An explicit ``VOICEBOX_HF_ENDPOINT`` or ``HF_ENDPOINT`` always wins: the
+    An explicit ``LISTENAR_HF_ENDPOINT`` or ``HF_ENDPOINT`` always wins: the
     user picked it on purpose.
 
     Returns:
         The endpoint that model downloads will use.
     """
-    explicit = os.environ.get("VOICEBOX_HF_ENDPOINT", "").strip()
+    explicit = os.environ.get("LISTENAR_HF_ENDPOINT", "").strip()
     if explicit:
         return explicit.rstrip("/")
 
@@ -316,7 +316,7 @@ def resolve_endpoint(probe_timeout: float = 3.0) -> str:
     if current:
         return current.rstrip("/")
 
-    if os.environ.get("VOICEBOX_HF_PROBE", "").strip().lower() in ("0", "false", "no", "off"):
+    if os.environ.get("LISTENAR_HF_PROBE", "").strip().lower() in ("0", "false", "no", "off"):
         return OFFICIAL_ENDPOINT
 
     if _official_reachable(probe_timeout):
@@ -371,14 +371,14 @@ def enable_redirect_following() -> bool:
     except ImportError:
         return False
 
-    if getattr(file_download, "_voicebox_redirect_patched", False):
+    if getattr(file_download, "_listenar_redirect_patched", False):
         _PATCHED = True
         return True
 
     original = file_download.get_hf_file_metadata
-    file_download._voicebox_original_metadata = original
+    file_download._listenar_original_metadata = original
     file_download.get_hf_file_metadata = _patched_metadata_reader(original)
-    file_download._voicebox_redirect_patched = True
+    file_download._listenar_redirect_patched = True
     _PATCHED = True
     logger.info("Enabled Hugging Face mirror redirect handling")
     return True

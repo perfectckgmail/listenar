@@ -166,7 +166,7 @@ export function useExportProfile() {
       // Get profile name for filename
       const profile = await apiClient.getProfile(profileId);
       const safeName = profile.name.replace(/[^a-z0-9]/gi, '-').toLowerCase();
-      const filename = `profile-${safeName}.voicebox.zip`;
+      const filename = `profile-${safeName}.listenar.zip`;
 
       await platform.filesystem.saveFile(filename, blob, [
         {

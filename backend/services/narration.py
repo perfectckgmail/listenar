@@ -35,7 +35,7 @@ class LoopLocalLock:
 
     def __init__(self) -> None:
         self._locks: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
-        self._held: contextvars.ContextVar = contextvars.ContextVar("voicebox_narration_lock", default=None)
+        self._held: contextvars.ContextVar = contextvars.ContextVar("listenar_narration_lock", default=None)
 
     def _lock_for_current_loop(self) -> asyncio.Lock:
         """Return the lock of the loop that is running right now."""

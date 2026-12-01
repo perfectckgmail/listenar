@@ -91,6 +91,8 @@ export interface GenerationRequest {
   crossfade_ms?: number;
   normalize?: boolean;
   effects_chain?: EffectConfig[];
+  /** The language the text was written in when it was translated first. */
+  translated_from?: string;
 }
 
 export interface GenerationVersionResponse {
@@ -118,6 +120,10 @@ export interface GenerationResponse {
   status: 'loading_model' | 'generating' | 'completed' | 'failed';
   error?: string;
   is_favorited?: boolean;
+  /** Where the text came from — "translated" for a text that was translated first. */
+  source?: string;
+  /** The language the text was written in when it was translated first. */
+  translated_from?: string;
   created_at: string;
   versions?: GenerationVersionResponse[];
   active_version_id?: string;
@@ -312,7 +318,7 @@ export interface HealthResponse {
   backend_type?: string;
   backend_variant?: string; // "cpu", "cuda", or "rocm"
   supports_rocm?: boolean; // AMD GPU on Windows or Linux (/dev/kfd) — the ROCm backend is applicable
-  cloud_enabled?: boolean; // VOICEBOX_CLOUD_ENABLED on the backend — show the Cloud section
+  cloud_enabled?: boolean; // LISTENAR_CLOUD_ENABLED on the backend — show the Cloud section
 }
 
 export interface CudaDownloadProgress {
@@ -396,6 +402,25 @@ export interface HuggingFaceModelInfo {
 
 export interface ModelStatusListResponse {
   models: ModelStatus[];
+}
+
+export interface CacheItem {
+  /** One pile of files that can be reclaimed. */
+  category: string;
+  name: string;
+  path: string;
+  size_mb: number;
+}
+
+export interface CacheUsageResponse {
+  items: CacheItem[];
+  total_mb: number;
+}
+
+export interface CacheCleanupResponse {
+  items: CacheItem[];
+  freed_mb: number;
+  removed: number;
 }
 
 export interface ModelDownloadRequest {

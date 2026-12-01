@@ -11,10 +11,10 @@ To run them, boot any OpenAI-compatible server (llama.cpp,
 vLLM, LM Studio, LocalAI, ALICE-LLM's ``server`` binary, or the OpenAI
 API itself), then:
 
-    export VOICEBOX_TEST_OPENAI_COMPAT_URL=http://localhost:8090/v1
-    export VOICEBOX_TEST_OPENAI_COMPAT_MODEL=<the model the server serves>
+    export LISTENAR_TEST_OPENAI_COMPAT_URL=http://localhost:8090/v1
+    export LISTENAR_TEST_OPENAI_COMPAT_MODEL=<the model the server serves>
     # optional if the endpoint requires bearer auth
-    export VOICEBOX_TEST_OPENAI_COMPAT_API_KEY=<token>
+    export LISTENAR_TEST_OPENAI_COMPAT_API_KEY=<token>
     pytest backend/tests/test_openai_compat_integration.py -v
 """
 
@@ -32,9 +32,9 @@ from backend.backends import (
 from backend.backends.openai_compat_backend import OpenAICompatLLMBackend
 
 
-ENDPOINT_ENV = "VOICEBOX_TEST_OPENAI_COMPAT_URL"
-MODEL_ENV = "VOICEBOX_TEST_OPENAI_COMPAT_MODEL"
-API_KEY_ENV = "VOICEBOX_TEST_OPENAI_COMPAT_API_KEY"
+ENDPOINT_ENV = "LISTENAR_TEST_OPENAI_COMPAT_URL"
+MODEL_ENV = "LISTENAR_TEST_OPENAI_COMPAT_MODEL"
+API_KEY_ENV = "LISTENAR_TEST_OPENAI_COMPAT_API_KEY"
 
 
 def _endpoint() -> str | None:

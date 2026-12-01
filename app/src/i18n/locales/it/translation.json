@@ -745,7 +745,7 @@
     "createVoice": "Crea voce",
     "import": {
       "invalidTitle": "Tipo di file non valido",
-      "invalidDescription": "Seleziona un file .voicebox.zip valido",
+      "invalidDescription": "Seleziona un file .listenar.zip valido",
       "successTitle": "Profilo importato",
       "successDescription": "Profilo vocale importato con successo",
       "failedTitle": "Impossibile importare il profilo",
@@ -782,10 +782,6 @@
     "general": {
       "docs": {
         "title": "Leggi la documentazione"
-      },
-      "discord": {
-        "title": "Unisciti a Discord",
-        "subtitle": "Ricevi aiuto e condividi le voci"
       },
       "serverUrl": {
         "title": "URL del server",
@@ -1075,15 +1071,15 @@
       },
       "defaultVoice": {
         "title": "Voce predefinita",
-        "description": "Utilizzata quando un agente chiama voicebox_speak senza specificare un profilo e non ha un'associazione per singolo client.",
+        "description": "Utilizzata quando un agente chiama listenar_speak senza specificare un profilo e non ha un'associazione per singolo client.",
         "label": "Voce di riproduzione predefinita",
         "labelHint": "Condivisa con il menu a discesa 'Riproduci come voce' della scheda Acquisizioni — una sola voce predefinita per la riproduzione passiva.",
         "none": "(nessuna)"
       },
       "bindings": {
         "title": "Voce per singolo agente",
-        "description": "Associa agenti specifici a voci specifiche, in modo da poter capire chi sta parlando senza guardare lo schermo. L'agente si identifica tramite l'intestazione X-Voicebox-Client-Id (o la variabile d'ambiente VOICEBOX_CLIENT_ID per stdio).",
-        "empty": "Ancora nessuna associazione. Aggiungine una qui sotto, quindi configura il tuo client MCP per inviare il corrispondente <code>X-Voicebox-Client-Id</code>.",
+        "description": "Associa agenti specifici a voci specifiche, in modo da poter capire chi sta parlando senza guardare lo schermo. L'agente si identifica tramite l'intestazione X-Listenar-Client-Id (o la variabile d'ambiente LISTENAR_CLIENT_ID per stdio).",
+        "empty": "Ancora nessuna associazione. Aggiungine una qui sotto, quindi configura il tuo client MCP per inviare il corrispondente <code>X-Listenar-Client-Id</code>.",
         "lastSeen": "ultimo rilevamento {{when}}",
         "lastSeenTitle": "Ultimo rilevamento {{when}}",
         "neverConnected": "mai connesso",

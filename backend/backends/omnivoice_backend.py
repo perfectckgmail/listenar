@@ -13,7 +13,7 @@ the UI and must never be a default.
 Two things set this engine apart from the rest of the roster:
 
   - It needs ``transformers.HiggsAudioV2TokenizerModel`` as its audio codec,
-    which only exists in transformers >= 5.3 while Voicebox is pinned to
+    which only exists in transformers >= 5.3 while Listenar is pinned to
     <= 4.57.6. ``backend/utils/transformers5_compat.py`` grafts a vendored
     copy onto the transformers namespace; it must run before ``omnivoice`` is
     imported.
@@ -21,7 +21,7 @@ Two things set this engine apart from the rest of the roster:
     pitch, whisper, English accent, Chinese dialect), not the free-form prose
     Qwen CustomVoice accepts. Anything outside it raises upstream.
 
-Languages: the 22 codes Voicebox already knows that OmniVoice also covers,
+Languages: the 22 codes Listenar already knows that OmniVoice also covers,
 plus Arabic via the ISO 639-3 code ``arb``. OmniVoice supports far more, but
 exposing them means widening the language enum across the API and frontend.
 """
@@ -49,7 +49,7 @@ logger = logging.getLogger(__name__)
 
 OMNIVOICE_HF_REPO = "k2-fsa/OmniVoice"
 
-# OmniVoice speaks ISO 639-3. Most of Voicebox's two-letter codes are valid
+# OmniVoice speaks ISO 639-3. Most of Listenar's two-letter codes are valid
 # 639-3 codes too and pass straight through; Arabic is the exception, because
 # OmniVoice enumerates the individual varieties rather than the "ar"
 # macrolanguage. "arb" is Modern Standard Arabic.
@@ -199,7 +199,7 @@ class OmniVoiceBackend:
         """Load OmniVoice's Whisper for auto-transcribing a reference clip.
 
         Only needed when a profile carries no reference text. The default is
-        openai/whisper-large-v3-turbo, the same repo behind Voicebox's own
+        openai/whisper-large-v3-turbo, the same repo behind Listenar's own
         "turbo" STT model, so it is often already in the HF cache.
         """
         if self._asr_loaded:
@@ -290,7 +290,7 @@ class OmniVoiceBackend:
             text: Text to synthesize.
             voice_prompt: Dict produced by create_voice_prompt(). Empty or
                 missing tokens fall back to voice design / auto voice.
-            language: Voicebox two-letter code, translated to ISO 639-3.
+            language: Listenar two-letter code, translated to ISO 639-3.
             seed: Random seed for reproducibility.
             instruct: Voice design attributes, comma-separated — e.g.
                 "female, low pitch, british accent". This is a closed

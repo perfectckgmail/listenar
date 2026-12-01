@@ -1,4 +1,14 @@
-import { AudioWaveform, BookOpen, FileAudio, Mic, Plug, SlidersHorizontal } from 'lucide-react';
+import {
+  AudioWaveform,
+  BookOpen,
+  Cpu,
+  FileAudio,
+  HardDrive,
+  Languages,
+  Mic,
+  Plug,
+  SlidersHorizontal,
+} from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,9 +21,12 @@ import { usePlatform } from '@/platform/PlatformContext';
 const FEATURES = [
   { icon: Mic, key: 'cloneVoice' },
   { icon: AudioWaveform, key: 'generateSpeech' },
-  { icon: SlidersHorizontal, key: 'applyEffects' },
+  { icon: Languages, key: 'translate' },
   { icon: BookOpen, key: 'readDocuments' },
   { icon: FileAudio, key: 'transcribe' },
+  { icon: SlidersHorizontal, key: 'applyEffects' },
+  { icon: Cpu, key: 'engines' },
+  { icon: HardDrive, key: 'storage' },
   { icon: Plug, key: 'mcp' },
 ] as const;
 
@@ -85,9 +98,17 @@ export function AboutPage() {
           <div className="w-full shrink-0 space-y-6 lg:w-[320px]">
             <FadeIn delay={0}>
               <div className="flex flex-col items-center gap-4 text-center lg:items-start lg:text-left">
-                <img src={douyaerWordmark} alt="豆芽儿·聆章" className="w-52 object-contain" />
+                <img
+                  src={douyaerWordmark}
+                  alt={t('settings.about.name')}
+                  className="w-52 object-contain"
+                />
 
-                <h1 className="sr-only">豆芽儿·聆章</h1>
+                <h1 className="sr-only">{t('settings.about.name')}</h1>
+
+                <p className="-mt-2 text-sm font-medium tracking-wide text-muted-foreground">
+                  {t('settings.about.nameSecondary')}
+                </p>
 
                 <p className="text-sm leading-relaxed text-muted-foreground">{t('settings.about.tagline')}</p>
 
@@ -139,7 +160,7 @@ export function AboutPage() {
             </FadeIn>
 
             <FadeIn delay={320}>
-              <p className="text-xs text-muted-foreground/60">{t('settings.about.basedOn')}</p>
+              <p className="text-xs text-muted-foreground/60">{t('settings.about.offlineNote')}</p>
             </FadeIn>
           </div>
         </div>

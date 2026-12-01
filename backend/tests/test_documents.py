@@ -12,7 +12,7 @@ from backend.services import documents, snippets
 
 MARKDOWN = """# 设计说明
 
-Voicebox 是一种本地语音合成工具。它完全离线运行。
+Listenar 是一种本地语音合成工具。它完全离线运行。
 
 ## 合成管线
 

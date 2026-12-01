@@ -110,7 +110,7 @@ def is_model_cached(
 # Documented escape hatch (docs/content/docs/overview/gpu-acceleration.mdx):
 # users whose GPU has no compiled kernels in the bundled PyTorch set this to run
 # on CPU instead of crashing at generation time.
-FORCE_CPU_ENV_VAR = "VOICEBOX_FORCE_CPU"
+FORCE_CPU_ENV_VAR = "LISTENAR_FORCE_CPU"
 FORCE_CPU_ENABLED_VALUE = "1"
 
 
@@ -130,7 +130,7 @@ def get_torch_device(
         allow_mps: Allow MPS (Apple Silicon). If False, MPS falls back to CPU.
         force_cpu_on_mac: Force CPU on macOS regardless of GPU availability.
 
-    The VOICEBOX_FORCE_CPU override wins over every other candidate, and is
+    The LISTENAR_FORCE_CPU override wins over every other candidate, and is
     resolved before torch is imported so it still works when the installed
     build is the reason CPU is wanted.
     """

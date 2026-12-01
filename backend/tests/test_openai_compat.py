@@ -2,7 +2,7 @@
 
 The routes are mounted on a bare FastAPI app and driven through the official
 ``openai`` Python SDK over an in-process ASGI transport, so the tests prove a
-stock OpenAI client works against Voicebox with only the base URL changed.
+stock OpenAI client works against Listenar with only the base URL changed.
 Synthesis is stubbed with a sine wave; model loading and cache checks are
 no-ops.
 """
@@ -97,7 +97,7 @@ def client(app):
     """Official openai SDK client pointed at the in-process app."""
     transport = httpx.ASGITransport(app=app)
     return AsyncOpenAI(
-        base_url="http://voicebox.test/v1",
+        base_url="http://listenar.test/v1",
         api_key="not-used",
         http_client=httpx.AsyncClient(transport=transport),
     )
@@ -105,7 +105,7 @@ def client(app):
 
 @pytest.fixture
 def raw_client(app):
-    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://voicebox.test")
+    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://listenar.test")
 
 
 # ─── /v1/models ───────────────────────────────────────────────────────────
@@ -117,7 +117,7 @@ async def test_models_list_includes_aliases_engines_and_variants(client):
     assert {"tts-1", "tts-1-hd", "gpt-4o-mini-tts"} <= ids
     assert {"qwen", "chatterbox", "kokoro"} <= ids
     assert "qwen-tts-0.6B" in ids
-    assert all(m.object == "model" and m.owned_by == "voicebox" for m in models.data)
+    assert all(m.object == "model" and m.owned_by == "listenar" for m in models.data)
 
 
 async def test_models_retrieve_known_and_unknown(client):
@@ -146,7 +146,7 @@ async def test_speech_wav_default_with_openai_alias_uses_profile_engine(client, 
     assert calls["voice_prompt_engine"] == "qwen"
 
 
-async def test_speech_model_is_a_voicebox_engine(client, app):
+async def test_speech_model_is_a_listenar_engine(client, app):
     await client.audio.speech.create(model="chatterbox", voice="Morgan", input="Hi")
     assert app.state.calls["load"] == ("chatterbox", "default")
 
@@ -202,7 +202,7 @@ async def test_speech_without_voice_uses_client_binding(raw_client, app):
     response = await raw_client.post(
         "/v1/audio/speech",
         json={"model": "tts-1", "input": "Hi"},
-        headers={"X-Voicebox-Client-Id": "bound-agent"},
+        headers={"X-Listenar-Client-Id": "bound-agent"},
     )
     assert response.status_code == 200
     assert app.state.calls["voice"] is None

@@ -124,10 +124,10 @@ jobs:
           mkdir -p ../tauri/src-tauri/binaries
 
           # Copy with platform suffix
-          cp dist/voicebox-server.exe ../tauri/src-tauri/binaries/voicebox-server-${PLATFORM}.exe
-          cp dist/voicebox-mcp.exe ../tauri/src-tauri/binaries/voicebox-mcp-${PLATFORM}.exe
-          echo "Built voicebox-server-${PLATFORM}.exe"
-          echo "Built voicebox-mcp-${PLATFORM}.exe"
+          cp dist/listenar-server.exe ../tauri/src-tauri/binaries/listenar-server-${PLATFORM}.exe
+          cp dist/listenar-mcp.exe ../tauri/src-tauri/binaries/listenar-mcp-${PLATFORM}.exe
+          echo "Built listenar-server-${PLATFORM}.exe"
+          echo "Built listenar-mcp-${PLATFORM}.exe"
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -226,7 +226,7 @@ jobs:
         with:
           projectPath: tauri
           tagName: v__VERSION__
-          releaseName: "voicebox v__VERSION__"
+          releaseName: "listenar v__VERSION__"
           releaseBody: ${{ steps.changelog.outputs.notes }}
           releaseDraft: true
           prerelease: false
@@ -320,7 +320,7 @@ jobs:
         shell: bash
         run: |
           python scripts/package_cuda.py \
-            backend/dist/voicebox-server-cuda/ \
+            backend/dist/listenar-server-cuda/ \
             --output release-assets/ \
             --platform windows-x86_64 \
             --cuda-libs-version cu128-v1 \
@@ -331,8 +331,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            release-assets/voicebox-server-cuda-windows-x86_64.tar.gz
-            release-assets/voicebox-server-cuda-windows-x86_64.tar.gz.sha256
+            release-assets/listenar-server-cuda-windows-x86_64.tar.gz
+            release-assets/listenar-server-cuda-windows-x86_64.tar.gz.sha256
             release-assets/cuda-libs-windows-x86_64-cu128-v1.tar.gz
             release-assets/cuda-libs-windows-x86_64-cu128-v1.tar.gz.sha256
             release-assets/cuda-libs.json
@@ -343,8 +343,8 @@ jobs:
       - name: Upload onedir as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: voicebox-server-cuda-windows
-          path: backend/dist/voicebox-server-cuda/
+          name: listenar-server-cuda-windows
+          path: backend/dist/listenar-server-cuda/
           retention-days: 7
 
   build-gpu-linux:
@@ -416,7 +416,7 @@ jobs:
       - name: Package into server core + GPU libs archives
         run: |
           python scripts/package_${{ matrix.backend }}.py \
-            backend/dist/voicebox-server-${{ matrix.backend }}/ \
+            backend/dist/listenar-server-${{ matrix.backend }}/ \
             --output release-assets/ \
             --platform linux-x86_64 \
             --${{ matrix.backend }}-libs-version ${{ matrix.libs_version }} \
@@ -427,8 +427,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            release-assets/voicebox-server-${{ matrix.backend }}-linux-x86_64.tar.gz
-            release-assets/voicebox-server-${{ matrix.backend }}-linux-x86_64.tar.gz.sha256
+            release-assets/listenar-server-${{ matrix.backend }}-linux-x86_64.tar.gz
+            release-assets/listenar-server-${{ matrix.backend }}-linux-x86_64.tar.gz.sha256
             release-assets/${{ matrix.backend }}-libs-linux-x86_64-${{ matrix.libs_version }}.tar.gz
             release-assets/${{ matrix.backend }}-libs-linux-x86_64-${{ matrix.libs_version }}.tar.gz.sha256
           draft: true
@@ -471,7 +471,7 @@ jobs:
         shell: bash
         run: |
           python scripts/package_rocm.py \
-            backend/dist/voicebox-server-rocm/ \
+            backend/dist/listenar-server-rocm/ \
             --output release-assets/ \
             --platform windows-x86_64 \
             --rocm-libs-version rocm7.2-v1 \
@@ -482,8 +482,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            release-assets/voicebox-server-rocm-windows-x86_64.tar.gz
-            release-assets/voicebox-server-rocm-windows-x86_64.tar.gz.sha256
+            release-assets/listenar-server-rocm-windows-x86_64.tar.gz
+            release-assets/listenar-server-rocm-windows-x86_64.tar.gz.sha256
             release-assets/rocm-libs-windows-x86_64-rocm7.2-v1.tar.gz
             release-assets/rocm-libs-windows-x86_64-rocm7.2-v1.tar.gz.sha256
             release-assets/rocm-libs.json
@@ -494,6 +494,6 @@ jobs:
       - name: Upload onedir as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: voicebox-server-rocm-windows
-          path: backend/dist/voicebox-server-rocm/
+          name: listenar-server-rocm-windows
+          path: backend/dist/listenar-server-rocm/
           retention-days: 7

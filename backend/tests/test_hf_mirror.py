@@ -12,12 +12,12 @@ from backend.utils import hf_mirror
 def _clean_env(monkeypatch):
     """Start every test without a pre-set endpoint."""
     monkeypatch.delenv("HF_ENDPOINT", raising=False)
-    monkeypatch.delenv("VOICEBOX_HF_ENDPOINT", raising=False)
-    monkeypatch.delenv("VOICEBOX_HF_PROBE", raising=False)
+    monkeypatch.delenv("LISTENAR_HF_ENDPOINT", raising=False)
+    monkeypatch.delenv("LISTENAR_HF_PROBE", raising=False)
 
 
 def test_explicit_endpoint_wins(monkeypatch):
-    monkeypatch.setenv("VOICEBOX_HF_ENDPOINT", "https://mirror.example/")
+    monkeypatch.setenv("LISTENAR_HF_ENDPOINT", "https://mirror.example/")
     assert hf_mirror.resolve_endpoint() == "https://mirror.example"
 
 
@@ -27,7 +27,7 @@ def test_hf_endpoint_env_wins(monkeypatch):
 
 
 def test_probe_can_be_disabled(monkeypatch):
-    monkeypatch.setenv("VOICEBOX_HF_PROBE", "0")
+    monkeypatch.setenv("LISTENAR_HF_PROBE", "0")
     monkeypatch.setattr(hf_mirror, "_official_reachable", lambda timeout: True)
     assert hf_mirror.resolve_endpoint() == hf_mirror.OFFICIAL_ENDPOINT
 
@@ -64,14 +64,14 @@ def test_a_redirect_to_the_official_host_is_pointed_back_at_the_mirror(monkeypat
     The official host is unreachable on the machines this runs on, so a
     redirect that lands there would end the download.
     """
-    monkeypatch.setenv("VOICEBOX_HF_ENDPOINT", "https://hf-mirror.com")
+    monkeypatch.setenv("LISTENAR_HF_ENDPOINT", "https://hf-mirror.com")
     redirected = hf_mirror._keep_on_mirror("https://huggingface.co/owner/repo/resolve/main/file.json")
     assert redirected == "https://hf-mirror.com/owner/repo/resolve/main/file.json"
 
 
 def test_a_redirect_to_another_host_is_left_alone(monkeypatch):
     """A CDN redirect is not ours to rewrite."""
-    monkeypatch.setenv("VOICEBOX_HF_ENDPOINT", "https://hf-mirror.com")
+    monkeypatch.setenv("LISTENAR_HF_ENDPOINT", "https://hf-mirror.com")
     cdn = "https://cdn-lfs.huggingface.co/repos/aa/bb/file.bin"
     assert hf_mirror._keep_on_mirror(cdn) == cdn
 
@@ -209,7 +209,7 @@ class TestTheMirrorPath:
     """On a mirror the standard request is the one that hangs."""
 
     def test_the_standard_request_is_skipped_on_a_mirror(self, monkeypatch):
-        monkeypatch.setenv("VOICEBOX_HF_ENDPOINT", "https://hf-mirror.com")
+        monkeypatch.setenv("LISTENAR_HF_ENDPOINT", "https://hf-mirror.com")
         standard = []
 
         def fake_standard(url, *args, **kwargs):
@@ -226,7 +226,7 @@ class TestTheMirrorPath:
         assert standard == []
 
     def test_the_standard_request_is_still_tried_on_the_official_hub(self, monkeypatch):
-        monkeypatch.delenv("VOICEBOX_HF_ENDPOINT", raising=False)
+        monkeypatch.delenv("LISTENAR_HF_ENDPOINT", raising=False)
         monkeypatch.delenv("HF_ENDPOINT", raising=False)
         standard = []
 

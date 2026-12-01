@@ -2,7 +2,7 @@
 """Vendor the Higgs Audio V2 tokenizer from transformers into backend/vendor/.
 
 OmniVoice needs ``transformers.HiggsAudioV2TokenizerModel``, which only exists
-in transformers >= 5.3. Voicebox is pinned to <= 4.57.6 because several engine
+in transformers >= 5.3. Listenar is pinned to <= 4.57.6 because several engine
 workarounds depend on 4.57.x internals (see ``backend/utils/hf_offline_patch.py``
 and ``backend/pyi_rth_torch_compiler_disable.py``).
 

@@ -1,8 +1,8 @@
 """
-Regression tests for the VOICEBOX_FORCE_CPU environment override.
+Regression tests for the LISTENAR_FORCE_CPU environment override.
 
 The docs promise (docs/content/docs/developer/tts-generation.mdx) that
-get_torch_device() layers "VOICEBOX_FORCE_CPU environment override" ahead of
+get_torch_device() layers "LISTENAR_FORCE_CPU environment override" ahead of
 CUDA/XPU/MPS detection, and gpu-acceleration.mdx tells users to set it to fall
 back to CPU when the bundled PyTorch has no kernels for their GPU.
 
@@ -21,7 +21,7 @@ from backend.backends.base import get_torch_device
 
 # The documented public name and value of the override. Pinned here independently
 # of the production constants so a rename of either fails these tests.
-FORCE_CPU_ENV_VAR = "VOICEBOX_FORCE_CPU"
+FORCE_CPU_ENV_VAR = "LISTENAR_FORCE_CPU"
 
 # Sentinel for "the variable is not set at all".
 UNSET = None

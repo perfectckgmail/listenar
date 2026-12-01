@@ -13,9 +13,9 @@ fn open_scope() -> regex::Regex {
 fn allows_web_and_mail_links() {
     let scope = open_scope();
     for url in [
-        "https://github.com/jamiepine/voicebox",
+        "https://github.com/douyaer/listenar",
         "http://localhost:17493/docs",
-        "mailto:hello@voicebox.sh",
+        "mailto:hello@listenar.sh",
     ] {
         assert!(scope.is_match(url), "{url} should be allowed");
     }

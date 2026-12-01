@@ -81,7 +81,7 @@ into our own Generate tab currently falls back to the capture list).
 ### Not started
 
 - **Phase 5 — Agent voice output + persona loop.** No `/speak` endpoint, no
-  `voicebox.speak` MCP tool, no per-agent voice binding, no persona metadata
+  `listenar.speak` MCP tool, no per-agent voice binding, no persona metadata
   on profiles.
 - **Phase 6 — STT engine expansion.** Only Whisper (`mlx_backend.py`).
   Parakeet v3, Qwen3-ASR, Kyutai — all unregistered.
@@ -170,7 +170,7 @@ and positioning stay in sync with the product.
   that explicitly frames 豆芽儿·聆章 as "the open-source local alternative to
   WisprFlow and ElevenLabs." Competitive framing belongs in the README and on
   the landing page — not in-app (reads as defensive).
-- **voicebox.sh landing page** — same positioning shift.
+- **listenar.sh landing page** — same positioning shift.
 - **GitHub About / repo topics** — swap "voice-cloning" or similar tags for
   broader "voice-io," "local-tts," "local-stt," etc.
 - **Release notes** — the Phase 4 launch note is the "we're now voice I/O" moment.
@@ -400,7 +400,7 @@ dictation surfaces during agent speech, so the user always sees what's coming
 out of their machine.
 
 ```
-MCP tool:  voicebox.speak({ text, profile?, style? })
+MCP tool:  listenar.speak({ text, profile?, style? })
 REST:      POST /speak { text, profile_id?, style? }
 ```
 
@@ -605,7 +605,7 @@ Tier-2 work when someone actually asks for them.
 Two features that together make "豆芽儿·聆章 as the voice layer for every agent
 on your machine" a shipping reality:
 
-1. **`speak()` primitive.** New `POST /speak` endpoint and `voicebox.speak`
+1. **`speak()` primitive.** New `POST /speak` endpoint and `listenar.speak`
    MCP tool. Any agent calls 豆芽儿·聆章 to speak arbitrary text in a
    user-configured voice; the pill surfaces in a `speaking` state. Settings
    UI for default voice, per-agent voice binding (Claude Code → Morgan,

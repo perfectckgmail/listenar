@@ -2,7 +2,7 @@
 
 OmniVoice imports ``HiggsAudioV2TokenizerModel`` straight from the
 ``transformers`` namespace, but the class only landed in transformers 5.3 and
-Voicebox is capped at 4.57.6. The weights ship inside the OmniVoice repo
+Listenar is capped at 4.57.6. The weights ship inside the OmniVoice repo
 (``audio_tokenizer/model.safetensors``); only the modelling code is missing,
 so we vendor it.
 

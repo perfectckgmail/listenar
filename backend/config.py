@@ -1,5 +1,5 @@
 """
-Configuration module for voicebox backend.
+Configuration module for listenar backend.
 
 Handles data directory configuration for production bundling.
 """
@@ -11,9 +11,9 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 # Allow users to override the HuggingFace model download directory.
-# Set VOICEBOX_MODELS_DIR to an absolute path before starting the server.
+# Set LISTENAR_MODELS_DIR to an absolute path before starting the server.
 # This sets HF_HUB_CACHE so all huggingface_hub downloads go to that path.
-_custom_models_dir = os.environ.get("VOICEBOX_MODELS_DIR")
+_custom_models_dir = os.environ.get("LISTENAR_MODELS_DIR")
 if _custom_models_dir:
     os.environ["HF_HUB_CACHE"] = _custom_models_dir
     logger.info("Model download path set to: %s", _custom_models_dir)
@@ -119,10 +119,38 @@ def resolve_storage_path(path: str | Path | None) -> Path | None:
     return (_data_dir / stored_path).resolve()
 
 
+# The database used to be written under the name voicebox.db.  Renaming it
+# would leave the voices and generations of an existing install behind, so the
+# old file travels along the first time the new name is looked for.
+LEGACY_DB_NAMES = ("voicebox.db",)
+
+
+def _migrate_legacy_db() -> None:
+    """Move a database that was written under the old name to the new one."""
+    new_path = _data_dir / "listenar.db"
+    if new_path.exists() or not _data_dir.exists():
+        return
+    for legacy_name in LEGACY_DB_NAMES:
+        legacy_path = _data_dir / legacy_name
+        if not legacy_path.exists():
+            continue
+        try:
+            # SQLite keeps the write-ahead log and the shared-memory index next
+            # to the database; they belong to it and have to travel along.
+            for suffix in ("-wal", "-shm"):
+                sidecar = legacy_path.with_name(legacy_name + suffix)
+                if sidecar.exists():
+                    sidecar.rename(legacy_path.with_name("listenar.db" + suffix))
+            legacy_path.rename(new_path)
+            logger.info("Moved the database to its new name: %s", new_path)
+        except OSError as exc:
+            logger.warning("Could not move %s to %s: %s", legacy_path, new_path, exc)
+
+
 def get_db_path() -> Path:
     """Get database file path."""
-    return _data_dir / "voicebox.db"
-
+    _migrate_legacy_db()
+    return _data_dir / "listenar.db"
 
 def get_profiles_dir() -> Path:
     """Get profiles directory path."""
@@ -166,25 +194,25 @@ def get_document_exports_dir() -> Path:
     return path
 
 
-# Voicebox Cloud (backup & sync). Two hosts: the web app owns auth + device
-# pairing (voicebox.sh), the API owns sync + account endpoints
-# (api.voicebox.sh). Override both for local development, e.g.
-# VOICEBOX_CLOUD_URL=http://localhost:17592 VOICEBOX_CLOUD_API_URL=http://localhost:17593
+# Listenar Cloud (backup & sync). Two hosts: the web app owns auth + device
+# pairing (listenar.sh), the API owns sync + account endpoints
+# (api.listenar.sh). Override both for local development, e.g.
+# LISTENAR_CLOUD_URL=http://localhost:17592 LISTENAR_CLOUD_API_URL=http://localhost:17593
 def get_cloud_web_url() -> str:
-    """Base URL of the Voicebox Cloud web app (auth + /connect + exchange)."""
-    return os.environ.get("VOICEBOX_CLOUD_URL", "https://voicebox.sh").rstrip("/")
+    """Base URL of the Listenar Cloud web app (auth + /connect + exchange)."""
+    return os.environ.get("LISTENAR_CLOUD_URL", "https://listenar.sh").rstrip("/")
 
 
 def get_cloud_api_url() -> str:
-    """Base URL of the Voicebox Cloud API (bearer-authenticated sync/account)."""
-    return os.environ.get("VOICEBOX_CLOUD_API_URL", "https://api.voicebox.sh").rstrip("/")
+    """Base URL of the Listenar Cloud API (bearer-authenticated sync/account)."""
+    return os.environ.get("LISTENAR_CLOUD_API_URL", "https://api.listenar.sh").rstrip("/")
 
 
-# Cloud is off by default until the service is deployed. VOICEBOX_CLOUD_ENABLED=1
+# Cloud is off by default until the service is deployed. LISTENAR_CLOUD_ENABLED=1
 # (or true/yes/on) turns on the /cloud routes and the Settings → General section;
 # the desktop sidecar inherits the launcher's environment, so the same variable
 # works for a shipped build without a rebuild. Read per request, not at import,
 # so a test or a long-lived process sees the current value.
 def is_cloud_enabled() -> bool:
-    """Whether Voicebox Cloud login/sync is enabled for this backend."""
-    return os.environ.get("VOICEBOX_CLOUD_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+    """Whether Listenar Cloud login/sync is enabled for this backend."""
+    return os.environ.get("LISTENAR_CLOUD_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")

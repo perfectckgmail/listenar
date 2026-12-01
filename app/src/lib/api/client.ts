@@ -4,6 +4,8 @@ import type {
   ActiveTasksResponse,
   ApplyEffectsRequest,
   AvailableEffectsResponse,
+  CacheCleanupResponse,
+  CacheUsageResponse,
   CudaStatus,
   EffectConfig,
   EffectPresetCreate,
@@ -572,6 +574,15 @@ class ApiClient {
     return this.request<{ path: string }>('/models/cache-dir');
   }
 
+  // Cache cleanup -- the files that pile up and are of no use to anyone.
+  async getCacheUsage(): Promise<CacheUsageResponse> {
+    return this.request<CacheUsageResponse>('/cache/usage');
+  }
+
+  async cleanCache(): Promise<CacheCleanupResponse> {
+    return this.request<CacheCleanupResponse>('/cache/clean', { method: 'POST' });
+  }
+
   async migrateModels(
     destination: string,
   ): Promise<{ source: string; destination: string; moved: number; errors: string[] }> {
@@ -992,7 +1003,7 @@ class ApiClient {
    * Synthesize one chunk of a document.
    *
    * The response body is the chunk's audio; the sentence timings travel in
-   * the X-Voicebox-Timings header so the reader can highlight while the
+   * the X-Listenar-Timings header so the reader can highlight while the
    * audio plays instead of waiting for the whole document.
    */
   async speakChunk(data: {
@@ -1025,7 +1036,7 @@ class ApiClient {
       throw new Error(formatErrorDetail(error.detail, `HTTP error! status: ${response.status}`));
     }
 
-    const rawTimings = response.headers.get('X-Voicebox-Timings');
+    const rawTimings = response.headers.get('X-Listenar-Timings');
     let timings: DocumentSentenceTiming[] = [];
     if (rawTimings) {
       try {
@@ -1038,10 +1049,10 @@ class ApiClient {
     return {
       blob: await response.blob(),
       timings,
-      durationMs: Number(response.headers.get('X-Voicebox-Duration-Ms') ?? 0),
-      chunkIndex: Number(response.headers.get('X-Voicebox-Chunk-Index') ?? data.chunk_index),
-      engine: response.headers.get('X-Voicebox-Engine'),
-      memoryVerdict: response.headers.get('X-Voicebox-Memory-Verdict'),
+      durationMs: Number(response.headers.get('X-Listenar-Duration-Ms') ?? 0),
+      chunkIndex: Number(response.headers.get('X-Listenar-Chunk-Index') ?? data.chunk_index),
+      engine: response.headers.get('X-Listenar-Engine'),
+      memoryVerdict: response.headers.get('X-Listenar-Memory-Verdict'),
     };
   }
 

@@ -745,7 +745,7 @@
     "createVoice": "Créer une voix",
     "import": {
       "invalidTitle": "Type de fichier invalide",
-      "invalidDescription": "Veuillez sélectionner un fichier .voicebox.zip valide",
+      "invalidDescription": "Veuillez sélectionner un fichier .listenar.zip valide",
       "successTitle": "Profil importé",
       "successDescription": "Profil vocal importé avec succès",
       "failedTitle": "Échec de l'importation du profil",
@@ -782,10 +782,6 @@
     "general": {
       "docs": {
         "title": "Lire la documentation"
-      },
-      "discord": {
-        "title": "Rejoindre le Discord",
-        "subtitle": "Obtenez de l'aide et partagez des voix"
       },
       "serverUrl": {
         "title": "URL du serveur",
@@ -1075,15 +1071,15 @@
       },
       "defaultVoice": {
         "title": "Voix par défaut",
-        "description": "Utilisée quand un agent appelle voicebox_speak sans profil spécifique et sans liaison par client.",
+        "description": "Utilisée quand un agent appelle listenar_speak sans profil spécifique et sans liaison par client.",
         "label": "Voix de lecture par défaut",
         "labelHint": "Partagé avec la liste déroulante « Lire avec » de l'onglet Captures — une voix par défaut pour la lecture passive.",
         "none": "(aucune)"
       },
       "bindings": {
         "title": "Voix par agent",
-        "description": "Liez des agents spécifiques à des voix spécifiques pour savoir qui parle sans regarder. L'agent s'identifie via l'en-tête X-Voicebox-Client-Id (ou la variable d'env VOICEBOX_CLIENT_ID pour stdio).",
-        "empty": "Encore aucune liaison. Ajoutez-en une ci-dessous, puis configurez votre client MCP pour envoyer le <code>X-Voicebox-Client-Id</code> correspondant.",
+        "description": "Liez des agents spécifiques à des voix spécifiques pour savoir qui parle sans regarder. L'agent s'identifie via l'en-tête X-Listenar-Client-Id (ou la variable d'env LISTENAR_CLIENT_ID pour stdio).",
+        "empty": "Encore aucune liaison. Ajoutez-en une ci-dessous, puis configurez votre client MCP pour envoyer le <code>X-Listenar-Client-Id</code> correspondant.",
         "lastSeen": "vu {{when}}",
         "lastSeenTitle": "Dernière vue {{when}}",
         "neverConnected": "jamais connecté",

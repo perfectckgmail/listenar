@@ -6,13 +6,13 @@
 
 ## Context
 
-Homebrew Cask PR [#260314](https://github.com/Homebrew/homebrew-cask/pull/260314) adds `brew install --cask voicebox`. CI is green on macOS 14 and macOS 26 (arm + intel) but fails on macOS 15 (arm + intel). The 0.4.3 release added DMG-level stapling to address this, and it didn't move CI — 0.4.5 still fails. A maintainer reproduced the failure in a fresh Sequoia VM.
+Homebrew Cask PR [#260314](https://github.com/Homebrew/homebrew-cask/pull/260314) adds `brew install --cask listenar`. CI is green on macOS 14 and macOS 26 (arm + intel) but fails on macOS 15 (arm + intel). The 0.4.3 release added DMG-level stapling to address this, and it didn't move CI — 0.4.5 still fails. A maintainer reproduced the failure in a fresh Sequoia VM.
 
 This document is the working diagnosis plus the ordered fix plan.
 
 ## What the failing check actually does
 
-The failing step is `brew audit --cask --online --signing --new voicebox`, not `brew install`. `brew install` succeeds end-to-end in CI (the log shows `Uninstalling Cask voicebox` after the install phase). The `--signing` audit:
+The failing step is `brew audit --cask --online --signing --new listenar`, not `brew install`. `brew install` succeeds end-to-end in CI (the log shows `Uninstalling Cask listenar` after the install phase). The `--signing` audit:
 
 1. Downloads the cask's `url`
 2. Mounts the DMG
@@ -34,14 +34,14 @@ Local dev machines pass `spctl` because the first-party developer context and ca
 
 豆芽儿·聆章 ships PyInstaller sidecars declared in `tauri.conf.json` under `externalBin`:
 
-- **0.4.x:** `voicebox-server` only (single `--onefile` Mach-O on macOS)
-- **0.5.0+:** `voicebox-server` and `voicebox-mcp` (`voicebox-mcp` is new in 0.5.0)
+- **0.4.x:** `listenar-server` only (single `--onefile` Mach-O on macOS)
+- **0.5.0+:** `listenar-server` and `listenar-mcp` (`listenar-mcp` is new in 0.5.0)
 
 Tauri's bundler signs each `externalBin` with the configured identity but does not apply `--options=runtime` or `--timestamp` automatically, and does not merge the outer app's entitlements into the sidecar signature. The outer `豆芽儿·聆章` binary is correctly signed with hardened runtime + `disable-library-validation`; the sidecars likely are not.
 
 Order of likelihood:
 
-1. Sidecar `voicebox-server` lacks hardened runtime or a secure timestamp in its signature.
+1. Sidecar `listenar-server` lacks hardened runtime or a secure timestamp in its signature.
 2. The sidecar inherits the identity but was signed before tauri-action's final notarization pass, so the notarization ticket doesn't actually cover it.
 3. Something inside the sidecar's PyInstaller archive unpacks to a `.dylib` at runtime that Gatekeeper inspects during assessment.
 
@@ -56,7 +56,7 @@ hdiutil attach 豆芽儿·聆章_0.4.5_aarch64.dmg
 xcrun stapler validate "/Volumes/豆芽儿·聆章 0.4.5/豆芽儿·聆章.app"
 spctl -a -vvv -t open --context context:primary-signature "/Volumes/豆芽儿·聆章 0.4.5/豆芽儿·聆章.app"
 codesign --verify --deep --strict --verbose=2 "/Volumes/豆芽儿·聆章 0.4.5/豆芽儿·聆章.app"
-codesign -dv --verbose=4 "/Volumes/豆芽儿·聆章 0.4.5/豆芽儿·聆章.app/Contents/MacOS/voicebox-server"
+codesign -dv --verbose=4 "/Volumes/豆芽儿·聆章 0.4.5/豆芽儿·聆章.app/Contents/MacOS/listenar-server"
 ```
 
 The last command is the tell — look for `flags=0x10000(runtime)` and a `Timestamp=` line. If either is missing, the sidecar is the failure.
@@ -80,7 +80,7 @@ Between tauri-action's build step and the DMG-notarization step already in `rele
 
 Re-sign the outer `.app` afterward so its seal covers the updated nested signatures.
 
-Covers `voicebox-server` on 0.4.x and both sidecars from 0.5.0 forward.
+Covers `listenar-server` on 0.4.x and both sidecars from 0.5.0 forward.
 
 ### Phase 3 — Re-notarize and staple the `.app`
 
@@ -94,7 +94,7 @@ Before upload, run the same four diagnostic commands against the built artifact 
 
 ### Phase 5 — Re-request Homebrew CI
 
-Once a tagged release passes Phase 4 locally, push a cask update to #260314. Expect `test voicebox (macos-15, arm)` and `test voicebox (macos-15-intel, intel)` to go green.
+Once a tagged release passes Phase 4 locally, push a cask update to #260314. Expect `test listenar (macos-15, arm)` and `test listenar (macos-15-intel, intel)` to go green.
 
 ## Open questions
 

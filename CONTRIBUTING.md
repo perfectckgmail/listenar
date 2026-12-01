@@ -38,8 +38,8 @@ Thank you for your interest in contributing to 豆芽儿·聆章! This document 
 Install [just](https://github.com/casey/just) (`brew install just`, `cargo install just`, or `winget install Casey.Just`), then:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/voicebox.git
-cd voicebox
+git clone https://github.com/YOUR_USERNAME/listenar.git
+cd listenar
 
 just setup   # creates venv, installs Python + JS deps
 just dev     # starts backend + desktop app
@@ -237,7 +237,7 @@ def create_profile(name, language):
 ## Project Structure
 
 ```
-voicebox/
+listenar/
 ├── app/              # Shared React frontend
 │   └── src/
 │       ├── components/   # UI components

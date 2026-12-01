@@ -129,7 +129,7 @@ def create_app() -> FastAPI:
     mcp_app = mcp.http_app(path="/", transport="http")
 
     @asynccontextmanager
-    async def voicebox_lifespan(app: FastAPI):
+    async def listenar_lifespan(app: FastAPI):
         await _run_startup(app)
         try:
             yield
@@ -139,13 +139,13 @@ def create_app() -> FastAPI:
             # startup still unloads whatever models were loaded.
             await _run_shutdown()
 
-    # compose_lifespan enters factories in order (voicebox startup →
+    # compose_lifespan enters factories in order (listenar startup →
     # MCP startup) and exits in LIFO (MCP teardown first → models
     # unload last). That ordering matters on shutdown: FastMCP's
     # __aexit__ cancels in-flight session tasks, and we want that to
     # happen *before* _run_shutdown yanks the TTS / Whisper / LLM
     # models out from under any MCP request that was still generating.
-    lifespan = compose_lifespan(voicebox_lifespan, mcp_app.router.lifespan_context)
+    lifespan = compose_lifespan(listenar_lifespan, mcp_app.router.lifespan_context)
 
     application = FastAPI(
         title="豆芽儿·聆章 API",
@@ -177,7 +177,7 @@ def _configure_cors(application: FastAPI) -> None:
         "https://tauri.localhost",  # Tauri webview (Windows/Linux)
         "http://tauri.localhost",  # Tauri webview (Windows, some builds)
     ]
-    env_origins = os.environ.get("VOICEBOX_CORS_ORIGINS", "")
+    env_origins = os.environ.get("LISTENAR_CORS_ORIGINS", "")
     all_origins = default_origins + [o.strip() for o in env_origins.split(",") if o.strip()]
 
     application.add_middleware(
@@ -189,10 +189,10 @@ def _configure_cors(application: FastAPI) -> None:
         expose_headers=[
             # The document reader returns a chunk's sentence timings beside the
             # audio; the browser can only read them if they are exposed.
-            "X-Voicebox-Timings",
-            "X-Voicebox-Chunk-Index",
-            "X-Voicebox-Duration-Ms",
-            "X-Voicebox-Sample-Rate",
+            "X-Listenar-Timings",
+            "X-Listenar-Chunk-Index",
+            "X-Listenar-Duration-Ms",
+            "X-Listenar-Sample-Rate",
         ],
     )
 

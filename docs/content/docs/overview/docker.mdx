@@ -10,8 +10,8 @@ description: "Run 豆芽儿·聆章 as a headless server with a web UI using Doc
 ## Quick Start
 
 ```bash
-git clone https://github.com/jamiepine/voicebox.git
-cd voicebox
+git clone https://github.com/douyaer/listenar.git
+cd listenar
 docker compose up
 ```
 
@@ -39,16 +39,16 @@ The default `docker-compose.yml` binds to localhost only, mounts persistent volu
 
 ```yaml
 services:
-  voicebox:
+  listenar:
     build: .
-    container_name: voicebox
+    container_name: listenar
     restart: unless-stopped
     ports:
       - "127.0.0.1:17493:17493"
     volumes:
       - ./output:/app/data/generations
-      - voicebox-data:/app/data
-      - huggingface-cache:/home/voicebox/.cache/huggingface
+      - listenar-data:/app/data
+      - huggingface-cache:/home/listenar/.cache/huggingface
     environment:
       - LOG_LEVEL=info
     deploy:
@@ -76,8 +76,8 @@ ports:
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `LOG_LEVEL` | `info` | Logging verbosity (`debug`, `info`, `warning`, `error`) |
-| `VOICEBOX_MODELS_DIR` | (HuggingFace cache) | Custom path for model storage |
-| `VOICEBOX_CORS_ORIGINS` | (local origins) | Additional CORS origins, comma-separated |
+| `LISTENAR_MODELS_DIR` | (HuggingFace cache) | Custom path for model storage |
+| `LISTENAR_CORS_ORIGINS` | (local origins) | Additional CORS origins, comma-separated |
 
 ### Resource Limits
 
@@ -100,8 +100,8 @@ deploy:
 | Volume | Container Path | Purpose |
 |--------|---------------|---------|
 | `./output` | `/app/data/generations` | Generated audio files (bind-mount, easy access from host) |
-| `voicebox-data` | `/app/data` | Profiles, database, cache |
-| `huggingface-cache` | `/home/voicebox/.cache/huggingface` | Downloaded models (persists across rebuilds) |
+| `listenar-data` | `/app/data` | Profiles, database, cache |
+| `huggingface-cache` | `/home/listenar/.cache/huggingface` | Downloaded models (persists across rebuilds) |
 
 The `huggingface-cache` volume is important -- without it, models would be re-downloaded every time the container is rebuilt.
 
@@ -113,7 +113,7 @@ To use your NVIDIA GPU inside the container, install the [NVIDIA Container Toolk
 
 ```yaml
 services:
-  voicebox:
+  listenar:
     build: .
     # ... existing config ...
     deploy:
@@ -131,7 +131,7 @@ For AMD GPUs, use the ROCm runtime:
 
 ```yaml
 services:
-  voicebox:
+  listenar:
     build: .
     # ... existing config ...
     devices:
@@ -149,7 +149,7 @@ The default configuration runs on CPU. This works fine but generation will be sl
 
 The Docker image follows security best practices:
 
-- **Non-root user** -- the server runs as `voicebox`, not `root`
+- **Non-root user** -- the server runs as `listenar`, not `root`
 - **Localhost binding** -- only accessible from the host machine by default
 - **Health checks** -- automatic restart if the server hangs (`/health` endpoint polled every 30s)
 - **CORS restricted** -- only local origins allowed by default
@@ -161,10 +161,10 @@ For production deployments, put 豆芽儿·聆章 behind nginx or Caddy with TLS
 ```nginx
 server {
     listen 443 ssl;
-    server_name voicebox.example.com;
+    server_name listenar.example.com;
 
-    ssl_certificate /etc/ssl/certs/voicebox.pem;
-    ssl_certificate_key /etc/ssl/private/voicebox.key;
+    ssl_certificate /etc/ssl/certs/listenar.pem;
+    ssl_certificate_key /etc/ssl/private/listenar.key;
 
     auth_basic "豆芽儿·聆章";
     auth_basic_user_file /etc/nginx/.htpasswd;
@@ -195,7 +195,7 @@ Make sure the `huggingface-cache` volume is configured. Without it, the model ca
 
 ```yaml
 volumes:
-  - huggingface-cache:/home/voicebox/.cache/huggingface
+  - huggingface-cache:/home/listenar/.cache/huggingface
 ```
 
 ### Out of memory
@@ -226,7 +226,7 @@ We plan to publish prebuilt Docker images to GitHub Container Registry so you wo
 
 ```bash
 # Not available yet — coming in a future release
-docker run -p 17493:17493 ghcr.io/jamiepine/voicebox:latest
+docker run -p 17493:17493 ghcr.io/douyaer/listenar:latest
 ```
 
 The CPU image will be ~3-4 GB (Python + PyTorch + TTS packages). A separate CUDA tag (~6-8 GB) will be available for NVIDIA GPU users. This is normal for ML containers.

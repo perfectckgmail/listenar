@@ -4,7 +4,7 @@ Tests for the custom OpenAI-compatible LLM endpoint against a fake server.
 Unlike ``test_openai_compat_integration.py`` (which needs a real model
 server and skips otherwise), these boot a tiny in-process HTTP server that
 speaks just enough of ``/v1/chat/completions`` to check the request shape
-Voicebox sends, the response shapes it accepts, how failures surface, and
+Listenar sends, the response shapes it accepts, how failures surface, and
 how the settings layer switches dispatch between the remote backend and
 the built-in Qwen path.
 """

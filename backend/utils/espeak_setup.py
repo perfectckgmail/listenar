@@ -4,7 +4,7 @@ espeak-ng stores the data path in a fixed-size buffer and silently falls back
 to the path baked in at build time when the configured one does not fit.
 The fallback directory does not exist on a normal machine, so the library
 prints ``Error processing file .../phontab`` and aborts the whole process --
-which takes the whole Voicebox backend down with it.
+which takes the whole Listenar backend down with it.
 
 The stock ``espeakng_loader`` package puts the data directory next to the
 library, so the path grows with the install prefix: a deep virtualenv or a
@@ -58,7 +58,7 @@ def _stage_data_dir(data_dir: Path) -> Path | None:
         # Already short enough -- use it as-is.
         return parent
 
-    root = Path(tempfile.gettempdir()) / "voicebox-espeak"
+    root = Path(tempfile.gettempdir()) / "listenar-espeak"
     staged = root / _DATA_DIR_NAME
     try:
         root.mkdir(parents=True, exist_ok=True)

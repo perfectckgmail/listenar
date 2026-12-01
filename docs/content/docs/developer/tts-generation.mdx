@@ -117,7 +117,7 @@ cache_key = f"{engine}_{hash(audio_path, reference_text)}"
 
 Engines pick their device through `get_torch_device()` in `backends/base.py`, which layers:
 
-1. `VOICEBOX_FORCE_CPU` environment override
+1. `LISTENAR_FORCE_CPU` environment override
 2. CUDA (if compiled and available)
 3. XPU (Intel Arc via IPEX)
 4. MPS (Apple Silicon) — **only for engines that support it**; some (Chatterbox, older Qwen paths) skip MPS and fall back to CPU due to upstream operator gaps

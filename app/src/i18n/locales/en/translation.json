@@ -87,6 +87,8 @@
       "playAsFailed": "Play-as failed",
       "noVoice": "No voice profile",
       "noVoiceDescription": "Create a voice profile before using Play as.",
+      "voiceCannotSpeak": "This voice cannot speak that language",
+      "voiceCannotSpeakDescription": "A \"{{language}}\" translation needs a voice that can speak it.",
       "transcriptCopied": "Transcript copied",
       "copyFailed": "Copy failed",
       "exportSuccess": "Exported to {{path}}",
@@ -721,7 +723,9 @@
       "sourcePlaceholder": "Select source version",
       "apply": "Apply",
       "applying": "Applying…"
-    }
+    },
+    "translated": "Translated",
+    "translatedFrom": "Translated from {{language}}"
   },
   "generation": {
     "placeholder": {
@@ -767,6 +771,18 @@
       "noneDescription": "Pick a voice profile above before generating speech.",
       "missingTitle": "Voice unavailable",
       "missingDescription": "This voice was deleted or is no longer available. Please pick another one above."
+    },
+    "modelMissing": {
+      "title": "A model has to be prepared first",
+      "description": "\"{{name}}\" is not on the disk yet, so it has to be prepared before it can read the text. What should happen?",
+      "descriptionWithSize": "\"{{name}}\" is not on the disk yet and needs about {{size}} of free space. What should happen?",
+      "chooseLocal": "Use a model that is already on the disk:",
+      "localPlaceholder": "Pick a local model",
+      "noLocalModel": "There is no other model on the disk yet, so it has to be downloaded first.",
+      "cancel": "Cancel",
+      "download": "Download and read it",
+      "useLocal": "Read it with the local model",
+      "downloadFailed": "The download failed"
     }
   },
   "main": {
@@ -774,7 +790,7 @@
     "createVoice": "Create Voice",
     "import": {
       "invalidTitle": "Invalid file type",
-      "invalidDescription": "Please select a valid .voicebox.zip file",
+      "invalidDescription": "Please select a valid .listenar.zip file",
       "successTitle": "Profile imported",
       "successDescription": "Voice profile imported successfully",
       "failedTitle": "Failed to import profile",
@@ -789,6 +805,7 @@
       "general": "General",
       "generation": "Generation",
       "captures": "Captures",
+      "storage": "Storage",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "Logs",
@@ -811,10 +828,6 @@
     "general": {
       "docs": {
         "title": "Read the Docs"
-      },
-      "discord": {
-        "title": "Join the Discord",
-        "subtitle": "Get help & share voices"
       },
       "serverUrl": {
         "title": "Server URL",
@@ -886,6 +899,10 @@
         "title": "Interface size",
         "description": "Make the whole interface bigger or smaller. Shortcuts: Command (macOS) or Control (Windows) with + to zoom in, - to zoom out and 0 to reset.",
         "reset": "Reset"
+      },
+      "github": {
+        "title": "Source Code",
+        "subtitle": "Report issues & contribute on GitHub"
       }
     },
     "generation": {
@@ -931,6 +948,37 @@
           "title": "Agent-ready.",
           "body": "REST API with per-profile control — give any AI a voice you've cloned."
         }
+      }
+    },
+    "storage": {
+      "title": "Storage",
+      "description": "Over time the disk collects things nobody needs any more: model downloads that stopped halfway, model files nothing points at, and the temporary folders a forced quit left behind.",
+      "reclaimable": {
+        "title": "Reclaimable",
+        "description": "{{count}} piles of files that are of no use",
+        "empty": "The disk is clean — there is nothing to reclaim."
+      },
+      "cleanButton": "Clean up",
+      "cleaning": "Cleaning…",
+      "cleanedTitle": "Clean-up finished",
+      "cleanedDescription": "Freed up {{size}} of disk space.",
+      "cleanFailed": "Clean-up failed",
+      "loadFailed": "Could not read the cache usage",
+      "refresh": {
+        "title": "Check again",
+        "description": "Scan the disk once more to see whether anything new has piled up.",
+        "button": "Refresh"
+      },
+      "confirm": {
+        "title": "Clean up now?",
+        "description": "This deletes everything listed above, {{size}} in total. Installed models, your voices and your generations are not touched.",
+        "action": "Clean up"
+      },
+      "categories": {
+        "incomplete_model": "Model download that never finished",
+        "orphan_blob": "Model file nothing points at",
+        "app_temp": "Application temp folder",
+        "app_cache": "Application cache"
       }
     },
     "captures": {
@@ -1150,15 +1198,15 @@
       },
       "defaultVoice": {
         "title": "Default voice",
-        "description": "Used when an agent calls voicebox_speak without a specific profile and has no per-client binding.",
+        "description": "Used when an agent calls listenar_speak without a specific profile and has no per-client binding.",
         "label": "Default playback voice",
         "labelHint": "Shared with the Captures-tab 'Play as voice' dropdown — one default voice for passive playback.",
         "none": "(none)"
       },
       "bindings": {
         "title": "Per-agent voice",
-        "description": "Bind specific agents to specific voices so you can tell who's speaking without looking. The agent identifies itself by the X-Voicebox-Client-Id header (or VOICEBOX_CLIENT_ID env for stdio).",
-        "empty": "No bindings yet. Add one below, then configure your MCP client to send the matching <code>X-Voicebox-Client-Id</code>.",
+        "description": "Bind specific agents to specific voices so you can tell who's speaking without looking. The agent identifies itself by the X-Listenar-Client-Id header (or LISTENAR_CLIENT_ID env for stdio).",
+        "empty": "No bindings yet. Add one below, then configure your MCP client to send the matching <code>X-Listenar-Client-Id</code>.",
         "lastSeen": "last seen {{when}}",
         "lastSeenTitle": "Last seen {{when}}",
         "neverConnected": "never connected",
@@ -1273,7 +1321,10 @@
       "showMore": "Show more"
     },
     "about": {
-      "tagline": "The open-source voice synthesis tool. Clone voices, generate speech, apply effects, and build voice-powered apps — all running locally on your machine.",
+      "name": "Douyaer · Listenar",
+      "nameSecondary": "Douyaer · Listenar",
+      "nameShort": "Listenar",
+      "tagline": "The open-source, local voice studio. Clone voices, read documents, translate before reading, and let AI agents speak in a voice you own — all offline, on your own machine.",
       "createdBy": "Created by",
       "creator": "曦哥",
       "versionUnknown": "unknown version",
@@ -1295,6 +1346,18 @@
           "title": "Document reading",
           "description": "Import PDF, Word or EPUB files and listen sentence by sentence."
         },
+        "translate": {
+          "title": "Translate, then read",
+          "description": "The language of the text is worked out for you, a model already on the disk does the translating, and the result is read in the language you asked for."
+        },
+        "engines": {
+          "title": "Engines and languages",
+          "description": "8 TTS engines and 23 languages. A model is fetched only when you ask for one."
+        },
+        "storage": {
+          "title": "Storage clean-up",
+          "description": "One click clears out half-finished model downloads and leftover temp folders, and gives the disk space back."
+        },
         "transcribe": {
           "title": "Speech to text",
           "description": "Transcribe recordings locally and get editable text back."
@@ -1311,7 +1374,7 @@
         "generations": "generations",
         "partial": "Some data could not be read; the backend may not be running."
       },
-      "basedOn": "Built on top of the open-source Voicebox project"
+      "offlineNote": "Models, audio and transcripts stay on your machine — nothing is uploaded."
     }
   },
   "models": {
@@ -1485,6 +1548,7 @@
     "source": "Source language",
     "target": "Target language",
     "autoDetect": "Detect automatically",
+    "autoDetected": "{{language}} (auto)",
     "apply": "Translate",
     "retranslate": "Translate again",
     "clear": "Back to the original",
@@ -1513,6 +1577,7 @@
     "modelsHint": "The models that translate. Qwen3 shares its weights with the language models above, so it is only downloaded once.",
     "multilingual": "Multilingual models",
     "singlePair": "Single-pair models (Marian)",
-    "noPair": "There is no small model for this pair; use one of the multilingual models above."
+    "noPair": "There is no small model for this pair; use one of the multilingual models above.",
+    "noModel": "No translation model is available"
   }
 }

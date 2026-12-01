@@ -745,7 +745,7 @@
     "createVoice": "建立聲音",
     "import": {
       "invalidTitle": "檔案類型無效",
-      "invalidDescription": "請選擇有效的 .voicebox.zip 檔案",
+      "invalidDescription": "請選擇有效的 .listenar.zip 檔案",
       "successTitle": "聲音已匯入",
       "successDescription": "成功匯入聲音檔案",
       "failedTitle": "匯入聲音檔案失敗",
@@ -782,10 +782,6 @@
     "general": {
       "docs": {
         "title": "閱讀文件"
-      },
-      "discord": {
-        "title": "加入 Discord",
-        "subtitle": "取得協助與分享聲音"
       },
       "serverUrl": {
         "title": "伺服器 URL",
@@ -1075,15 +1071,15 @@
       },
       "defaultVoice": {
         "title": "預設聲音",
-        "description": "當代理呼叫 voicebox_speak 卻未指定聲音檔案,且沒有對應客戶端綁定時使用。",
+        "description": "當代理呼叫 listenar_speak 卻未指定聲音檔案,且沒有對應客戶端綁定時使用。",
         "label": "預設播放聲音",
         "labelHint": "與「擷取」分頁的「以聲音播放」下拉選單共用——一個用於被動播放的預設聲音。",
         "none": "(無)"
       },
       "bindings": {
         "title": "個別代理聲音",
-        "description": "將特定代理綁定到特定聲音,讓您不用看就能聽出是誰在說話。代理透過 X-Voicebox-Client-Id 標頭(stdio 則用 VOICEBOX_CLIENT_ID 環境變數)識別自己。",
-        "empty": "尚無綁定。請在下方新增,然後將您的 MCP 客戶端設定為傳送對應的 <code>X-Voicebox-Client-Id</code>。",
+        "description": "將特定代理綁定到特定聲音,讓您不用看就能聽出是誰在說話。代理透過 X-Listenar-Client-Id 標頭(stdio 則用 LISTENAR_CLIENT_ID 環境變數)識別自己。",
+        "empty": "尚無綁定。請在下方新增,然後將您的 MCP 客戶端設定為傳送對應的 <code>X-Listenar-Client-Id</code>。",
         "lastSeen": "最後出現於 {{when}}",
         "lastSeenTitle": "最後出現於 {{when}}",
         "neverConnected": "從未連線",

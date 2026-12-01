@@ -1,8 +1,8 @@
 """
-Regression tests for the VOICEBOX_CLOUD_ENABLED gate.
+Regression tests for the LISTENAR_CLOUD_ENABLED gate.
 
-Voicebox Cloud ships off by default: the /cloud routes stay mounted but answer
-404 and never call out to voicebox.sh, and /health reports ``cloud_enabled`` so
+Listenar Cloud ships off by default: the /cloud routes stay mounted but answer
+404 and never call out to listenar.sh, and /health reports ``cloud_enabled`` so
 the app can hide the Settings → General section. Setting the variable turns
 both back on without a rebuild.
 
@@ -22,7 +22,7 @@ from backend import config
 from backend.database import get_db
 from backend.routes import cloud as cloud_routes
 
-CLOUD_ENV_VAR = "VOICEBOX_CLOUD_ENABLED"
+CLOUD_ENV_VAR = "LISTENAR_CLOUD_ENABLED"
 
 
 @pytest.fixture

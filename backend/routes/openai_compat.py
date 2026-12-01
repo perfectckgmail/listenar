@@ -2,17 +2,17 @@
 
 Any client built against OpenAI's text-to-speech API (the official ``openai``
 SDKs, Open WebUI, Home Assistant, SillyTavern, shell scripts...) can point at
-a local Voicebox by changing only the base URL. Voicebox has no API keys, so
+a local Listenar by changing only the base URL. Listenar has no API keys, so
 the ``Authorization`` header is accepted and ignored.
 
 Request field mapping
 ---------------------
 ``voice``
-    A Voicebox voice profile, by name (case-insensitive) or id. When omitted
-    or empty, the per-client MCP binding (``X-Voicebox-Client-Id``) and then
+    A Listenar voice profile, by name (case-insensitive) or id. When omitted
+    or empty, the per-client MCP binding (``X-Listenar-Client-Id``) and then
     the global default playback voice are tried, exactly like ``POST /speak``.
 ``model``
-    A Voicebox TTS engine (``qwen``, ``chatterbox``, ``kokoro``...) or a
+    A Listenar TTS engine (``qwen``, ``chatterbox``, ``kokoro``...) or a
     model variant from ``/v1/models`` (``qwen-tts-0.6B``). OpenAI's own ids
     (``tts-1``, ``tts-1-hd``, ``gpt-4o-mini-tts``) are aliases for "the
     profile's configured engine", so unchanged client code works.
@@ -68,9 +68,9 @@ _FFMPEG_FORMATS: dict[str, tuple[list[str], str]] = {
 RESPONSE_FORMATS = (*_SOUNDFILE_FORMATS, "pcm", *_FFMPEG_FORMATS)
 PCM_SAMPLE_RATE = 24000
 
-# Voicebox launched long after the OpenAI `created` epoch convention; a fixed
+# Listenar launched long after the OpenAI `created` epoch convention; a fixed
 # value keeps the field deterministic for clients that display it.
-_MODELS_CREATED = 1737763200  # 2026-01-25, the Voicebox repo's creation date
+_MODELS_CREATED = 1737763200  # 2026-01-25, the Listenar repo's creation date
 
 
 class OpenAIError(Exception):
@@ -133,7 +133,7 @@ def _model_entries() -> list[dict[str, Any]]:
             "id": alias,
             "object": "model",
             "created": _MODELS_CREATED,
-            "owned_by": "voicebox",
+            "owned_by": "listenar",
             "description": "Alias: uses the engine configured on the requested voice profile.",
         }
         for alias in OPENAI_MODEL_ALIASES
@@ -144,7 +144,7 @@ def _model_entries() -> list[dict[str, Any]]:
                 "id": engine,
                 "object": "model",
                 "created": _MODELS_CREATED,
-                "owned_by": "voicebox",
+                "owned_by": "listenar",
                 "description": display_name,
             }
         )
@@ -156,7 +156,7 @@ def _model_entries() -> list[dict[str, Any]]:
                 "id": cfg.model_name,
                 "object": "model",
                 "created": _MODELS_CREATED,
-                "owned_by": "voicebox",
+                "owned_by": "listenar",
                 "description": cfg.display_name,
             }
         )
@@ -274,7 +274,7 @@ async def get_model(model_id: str):
 
 @router.post("/v1/audio/speech")
 async def create_speech(request: Request, db: Session = Depends(get_db)):
-    """Synthesize ``input`` in a Voicebox voice and return the encoded audio."""
+    """Synthesize ``input`` in a Listenar voice and return the encoded audio."""
     try:
         return await _create_speech(request, db)
     except OpenAIError as e:
@@ -319,13 +319,13 @@ async def _create_speech(request: Request, db: Session) -> Response:
             code="unsupported_format",
         )
 
-    client_id = request.headers.get("X-Voicebox-Client-Id")
+    client_id = request.headers.get("X-Listenar-Client-Id")
     profile = resolve_profile(data.voice or None, client_id, db)
     if profile is None:
         if data.voice:
             raise OpenAIError(
                 400,
-                f"Voice '{data.voice}' is not a Voicebox voice profile. "
+                f"Voice '{data.voice}' is not a Listenar voice profile. "
                 "Pass a profile name or id; GET /profiles lists them.",
                 param="voice",
                 code="voice_not_found",
@@ -333,7 +333,7 @@ async def _create_speech(request: Request, db: Session) -> Response:
         raise OpenAIError(
             400,
             "No voice given and no default voice configured. Pass `voice` (a profile name or id), "
-            "or set a default in Voicebox → Settings → MCP.",
+            "or set a default in Listenar → Settings → MCP.",
             param="voice",
             code="voice_required",
         )
@@ -350,7 +350,7 @@ async def _create_speech(request: Request, db: Session) -> Response:
         raise OpenAIError(
             400,
             f"The model for '{data.model}' (engine '{engine}') is not downloaded yet. "
-            "Download it in Voicebox → Models, or POST /models/load.",
+            "Download it in Listenar → Models, or POST /models/load.",
             param="model",
             code="model_not_downloaded",
         ) from exc

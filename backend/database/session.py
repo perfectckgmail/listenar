@@ -45,7 +45,7 @@ def init_db() -> None:
         # Each pooled connection enables WAL journal mode and sets a 5-second
         # busy timeout.  WAL allows concurrent readers during a write (the
         # default DELETE/ROLLBACK journal blocks all readers), which matters
-        # for voicebox because SSE status polls and history queries run
+        # for listenar because SSE status polls and history queries run
         # concurrently with the generation worker writing to the same db.
         # busy_timeout prevents "database is locked" errors when two
         # connections briefly contend on the same write slot.

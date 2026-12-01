@@ -1,7 +1,7 @@
 """
 Unit tests for the OmniVoice engine's transformers 5 -> 4.57.6 compatibility layer.
 
-OmniVoice is built against transformers >= 5.3; Voicebox is pinned to <= 4.57.6
+OmniVoice is built against transformers >= 5.3; Listenar is pinned to <= 4.57.6
 because several engine workarounds read 4.57.x internals. ``backend/vendor/``
 carries the one class that gap costs us (the Higgs Audio V2 codec) and
 ``backend/utils/transformers5_compat.py`` grafts it on.

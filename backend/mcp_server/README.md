@@ -14,23 +14,23 @@ Preferred — direct HTTP:
 ```json
 {
   "mcpServers": {
-    "voicebox": {
+    "listenar": {
       "url": "http://127.0.0.1:17493/mcp",
-      "headers": { "X-Voicebox-Client-Id": "claude-code" }
+      "headers": { "X-Listenar-Client-Id": "claude-code" }
     }
   }
 }
 ```
 
 Fallback — stdio shim (when the client doesn't speak HTTP MCP). The
-`voicebox-mcp` binary ships inside the 豆芽儿·聆章.app bundle:
+`listenar-mcp` binary ships inside the 豆芽儿·聆章.app bundle:
 
 ```json
 {
   "mcpServers": {
-    "voicebox": {
-      "command": "/Applications/豆芽儿·聆章.app/Contents/MacOS/voicebox-mcp",
-      "env": { "VOICEBOX_CLIENT_ID": "claude-code" }
+    "listenar": {
+      "command": "/Applications/豆芽儿·聆章.app/Contents/MacOS/listenar-mcp",
+      "env": { "LISTENAR_CLIENT_ID": "claude-code" }
     }
   }
 }
@@ -39,25 +39,25 @@ Fallback — stdio shim (when the client doesn't speak HTTP MCP). The
 Claude Code one-liner:
 
 ```
-claude mcp add voicebox \
+claude mcp add listenar \
   --transport http \
   --url http://127.0.0.1:17493/mcp \
-  --header "X-Voicebox-Client-Id: claude-code"
+  --header "X-Listenar-Client-Id: claude-code"
 ```
 
 ## Tools
 
 | Name | Purpose |
 |---|---|
-| `voicebox_speak`          | Speak text in a voice profile. Returns a generation id you can poll. |
-| `voicebox_transcribe`     | Whisper transcription of a base64 blob or an absolute local path. |
-| `voicebox_list_captures`  | Recent captures (dictation / recording / file) with transcripts. |
-| `voicebox_list_profiles`  | Available voice profiles (cloned + preset). |
+| `listenar_speak`          | Speak text in a voice profile. Returns a generation id you can poll. |
+| `listenar_transcribe`     | Whisper transcription of a base64 blob or an absolute local path. |
+| `listenar_list_captures`  | Recent captures (dictation / recording / file) with transcripts. |
+| `listenar_list_profiles`  | Available voice profiles (cloned + preset). |
 
 All tools resolve voice profiles in this precedence:
 
 1. Explicit `profile` arg (name or id — case-insensitive)
-2. Per-client binding keyed by `X-Voicebox-Client-Id`
+2. Per-client binding keyed by `X-Listenar-Client-Id`
 3. `capture_settings.default_playback_voice_id` (global default)
 
 Bindings are managed via `GET|PUT /mcp/bindings` or in the app under
@@ -69,8 +69,8 @@ Settings → MCP.
 npx @modelcontextprotocol/inspector http://127.0.0.1:17493/mcp
 ```
 
-Point it at the URL, hit "List tools," call `voicebox_list_profiles`
-first to confirm wiring, then `voicebox_speak` for end-to-end.
+Point it at the URL, hit "List tools," call `listenar_list_profiles`
+first to confirm wiring, then `listenar_speak` for end-to-end.
 
 ## Non-MCP REST surface
 
@@ -80,7 +80,7 @@ don't speak MCP (shell scripts, ACP, A2A):
 ```
 curl -X POST http://127.0.0.1:17493/speak \
   -H 'Content-Type: application/json' \
-  -H 'X-Voicebox-Client-Id: claude-code' \
+  -H 'X-Listenar-Client-Id: claude-code' \
   -d '{"text":"Build complete.","profile":"Morgan"}'
 ```
 

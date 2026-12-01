@@ -2,7 +2,7 @@
 
 **Status:** Planned for v0.2.0
 
-**Issue:** [#10 OpenAI API compatibility](https://github.com/jamiepine/voicebox/issues/10)
+**Issue:** [#10 OpenAI API compatibility](https://github.com/douyaer/listenar/issues/10)
 
 ## Overview
 
@@ -16,7 +16,7 @@ flowchart LR
         Apps[Third-party Apps]
     end
     
-    subgraph voicebox [豆芽儿·聆章 Server]
+    subgraph listenar [豆芽儿·聆章 Server]
         OpenAI["/v1/audio/* endpoints"]
         TTS[TTSModel]
         Whisper[WhisperModel]

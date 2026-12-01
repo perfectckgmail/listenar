@@ -99,7 +99,7 @@ pedalboard>=0.9.0,<0.9.21
 httpx>=0.27.0
 
 # MCP server (Model Context Protocol) — lets local AI agents call
-# voicebox_speak / voicebox_transcribe / voicebox_list_captures / voicebox_list_profiles
+# listenar_speak / listenar_transcribe / listenar_list_captures / listenar_list_profiles
 fastmcp>=3.0,<4.0
 sse-starlette>=2.0
 

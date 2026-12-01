@@ -745,7 +745,7 @@
     "createVoice": "Criar Voz",
     "import": {
       "invalidTitle": "Tipo de arquivo inválido",
-      "invalidDescription": "Selecione um arquivo .voicebox.zip válido",
+      "invalidDescription": "Selecione um arquivo .listenar.zip válido",
       "successTitle": "Perfil importado",
       "successDescription": "Perfil de voz importado com sucesso",
       "failedTitle": "Falha ao importar o perfil",
@@ -782,10 +782,6 @@
     "general": {
       "docs": {
         "title": "Ler a Documentação"
-      },
-      "discord": {
-        "title": "Entrar no Discord",
-        "subtitle": "Tire dúvidas e compartilhe vozes"
       },
       "serverUrl": {
         "title": "URL do Servidor",
@@ -1075,15 +1071,15 @@
       },
       "defaultVoice": {
         "title": "Voz padrão",
-        "description": "Usada quando um agente chama voicebox_speak sem um perfil específico e não tem vínculo por cliente.",
+        "description": "Usada quando um agente chama listenar_speak sem um perfil específico e não tem vínculo por cliente.",
         "label": "Voz de reprodução padrão",
         "labelHint": "Compartilhada com o menu 'Reproduzir como voz' da aba Capturas — uma voz padrão para reprodução passiva.",
         "none": "(nenhuma)"
       },
       "bindings": {
         "title": "Voz por agente",
-        "description": "Vincule agentes específicos a vozes específicas para saber quem está falando sem olhar. O agente se identifica pelo cabeçalho X-Voicebox-Client-Id (ou pela variável de ambiente VOICEBOX_CLIENT_ID no stdio).",
-        "empty": "Nenhum vínculo ainda. Adicione um abaixo e configure seu cliente MCP para enviar o <code>X-Voicebox-Client-Id</code> correspondente.",
+        "description": "Vincule agentes específicos a vozes específicas para saber quem está falando sem olhar. O agente se identifica pelo cabeçalho X-Listenar-Client-Id (ou pela variável de ambiente LISTENAR_CLIENT_ID no stdio).",
+        "empty": "Nenhum vínculo ainda. Adicione um abaixo e configure seu cliente MCP para enviar o <code>X-Listenar-Client-Id</code> correspondente.",
         "lastSeen": "visto pela última vez {{when}}",
         "lastSeenTitle": "Visto pela última vez {{when}}",
         "neverConnected": "nunca conectado",

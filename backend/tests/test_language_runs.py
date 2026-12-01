@@ -23,7 +23,7 @@ def test_chinese_sentence_with_english_name_is_split():
 
 
 def test_digits_stay_with_the_neighbouring_language():
-    runs = split_language_runs("我们在 2024 年发布 Voicebox 2.0 版本。")
+    runs = split_language_runs("我们在 2024 年发布 Listenar 2.0 版本。")
     assert [language for _text, language in runs] == ["zh", "en", "zh"]
     assert "2024" in runs[0][0]
 

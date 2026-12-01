@@ -69,7 +69,7 @@ fn main() {
             // stub block below writes empty Assets.car / partial.plist), but a
             // release bundle must never ship those stubs as its icon catalog.
             //
-            // ``VOICEBOX_ALLOW_STUB_ICON=1`` is the explicit escape hatch for
+            // ``LISTENAR_ALLOW_STUB_ICON=1`` is the explicit escape hatch for
             // build machines that only have the Command Line Tools, where
             // ``actool`` (Xcode 26+, for the Liquid Glass ``.icon`` catalog)
             // simply does not exist. The bundle then falls back to the classic
@@ -77,7 +77,7 @@ fn main() {
             // ``iconutil`` and is present in the Command Line Tools — and
             // macOS renders that instead of the catalog.
             let release_build = std::env::var("PROFILE").as_deref() == Ok("release");
-            let allow_stub_icon = std::env::var("VOICEBOX_ALLOW_STUB_ICON").as_deref() == Ok("1");
+            let allow_stub_icon = std::env::var("LISTENAR_ALLOW_STUB_ICON").as_deref() == Ok("1");
             match output {
                 Ok(output) => {
                     if !output.status.success() {

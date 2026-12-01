@@ -1,4 +1,4 @@
-# Voicebox development commands
+# Listenar development commands
 # Install: brew install just (or cargo install just)
 # Usage: just --list
 
@@ -86,7 +86,7 @@ setup-python:
 
     if ! pip_works; then
         echo ""
-        echo "ERROR: Voicebox needs a Python {{ python_version }} that can create virtual"
+        echo "ERROR: Listenar needs a Python {{ python_version }} that can create virtual"
         echo "       environments (see requires-python in backend/pyproject.toml)."
         echo "  Any:    uv python install {{ python_version }}"
         echo "  macOS:  brew install python@{{ python_version }}"
@@ -103,7 +103,7 @@ setup-python:
             echo "Detected NVIDIA GPU — installing CUDA PyTorch..."
             torch_index="https://download.pytorch.org/whl/cu128"
         elif [ -e /dev/kfd ]; then
-            rocm_ver="${VOICEBOX_ROCM_VERSION:-7.2}"
+            rocm_ver="${LISTENAR_ROCM_VERSION:-7.2}"
             echo "Detected AMD GPU — installing ROCm PyTorch (rocm${rocm_ver})..."
             torch_index="https://download.pytorch.org/whl/rocm${rocm_ver}"
         fi
@@ -166,7 +166,7 @@ setup-python:
             if ($LASTEXITCODE -eq 0 -and (Test-Py $p)) { $py = $p }; \
         }; \
         if (-not $py) { \
-            Write-Host "ERROR: Voicebox requires Python $target (see requires-python in backend/pyproject.toml)."; \
+            Write-Host "ERROR: Listenar requires Python $target (see requires-python in backend/pyproject.toml)."; \
             Write-Host "Install it from https://python.org, or:  winget install -e --id Python.Python.$target"; \
             Write-Host "                                      or:  uv python install $target"; \
             Write-Host "Then re-run: just setup"; \
@@ -326,12 +326,12 @@ build-server: _ensure-venv
     New-Item -ItemType Directory -Path "{{ tauri_dir }}/src-tauri/binaries" -Force | Out-Null; \
     & "{{ python }}" backend/build_binary.py; \
     if ($LASTEXITCODE -ne 0) { throw "build_binary.py failed with exit code $LASTEXITCODE" }; \
-    Copy-Item "backend/dist/voicebox-server.exe" "{{ tauri_dir }}/src-tauri/binaries/voicebox-server-$triple.exe" -Force; \
-    Write-Host "Copied sidecar: voicebox-server-$triple.exe"; \
+    Copy-Item "backend/dist/listenar-server.exe" "{{ tauri_dir }}/src-tauri/binaries/listenar-server-$triple.exe" -Force; \
+    Write-Host "Copied sidecar: listenar-server-$triple.exe"; \
     & "{{ python }}" backend/build_binary.py --shim; \
     if ($LASTEXITCODE -ne 0) { throw "build_binary.py --shim failed with exit code $LASTEXITCODE" }; \
-    Copy-Item "backend/dist/voicebox-mcp.exe" "{{ tauri_dir }}/src-tauri/binaries/voicebox-mcp-$triple.exe" -Force; \
-    Write-Host "Copied sidecar: voicebox-mcp-$triple.exe"
+    Copy-Item "backend/dist/listenar-mcp.exe" "{{ tauri_dir }}/src-tauri/binaries/listenar-mcp-$triple.exe" -Force; \
+    Write-Host "Copied sidecar: listenar-mcp-$triple.exe"
 
 # Build CUDA server binary and place in app data dir for local testing
 [linux]
@@ -339,8 +339,8 @@ build-server-cuda: _ensure-venv
     PATH="{{ venv_bin }}:$PATH" {{ python }} backend/build_binary.py --cuda
     rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/sh.douyaer.lingzhang/backends/cuda"
     mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/sh.douyaer.lingzhang/backends/cuda"
-    cp -a backend/dist/voicebox-server-cuda/. "${XDG_DATA_HOME:-$HOME/.local/share}/sh.douyaer.lingzhang/backends/cuda/"
-    chmod +x "${XDG_DATA_HOME:-$HOME/.local/share}/sh.douyaer.lingzhang/backends/cuda/voicebox-server-cuda"
+    cp -a backend/dist/listenar-server-cuda/. "${XDG_DATA_HOME:-$HOME/.local/share}/sh.douyaer.lingzhang/backends/cuda/"
+    chmod +x "${XDG_DATA_HOME:-$HOME/.local/share}/sh.douyaer.lingzhang/backends/cuda/listenar-server-cuda"
 
 # Build CUDA server binary and place in app data dir for local testing
 [windows]
@@ -352,7 +352,7 @@ build-server-cuda: _ensure-venv
     $dest = "$env:APPDATA/sh.douyaer.lingzhang/backends/cuda"; \
     if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }; \
     New-Item -ItemType Directory -Path $dest -Force | Out-Null; \
-    Copy-Item "backend/dist/voicebox-server-cuda/*" $dest -Recurse -Force; \
+    Copy-Item "backend/dist/listenar-server-cuda/*" $dest -Recurse -Force; \
     Write-Host "Copied CUDA backend to $dest"
 
 # Build everything locally: CPU server + CUDA server + installable Tauri app
@@ -447,12 +447,12 @@ db-init: _ensure-venv
 # Reset database (delete + reinit)
 [unix]
 db-reset:
-    rm -f {{ backend_dir }}/data/voicebox.db {{ backend_dir }}/data/voicebox.db-wal {{ backend_dir }}/data/voicebox.db-shm
+    rm -f {{ backend_dir }}/data/listenar.db {{ backend_dir }}/data/listenar.db-wal {{ backend_dir }}/data/listenar.db-shm
     just db-init
 
 [windows]
 db-reset:
-    Remove-Item -Force -ErrorAction SilentlyContinue "{{ backend_dir }}/data/voicebox.db", "{{ backend_dir }}/data/voicebox.db-wal", "{{ backend_dir }}/data/voicebox.db-shm"
+    Remove-Item -Force -ErrorAction SilentlyContinue "{{ backend_dir }}/data/listenar.db", "{{ backend_dir }}/data/listenar.db-wal", "{{ backend_dir }}/data/listenar.db-shm"
     just db-init
 
 # ─── Utilities ────────────────────────────────────────────────────────

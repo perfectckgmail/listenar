@@ -14,7 +14,7 @@ pub enum AppFolder {
 }
 
 /// Mirrors how the backend picks its model cache: the custom directory the
-/// app passes to the sidecar as VOICEBOX_MODELS_DIR wins, then the
+/// app passes to the sidecar as LISTENAR_MODELS_DIR wins, then the
 /// huggingface_hub env vars, then ~/.cache/huggingface/hub.
 pub fn models_dir(
     custom: Option<&str>,
@@ -25,7 +25,7 @@ pub fn models_dir(
     custom
         .filter(|dir| !dir.is_empty())
         .map(PathBuf::from)
-        .or_else(|| env("VOICEBOX_MODELS_DIR"))
+        .or_else(|| env("LISTENAR_MODELS_DIR"))
         .or_else(|| env("HF_HUB_CACHE"))
         .or_else(|| env("HF_HOME").map(|dir| dir.join("hub")))
         .or_else(|| env("XDG_CACHE_HOME").map(|dir| dir.join("huggingface").join("hub")))
@@ -91,7 +91,7 @@ mod tests {
     impl TempDir {
         fn new(name: &str) -> Self {
             let dir = std::env::temp_dir()
-                .join(format!("voicebox-app-folders-{}-{name}", std::process::id()));
+                .join(format!("listenar-app-folders-{}-{name}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
             TempDir(dir)
@@ -214,7 +214,7 @@ mod tests {
             Some(PathBuf::from("/custom"))
         );
         assert_eq!(
-            models_dir(Some(""), env(&[("VOICEBOX_MODELS_DIR", "/vb")]), home.clone()),
+            models_dir(Some(""), env(&[("LISTENAR_MODELS_DIR", "/vb")]), home.clone()),
             Some(PathBuf::from("/vb"))
         );
         assert_eq!(

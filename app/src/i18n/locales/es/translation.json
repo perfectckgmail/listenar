@@ -745,7 +745,7 @@
     "createVoice": "Crear voz",
     "import": {
       "invalidTitle": "Tipo de archivo no válido",
-      "invalidDescription": "Selecciona un archivo .voicebox.zip válido",
+      "invalidDescription": "Selecciona un archivo .listenar.zip válido",
       "successTitle": "Perfil importado",
       "successDescription": "Perfil de voz importado correctamente",
       "failedTitle": "Error al importar el perfil",
@@ -782,10 +782,6 @@
     "general": {
       "docs": {
         "title": "Leer la documentación"
-      },
-      "discord": {
-        "title": "Únete al Discord",
-        "subtitle": "Consigue ayuda y comparte voces"
       },
       "serverUrl": {
         "title": "URL del servidor",
@@ -1075,15 +1071,15 @@
       },
       "defaultVoice": {
         "title": "Voz predeterminada",
-        "description": "Se usa cuando un agente llama a voicebox_speak sin un perfil específico y no tiene una vinculación por cliente.",
+        "description": "Se usa cuando un agente llama a listenar_speak sin un perfil específico y no tiene una vinculación por cliente.",
         "label": "Voz de reproducción predeterminada",
         "labelHint": "Compartida con el desplegable 'Reproducir como voz' de la pestaña Capturas: una voz predeterminada para la reproducción pasiva.",
         "none": "(ninguna)"
       },
       "bindings": {
         "title": "Voz por agente",
-        "description": "Vincula agentes concretos a voces concretas para saber quién habla sin mirar. El agente se identifica mediante la cabecera X-Voicebox-Client-Id (o la variable de entorno VOICEBOX_CLIENT_ID para stdio).",
-        "empty": "Aún no hay vinculaciones. Añade una abajo y luego configura tu cliente MCP para que envíe el <code>X-Voicebox-Client-Id</code> correspondiente.",
+        "description": "Vincula agentes concretos a voces concretas para saber quién habla sin mirar. El agente se identifica mediante la cabecera X-Listenar-Client-Id (o la variable de entorno LISTENAR_CLIENT_ID para stdio).",
+        "empty": "Aún no hay vinculaciones. Añade una abajo y luego configura tu cliente MCP para que envíe el <code>X-Listenar-Client-Id</code> correspondiente.",
         "lastSeen": "visto por última vez {{when}}",
         "lastSeenTitle": "Visto por última vez {{when}}",
         "neverConnected": "nunca conectado",

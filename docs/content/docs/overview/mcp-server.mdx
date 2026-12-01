@@ -28,10 +28,10 @@ coming out of your machine.
 ### Claude Code
 
 ```
-claude mcp add voicebox \
+claude mcp add listenar \
   --transport http \
   --url http://127.0.0.1:17493/mcp \
-  --header "X-Voicebox-Client-Id: claude-code"
+  --header "X-Listenar-Client-Id: claude-code"
 ```
 
 ### Cursor / Windsurf / VS Code MCP / any HTTP MCP client
@@ -41,9 +41,9 @@ Drop this into the client's MCP config (usually `.mcp.json` or a Settings UI):
 ```json
 {
   "mcpServers": {
-    "voicebox": {
+    "listenar": {
       "url": "http://127.0.0.1:17493/mcp",
-      "headers": { "X-Voicebox-Client-Id": "cursor" }
+      "headers": { "X-Listenar-Client-Id": "cursor" }
     }
   }
 }
@@ -55,7 +55,7 @@ per-client voice binding — not a secret, not a credential.
 
 ### Clients that only speak stdio
 
-A stdio shim binary `voicebox-mcp` is bundled with the desktop app. Point
+A stdio shim binary `listenar-mcp` is bundled with the desktop app. Point
 the client at that binary's absolute path:
 
 <Tabs items={["macOS", "Windows", "Linux"]}>
@@ -63,9 +63,9 @@ the client at that binary's absolute path:
   ```json
   {
     "mcpServers": {
-      "voicebox": {
-        "command": "/Applications/豆芽儿·聆章.app/Contents/MacOS/voicebox-mcp",
-        "env": { "VOICEBOX_CLIENT_ID": "claude-desktop" }
+      "listenar": {
+        "command": "/Applications/豆芽儿·聆章.app/Contents/MacOS/listenar-mcp",
+        "env": { "LISTENAR_CLIENT_ID": "claude-desktop" }
       }
     }
   }
@@ -75,9 +75,9 @@ the client at that binary's absolute path:
   ```json
   {
     "mcpServers": {
-      "voicebox": {
-        "command": "C:\\Program Files\\Voicebox\\voicebox-mcp.exe",
-        "env": { "VOICEBOX_CLIENT_ID": "claude-desktop" }
+      "listenar": {
+        "command": "C:\\Program Files\\Listenar\\listenar-mcp.exe",
+        "env": { "LISTENAR_CLIENT_ID": "claude-desktop" }
       }
     }
   }
@@ -87,9 +87,9 @@ the client at that binary's absolute path:
   ```json
   {
     "mcpServers": {
-      "voicebox": {
-        "command": "/opt/voicebox/voicebox-mcp",
-        "env": { "VOICEBOX_CLIENT_ID": "claude-desktop" }
+      "listenar": {
+        "command": "/opt/listenar/listenar-mcp",
+        "env": { "LISTENAR_CLIENT_ID": "claude-desktop" }
       }
     }
   }
@@ -105,15 +105,15 @@ for the shim to connect.
 
 | Tool | Use |
 |---|---|
-| `voicebox_speak` | Speak text in a voice profile. Returns a `generation_id` to poll. |
-| `voicebox_transcribe` | Whisper transcription of base64 audio or an absolute local path. |
-| `voicebox_list_captures` | Recent captures with transcripts, paginated. |
-| `voicebox_list_profiles` | Available voice profiles (cloned + preset). |
+| `listenar_speak` | Speak text in a voice profile. Returns a `generation_id` to poll. |
+| `listenar_transcribe` | Whisper transcription of base64 audio or an absolute local path. |
+| `listenar_list_captures` | Recent captures with transcripts, paginated. |
+| `listenar_list_profiles` | Available voice profiles (cloned + preset). |
 
-### `voicebox_speak`
+### `listenar_speak`
 
 ```ts
-voicebox_speak({
+listenar_speak({
   text: "Deploy complete.",
   profile?: "Morgan",            // name or id; falls back to per-client binding, then default
   engine?: "qwen",               // qwen | qwen_custom_voice | luxtts | chatterbox | chatterbox_turbo | tada | kokoro
@@ -138,10 +138,10 @@ Returns:
 - **Persona mode** — `personality: true` and the profile must have a personality prompt set.
   The LLM rewrites the text in character before TTS. See [Voice Personalities](/overview/voice-personalities).
 
-### `voicebox_transcribe`
+### `listenar_transcribe`
 
 ```ts
-voicebox_transcribe({
+listenar_transcribe({
   audio_base64?: "<base64>",    // exactly one of these two
   audio_path?: "/absolute/path/to/file.wav",
   language?: "en",
@@ -151,18 +151,18 @@ voicebox_transcribe({
 
 Returns `{ text, duration, language, model }`. 200 MB ceiling on either path.
 
-### `voicebox_list_captures`
+### `listenar_list_captures`
 
 `{ limit?: 20, offset?: 0 }` → `{ captures: [...], total }`. `limit` is
 clamped to `1..=200`.
 
-### `voicebox_list_profiles`
+### `listenar_list_profiles`
 
 No args → `{ profiles: [{ id, name, voice_type, language, has_personality }] }`.
 
 ## Voice resolution
 
-Every call to `voicebox_speak` (and `POST /speak`) resolves the voice profile
+Every call to `listenar_speak` (and `POST /speak`) resolves the voice profile
 in this order:
 
 <Steps>
@@ -171,7 +171,7 @@ in this order:
     the call errors — the server doesn't silently fall back.
   </Step>
   <Step title="Per-client binding">
-    Looked up by the `X-Voicebox-Client-Id` header. Managed in
+    Looked up by the `X-Listenar-Client-Id` header. Managed in
     **豆芽儿·聆章 → Settings → MCP**. Lets you pin Claude Code to Morgan,
     Cursor to Scarlett, etc.
   </Step>
@@ -195,7 +195,7 @@ carries:
 | `label` | Display name in the Settings UI (e.g. "Claude Code"). |
 | `profile_id` | The voice this client uses when `profile` isn't passed. |
 | `default_engine` | Override the TTS engine for this client. |
-| `default_personality` | When true, `voicebox_speak` routes through the profile's personality LLM (rewrite) by default. |
+| `default_personality` | When true, `listenar_speak` routes through the profile's personality LLM (rewrite) by default. |
 | `last_seen_at` | Last time the server saw a request from this client. |
 
 `last_seen_at` is stamped automatically by middleware on every `/mcp/*`
@@ -222,7 +222,7 @@ don't speak MCP — shell scripts, ACP, A2A, GitHub Actions, whatever.
 ```bash
 curl -X POST http://127.0.0.1:17493/speak \
   -H 'Content-Type: application/json' \
-  -H 'X-Voicebox-Client-Id: ci' \
+  -H 'X-Listenar-Client-Id: ci' \
   -d '{"text":"Build complete.","profile":"Morgan"}'
 ```
 
@@ -242,7 +242,7 @@ ignored.
 ```python
 from openai import OpenAI
 
-client = OpenAI(base_url="http://127.0.0.1:17493/v1", api_key="voicebox")
+client = OpenAI(base_url="http://127.0.0.1:17493/v1", api_key="listenar")
 
 audio = client.audio.speech.create(
     model="tts-1",          # or a 豆芽儿·聆章 engine: "qwen", "chatterbox", "kokoro"...
@@ -264,7 +264,7 @@ How the OpenAI fields map onto 豆芽儿·聆章:
 
 | Field | Meaning in 豆芽儿·聆章 |
 | --- | --- |
-| `voice` | A voice profile, by name (case-insensitive) or id. Omit it and the [voice resolution](#voice-resolution) chain applies: the `X-Voicebox-Client-Id` binding, then the default playback voice. There are no built-in `alloy`/`nova` voices — create a profile (a Kokoro preset profile named "Alloy" works fine). |
+| `voice` | A voice profile, by name (case-insensitive) or id. Omit it and the [voice resolution](#voice-resolution) chain applies: the `X-Listenar-Client-Id` binding, then the default playback voice. There are no built-in `alloy`/`nova` voices — create a profile (a Kokoro preset profile named "Alloy" works fine). |
 | `model` | A TTS engine (`qwen`, `qwen_custom_voice`, `luxtts`, `chatterbox`, `chatterbox_turbo`, `tada`, `kokoro`) or a model variant such as `qwen-tts-0.6B`. OpenAI's own ids `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts` are accepted as aliases for "the engine configured on the profile", so unchanged client code works. `GET /v1/models` lists every accepted id. The model must already be downloaded (豆芽儿·聆章 → Models). |
 | `input` | The text to speak, up to 10,000 characters, in the profile's language. Long text is chunked at sentence boundaries like the rest of 豆芽儿·聆章. |
 | `response_format` | `wav` (default), `mp3`, `flac`, `opus`, `pcm` (raw 16-bit little-endian mono at 24 kHz, as OpenAI defines it; engines running at another rate are resampled) and `aac` (requires `ffmpeg` on the server's PATH). |
@@ -297,8 +297,8 @@ agent:
 npx @modelcontextprotocol/inspector http://127.0.0.1:17493/mcp
 ```
 
-Start with `voicebox_list_profiles` to confirm wiring, then
-`voicebox_speak` for end-to-end — you should hear audio and see the
+Start with `listenar_list_profiles` to confirm wiring, then
+`listenar_speak` for end-to-end — you should hear audio and see the
 generation land in the Captures tab.
 
 <Callout type="info">
@@ -320,7 +320,7 @@ generation land in the Captures tab.
   boundary. If you're scripting against a shared host, prefer
   `audio_base64` so you don't have to think about path sandboxing.
 - **Voice cloning consent applies.** See [Voice Cloning](/overview/voice-cloning#limitations)
-  — an agent being able to call `voicebox_speak` in someone's voice
+  — an agent being able to call `listenar_speak` in someone's voice
   doesn't change the ethics of whose voices you clone.
 
 ## Implementation notes
