@@ -88,12 +88,14 @@ The two cloud incumbents sit on opposite halves of the voice I/O loop — Eleven
 | --------------------- | ------------------------------------------------------ |
 | macOS (Apple Silicon) | [Download DMG](https://github.com/douyaer/listenar/releases/latest/download/listenar_aarch64.dmg) |
 | macOS (Intel)         | [Download DMG](https://github.com/douyaer/listenar/releases/latest/download/listenar_x64.dmg) |
-| Windows               | [Download MSI](https://github.com/douyaer/listenar/releases/latest/download/listenar_x64_en-US.msi) |
+| Windows               | [Download setup.exe](https://github.com/douyaer/listenar/releases/latest/download/Listenar-Windows-x64-setup.exe) |
 | Docker                | `docker compose up`                                    |
 
 > **[View all binaries →](https://github.com/douyaer/listenar/releases/latest)**
 
 > **Linux** — Pre-built binaries are not yet available. See the [Installation guide](docs/content/docs/overview/installation.mdx) for build-from-source instructions.
+
+> **Windows** — The installer checks the machine it runs on and installs what is missing (WebView2, the Visual C++ runtime); no Python, no build tools and no manual setup are needed. Models are downloaded on first use, so the installer stays small. See [docs/WINDOWS.md](docs/WINDOWS.md) for what is inside the package and how to build it yourself.
 
 > **Having trouble?** See the [Troubleshooting Guide](docs/content/docs/overview/troubleshooting.mdx) for common install, generation, model-download, and GPU issues.
 
