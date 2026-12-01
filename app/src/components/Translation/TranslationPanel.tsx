@@ -84,8 +84,8 @@ export function TranslationPanel({
     onTargetChange(enabled && isTranslated ? targetLanguage : null);
   }, [enabled, isTranslated, onTargetChange, targetLanguage]);
 
-  const runTranslation = useCallback(async () => {
-    if (!session) return;
+  const runTranslation = useCallback(async (): Promise<boolean> => {
+    if (!session) return false;
     setIsTranslating(true);
     try {
       const translated = await apiClient.translateDocument({
@@ -97,12 +97,14 @@ export function TranslationPanel({
       onSessionChange(translated);
       onInvalidate?.();
       toast({ title: t('translation.done') });
+      return true;
     } catch (error) {
       toast({
         title: t('translation.errorTitle'),
         description: error instanceof Error ? error.message : String(error),
         variant: 'destructive',
       });
+      return false;
     } finally {
       setIsTranslating(false);
     }

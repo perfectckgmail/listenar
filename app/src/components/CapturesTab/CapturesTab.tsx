@@ -242,13 +242,35 @@ export function CapturesTab() {
   }, [search, captures]);
 
   const selected = captures.find((c) => c.id === selectedId) ?? null;
+  // The language the capture is read in.  A translated transcript is read in
+  // the language it was translated into; without a translation it is read in
+  // the language it was recorded in.
+  const readingLanguage = selected?.transcript_translated
+    ? (selected.translation_target ?? null)
+    : (selected?.language ?? null);
+  /**
+   * The voices that can read the language the capture is in.
+   *
+   * A translated transcript is read in its target language, so the voice has
+   * to be able to speak it -- a Chinese Kokoro preset cannot read an English
+   * translation out loud.
+   */
+  const readableProfiles = useMemo(() => {
+    const all = profiles ?? [];
+    if (!readingLanguage) return all;
+    const matching = all.filter((profile) =>
+      (profile.speaks_languages ?? []).includes(readingLanguage),
+    );
+    // Nothing matches: keep the full list rather than an empty picker.
+    return matching.length > 0 ? matching : all;
+  }, [profiles, readingLanguage]);
   // Source of truth is capture_settings.default_playback_voice_id, shared
   // with Settings → Captures and the MCP global default. Stale ids (e.g.
   // referenced profile was deleted) fall through to the first profile.
   const storedVoiceId = captureSettings?.default_playback_voice_id ?? null;
   const playAsVoice =
-    (storedVoiceId && profiles?.find((p) => p.id === storedVoiceId)) ||
-    profiles?.[0] ||
+    (storedVoiceId && readableProfiles.find((p) => p.id === storedVoiceId)) ||
+    readableProfiles[0] ||
     null;
   const playAsVoiceId = playAsVoice?.id ?? null;
 
@@ -265,9 +287,14 @@ export function CapturesTab() {
 
   const playAsMutation = useMutation({
     mutationFn: async ({ capture, voice }: { capture: CaptureResponse; voice: VoiceProfileResponse }) => {
-      const text = capture.transcript_refined || capture.transcript_raw;
+      // A translated transcript is the one that gets read: the whole point of
+      // translating it is to hear it in the other language.
+      const text =
+        capture.transcript_translated || capture.transcript_refined || capture.transcript_raw;
       if (!text.trim()) throw new Error(t('captures.noTranscriptError'));
-      const language = (capture.language || voice.language) as LanguageCode;
+      const language = (capture.transcript_translated
+        ? capture.translation_target
+        : capture.language || voice.language) as LanguageCode;
       // Preset profiles (Kokoro etc.) reject the qwen default — honor the
       // profile's stored engine preference. Cloned profiles without an
       // override fall through to whatever the backend picks.
@@ -459,6 +486,19 @@ export function CapturesTab() {
     }
     if (voice && voice.id !== playAsVoiceId) {
       updateCaptureSettings({ default_playback_voice_id: voice.id });
+    }
+    // A voice that cannot speak the language would read the words out in the
+    // wrong one, so it is worth saying so before the audio is made.
+    const speaks = target.speaks_languages ?? [];
+    if (readingLanguage && speaks.length > 0 && !speaks.includes(readingLanguage)) {
+      toast({
+        title: t('captures.toast.voiceCannotSpeak'),
+        description: t('captures.toast.voiceCannotSpeakDescription', {
+          language: ALL_LANGUAGES[readingLanguage as LanguageCode] ?? readingLanguage,
+        }),
+        variant: 'destructive',
+      });
+      return;
     }
     playAsMutation.mutate({ capture: selected, voice: target });
   };

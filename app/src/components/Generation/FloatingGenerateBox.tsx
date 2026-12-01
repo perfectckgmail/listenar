@@ -4,7 +4,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Dices, Languages, Loader2, SlidersHorizontal, Sparkles, Wand2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TranslateInputControl } from '@/components/Translation/TranslateInputControl';
+import { ModelMissingDialog } from '@/components/Generation/ModelMissingDialog';
+import {
+  TranslateInputControl,
+  type TranslateControlHandle,
+} from '@/components/Translation/TranslateInputControl';
 import { TranslationStatus } from '@/components/Translation/TranslationStatus';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
@@ -27,10 +31,11 @@ import {
   getLanguageOptionsForEngine,
   type LanguageCode,
 } from '@/lib/constants/languages';
-import { useGenerationForm } from '@/lib/hooks/useGenerationForm';
+import { useGenerationForm, type GenerationFormValues } from '@/lib/hooks/useGenerationForm';
 import { useProfile, useProfiles } from '@/lib/hooks/useProfiles';
 import { useStory } from '@/lib/hooks/useStories';
 import { cn } from '@/lib/utils/cn';
+import { useGenerationDraftStore } from '@/stores/generationDraftStore';
 import { useGenerationStore } from '@/stores/generationStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useStoryStore } from '@/stores/storyStore';
@@ -60,8 +65,14 @@ export function FloatingGenerateBox({
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  // The translation the reader asked for, so the text can be translated
+  // before it is read out loud.
+  const translateRef = useRef<TranslateControlHandle>(null);
   // The wording before the translation, so it can be put back.
   const originalTextRef = useRef<string | null>(null);
+  // The language the text was written in before it was translated, so the
+  // history can mark the reading as a translation.
+  const translatedFromRef = useRef<string | null>(null);
   // The language the voice was last switched to, so the reader is told once.
   const announcedLanguageRef = useRef<string | null>(null);
   const matchRoute = useMatchRoute();
@@ -70,6 +81,7 @@ export function FloatingGenerateBox({
   const trackEditorHeight = useStoryStore((state) => state.trackEditorHeight);
   const { data: currentStory } = useStory(selectedStoryId);
   const addPendingStoryAdd = useGenerationStore((s) => s.addPendingStoryAdd);
+  const setDraft = useGenerationDraftStore((s) => s.setDraft);
   const { toast } = useToast();
   const playerHeight = usePlayerStore((state) => state.playerHeight);
 
@@ -96,15 +108,26 @@ export function FloatingGenerateBox({
   // Calculate if track editor is visible (on stories route with items)
   const hasTrackEditor = isStoriesRoute && currentStory && currentStory.items.length > 0;
 
-  const { form, handleSubmit, isPending } = useGenerationForm({
+  const {
+    form,
+    handleSubmit,
+    isPending,
+    missingModel,
+    useLocalModel,
+    downloadMissingModel,
+    cancelMissingModel,
+  } = useGenerationForm({
     onSuccess: async (generationId) => {
       setIsExpanded(false);
       // The box is empty again, so the translation is over: the language goes
       // back to "let the engine work it out" and the voice filter with it.
       form.setValue('language', AUTO_LANGUAGE);
       originalTextRef.current = null;
+      translatedFromRef.current = null;
       announcedLanguageRef.current = null;
       setTranslatedLanguage(null);
+      // The translation is over, so the draft keeps no trace of it either.
+      setDraft({ translatedLanguage: null, originalText: null, translatedFrom: null });
       // Defer the story add until TTS completes -- useGenerationProgress handles it
       if (isStoriesRoute && selectedStoryId && generationId) {
         addPendingStoryAdd(generationId, selectedStoryId);
@@ -120,7 +143,71 @@ export function FloatingGenerateBox({
       const preset = effectPresets.find((p) => p.id === selectedPresetId);
       return preset?.effects_chain;
     },
+    getTranslationOrigin: () => translatedFromRef.current ?? undefined,
   });
+
+  // The box is built again every time the reader walks to another part of
+  // the app and comes back, so the wording is taken out of the store when it
+  // opens again.
+  const restoredDraftRef = useRef(false);
+  const draftProfileRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (restoredDraftRef.current) return;
+    restoredDraftRef.current = true;
+    const stored = useGenerationDraftStore.getState().draft;
+    if (!stored.text && !stored.translatedLanguage) return;
+    const current = form.getValues();
+    form.reset({
+      ...current,
+      text: stored.text,
+      language: (stored.language || AUTO_LANGUAGE) as GenerationFormValues['language'],
+      engine: (stored.engine ?? current.engine) as GenerationFormValues['engine'],
+      modelSize: (stored.modelSize ?? current.modelSize) as GenerationFormValues['modelSize'],
+      instruct: stored.instruct,
+      personality: stored.personality,
+    });
+    originalTextRef.current = stored.originalText;
+    translatedFromRef.current = stored.translatedFrom;
+    setTranslatedLanguage(stored.translatedLanguage);
+    setSelectedPresetId(stored.presetId);
+    setIsExpanded(true);
+    // The voice the wording was written for keeps its say over the engine
+    // and the language that come with it.
+    draftProfileRef.current = useUIStore.getState().selectedProfileId;
+  }, [form]);
+
+  // The wording is kept in the store, so it survives a walk through the app.
+  const watchedText = form.watch('text');
+  const watchedLanguage = form.watch('language');
+  const watchedEngine = form.watch('engine');
+  const watchedModelSize = form.watch('modelSize');
+  const watchedInstruct = form.watch('instruct');
+  const watchedPersonality = form.watch('personality');
+  const didWriteDraftRef = useRef(false);
+  useEffect(() => {
+    // The first run belongs to the restore above, which has already put the
+    // wording where it belongs.
+    if (!didWriteDraftRef.current) {
+      didWriteDraftRef.current = true;
+      return;
+    }
+    setDraft({
+      text: watchedText ?? '',
+      language: watchedLanguage ?? AUTO_LANGUAGE,
+      engine: watchedEngine,
+      modelSize: watchedModelSize,
+      instruct: watchedInstruct ?? '',
+      personality: !!watchedPersonality,
+    });
+  }, [
+    setDraft,
+    watchedEngine,
+    watchedInstruct,
+    watchedLanguage,
+    watchedModelSize,
+    watchedPersonality,
+    watchedText,
+  ]);
 
   // Click away handler to collapse the box
   useEffect(() => {
@@ -192,8 +279,7 @@ export function FloatingGenerateBox({
         title: t('translation.voiceSwitched', { name: next.name }),
         description: t('translation.voiceSwitchedDescription', {
           language:
-            ALL_LANGUAGES[translatedLanguage as keyof typeof ALL_LANGUAGES] ??
-            translatedLanguage,
+            ALL_LANGUAGES[translatedLanguage as keyof typeof ALL_LANGUAGES] ?? translatedLanguage,
         }),
       });
     }
@@ -209,16 +295,22 @@ export function FloatingGenerateBox({
 
   /** Put the translation into the box and read it in its language. */
   const handleTranslate = useCallback(
-    (translated: string, targetLanguage: string) => {
+    (translated: string, targetLanguage: string, sourceLanguage: string) => {
       if (originalTextRef.current === null) {
         originalTextRef.current = form.getValues('text');
       }
       form.setValue('text', translated, { shouldDirty: true });
       form.setValue('language', targetLanguage as LanguageCode, { shouldDirty: true });
+      translatedFromRef.current = sourceLanguage;
       setTranslatedLanguage(targetLanguage);
+      setDraft({
+        translatedLanguage: targetLanguage,
+        originalText: originalTextRef.current,
+        translatedFrom: sourceLanguage,
+      });
       setIsExpanded(true);
     },
-    [form],
+    [form, setDraft],
   );
 
   /** Put the original wording back. */
@@ -227,12 +319,13 @@ export function FloatingGenerateBox({
     form.setValue('text', originalTextRef.current, { shouldDirty: true });
     form.setValue('language', AUTO_LANGUAGE, { shouldDirty: true });
     originalTextRef.current = null;
+    translatedFromRef.current = null;
     announcedLanguageRef.current = null;
     setTranslatedLanguage(null);
-  }, [form]);
+    setDraft({ translatedLanguage: null, originalText: null, translatedFrom: null });
+  }, [form, setDraft]);
 
   // Sync engine selection to global store so ProfileList can filter
-  const watchedEngine = form.watch('engine');
   useEffect(() => {
     if (watchedEngine) {
       setSelectedEngine(watchedEngine);
@@ -251,33 +344,42 @@ export function FloatingGenerateBox({
     | 'qwen_voice_design'
     | 'omnivoice';
   useEffect(() => {
-    // An explicit "Auto-detect" wins over the profile's language -- that is
-    // the whole point of the option.  A translated text is the exception: it
-    // is read in the language it was translated into, whatever the voice's
-    // own language is.
-    if (
-      !translatedLanguage &&
-      selectedProfile?.language &&
-      form.getValues('language') !== AUTO_LANGUAGE
-    ) {
-      form.setValue('language', selectedProfile.language as LanguageCode);
-    }
-    // Auto-switch engine to match the profile
-    const engine = selectedProfile?.default_engine ?? selectedProfile?.preset_engine;
-    if (engine) {
-      form.setValue('engine', engine as EngineValue);
-    } else if (
-      selectedProfile &&
-      selectedProfile.voice_type !== 'preset' &&
-      selectedProfile.voice_type !== 'designed'
-    ) {
-      // Cloned profile with no default — ensure a compatible (non-preset) engine.
-      // Designed profiles are excluded: they always carry a design engine and
-      // would be broken by a fallback to qwen.
-      const currentEngine = form.getValues('engine');
-      const presetEngines = new Set(['kokoro', 'qwen_custom_voice', 'qwen_voice_design']);
-      if (currentEngine && presetEngines.has(currentEngine)) {
-        form.setValue('engine', 'qwen');
+    // A wording that was kept from before keeps the engine and the language
+    // it was written with -- as long as the same voice is picked, because
+    // another voice may well want another engine.
+    const profileId = selectedProfile?.id ?? null;
+    const draftKeepsChoice =
+      draftProfileRef.current !== undefined && draftProfileRef.current === profileId;
+
+    if (!draftKeepsChoice) {
+      // An explicit "Auto-detect" wins over the profile's language -- that is
+      // the whole point of the option.  A translated text is the exception: it
+      // is read in the language it was translated into, whatever the voice's
+      // own language is.
+      if (
+        !translatedLanguage &&
+        selectedProfile?.language &&
+        form.getValues('language') !== AUTO_LANGUAGE
+      ) {
+        form.setValue('language', selectedProfile.language as LanguageCode);
+      }
+      // Auto-switch engine to match the profile
+      const engine = selectedProfile?.default_engine ?? selectedProfile?.preset_engine;
+      if (engine) {
+        form.setValue('engine', engine as EngineValue);
+      } else if (
+        selectedProfile &&
+        selectedProfile.voice_type !== 'preset' &&
+        selectedProfile.voice_type !== 'designed'
+      ) {
+        // Cloned profile with no default — ensure a compatible (non-preset) engine.
+        // Designed profiles are excluded: they always carry a design engine and
+        // would be broken by a fallback to qwen.
+        const currentEngine = form.getValues('engine');
+        const presetEngines = new Set(['kokoro', 'qwen_custom_voice', 'qwen_voice_design']);
+        if (currentEngine && presetEngines.has(currentEngine)) {
+          form.setValue('engine', 'qwen');
+        }
       }
     }
     // The engine has to be able to read the language the text is in.  An
@@ -295,6 +397,7 @@ export function FloatingGenerateBox({
     }
     // Pre-fill effects from profile defaults
     if (
+      !draftKeepsChoice &&
       selectedProfile?.effects_chain &&
       selectedProfile.effects_chain.length > 0 &&
       effectPresets
@@ -311,6 +414,7 @@ export function FloatingGenerateBox({
         setSelectedPresetId('_profile');
       }
     } else if (
+      !draftKeepsChoice &&
       selectedProfile &&
       (!selectedProfile.effects_chain || selectedProfile.effects_chain.length === 0)
     ) {
@@ -373,6 +477,17 @@ export function FloatingGenerateBox({
   }, [isExpanded]);
 
   async function onSubmit(data: Parameters<typeof handleSubmit>[0]) {
+    // The reader picked a target language, so the text is translated first and
+    // the translation is what gets read out loud.  A translation that does
+    // not go through stops the reading, so the reader does not hear the
+    // wrong language.
+    const translation = translateRef.current;
+    if (translation?.needsTranslation()) {
+      const translated = await translation.translate();
+      if (!translated) return;
+      // The box now holds the translation and the language it is in.
+      data = form.getValues();
+    }
     await handleSubmit(data, selectedProfileId);
   }
 
@@ -679,12 +794,16 @@ export function FloatingGenerateBox({
             {/* Translation — the text is translated first, then read in that language. */}
             <motion.div
               initial={false}
-              animate={{ height: isTranslationOpen ? 'auto' : 0, opacity: isTranslationOpen ? 1 : 0 }}
+              animate={{
+                height: isTranslationOpen ? 'auto' : 0,
+                opacity: isTranslationOpen ? 1 : 0,
+              }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
               className="overflow-hidden"
             >
               <div className="mt-2 rounded-2xl border border-accent/20 bg-card/60 p-2">
                 <TranslateInputControl
+                  ref={translateRef}
                   open={isTranslationOpen}
                   text={form.watch('text')}
                   disabled={!selectedProfileId}
@@ -803,9 +922,11 @@ export function FloatingGenerateBox({
                   <FormItem className="flex-1 min-w-0 space-y-0">
                     <Select
                       value={selectedPresetId || 'none'}
-                      onValueChange={(value) =>
-                        setSelectedPresetId(value === 'none' ? null : value)
-                      }
+                      onValueChange={(value) => {
+                        const preset = value === 'none' ? null : value;
+                        setSelectedPresetId(preset);
+                        setDraft({ presetId: preset });
+                      }}
                     >
                       <SelectTrigger className="h-8 text-xs bg-card border-border rounded-full hover:bg-background/50 transition-all">
                         <SelectValue placeholder={t('generation.effects.none')} />
@@ -834,6 +955,16 @@ export function FloatingGenerateBox({
           </form>
         </Form>
       </motion.div>
+
+      {/* The model that would read the text is not on the disk -- the reader
+          decides what to do about it. */}
+      <ModelMissingDialog
+        key={missingModel?.modelName ?? 'none'}
+        prompt={missingModel}
+        onUseLocalModel={useLocalModel}
+        onDownload={() => void downloadMissingModel()}
+        onCancel={cancelMissingModel}
+      />
     </motion.div>
   );
 }

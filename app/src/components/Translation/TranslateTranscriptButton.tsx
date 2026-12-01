@@ -67,16 +67,18 @@ export function TranslateTranscriptButton({
   );
 
   const run = async () => {
-    if (!selectedModel) return;
+    if (!selectedModel) return false;
     setIsBusy(true);
     try {
       await onTranslate(targetLanguage, selectedModel);
+      return true;
     } catch (error) {
       toast({
         title: t('translation.errorTitle'),
         description: error instanceof Error ? error.message : String(error),
         variant: 'destructive',
       });
+      return false;
     } finally {
       setIsBusy(false);
     }

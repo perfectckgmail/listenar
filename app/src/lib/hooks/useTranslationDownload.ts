@@ -7,7 +7,7 @@ import { useModelDownloadToast } from '@/lib/hooks/useModelDownloadToast';
 /** A model that is missing, and the work that waits for it. */
 export interface PendingTranslation {
   model: TranslationModelInfo;
-  run: () => void | Promise<void>;
+  run: () => Promise<boolean>;
 }
 
 /**
@@ -22,19 +22,30 @@ export function useTranslationDownload() {
   const [pending, setPending] = useState<PendingTranslation | null>(null);
   const [downloading, setDownloading] = useState<TranslationModelInfo | null>(null);
   const pendingRef = useRef<PendingTranslation | null>(null);
+  // The caller waits for the work to finish, so the answer has to find its
+  // way back to whoever asked for it.
+  const resolverRef = useRef<((done: boolean) => void) | null>(null);
 
-  const handleComplete = useCallback(() => {
+  const handleComplete = useCallback(async () => {
     setDownloading(null);
     void queryClient.invalidateQueries({ queryKey: ['translationModels'] });
     const next = pendingRef.current;
+    const resolve = resolverRef.current;
     pendingRef.current = null;
+    resolverRef.current = null;
     setPending(null);
-    next?.run();
+    if (!next) {
+      resolve?.(false);
+      return;
+    }
+    resolve?.(await next.run());
   }, [queryClient]);
 
   const handleError = useCallback(() => {
     setDownloading(null);
     pendingRef.current = null;
+    resolverRef.current?.(false);
+    resolverRef.current = null;
     setPending(null);
   }, []);
 
@@ -50,21 +61,21 @@ export function useTranslationDownload() {
    * Run the work now, or ask about the missing model first.
    *
    * @param model The model the work needs.
-   * @param run The work itself.
+   * @param run The work itself. It says whether it went through.
    *
-   * @returns Whether the work started right away.
+   * @returns Whether the work went through. When the model has to be
+   *   fetched first, the answer comes once the download is done.
    */
   const ensure = useCallback(
-    (model: TranslationModelInfo | null | undefined, run: () => void | Promise<void>) => {
-      if (!model) return false;
-      if (model.downloaded) {
-        void run();
-        return true;
-      }
+    (model: TranslationModelInfo | null | undefined, run: () => Promise<boolean>) => {
+      if (!model) return Promise.resolve(false);
+      if (model.downloaded) return run();
       const entry: PendingTranslation = { model, run };
       pendingRef.current = entry;
       setPending(entry);
-      return false;
+      return new Promise<boolean>((resolve) => {
+        resolverRef.current = resolve;
+      });
     },
     [],
   );
@@ -86,6 +97,8 @@ export function useTranslationDownload() {
   /** Go back to what the user was doing before the prompt. */
   const cancel = useCallback(() => {
     pendingRef.current = null;
+    resolverRef.current?.(false);
+    resolverRef.current = null;
     setPending(null);
   }, []);
 
