@@ -453,9 +453,11 @@ export function FloatingGenerateBox({
     // Engines that come in one size only carry their size in their name; the
     // form has no box for those, so the size it holds stays as it is.
     const size = isFormModelSize(onDisk.size) ? onDisk.size : undefined;
-    if (size === preferences.modelSize) return;
-    setPreferences({ modelSize: size ?? preferences.modelSize });
-    if (size && form.getValues('modelSize') !== size) {
+    if (!size) return;
+    if (size !== preferences.modelSize) {
+      setPreferences({ modelSize: size });
+    }
+    if (form.getValues('modelSize') !== size) {
       form.setValue('modelSize', size);
     }
   }, [form, modelStatus, preferences, selectedProfile, setPreferences, watchedEngine]);
