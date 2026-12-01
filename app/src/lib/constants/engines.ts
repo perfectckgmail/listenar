@@ -197,10 +197,16 @@ export function getAvailableOptions(selectedProfile?: VoiceProfileResponse | nul
   return ENGINE_OPTIONS.filter((opt) => isProfileCompatibleWithEngine(selectedProfile, opt.engine));
 }
 
-/** The select value that stands for an engine and its size. */
+/**
+ * The select value that stands for an engine and its size.
+ *
+ * The size that is used when the form has none is the small one: it is the
+ * model that is on the disk on most machines, and the one that starts
+ * fastest.
+ */
 export function getSelectValue(engine: string, modelSize?: string): string {
-  if (engine === 'qwen') return `qwen:${modelSize || '1.7B'}`;
-  if (engine === 'qwen_custom_voice') return `qwen_custom_voice:${modelSize || '1.7B'}`;
+  if (engine === 'qwen') return `qwen:${modelSize || '0.6B'}`;
+  if (engine === 'qwen_custom_voice') return `qwen_custom_voice:${modelSize || '0.6B'}`;
   if (engine === 'tada') return `tada:${modelSize || '1B'}`;
   return engine;
 }
