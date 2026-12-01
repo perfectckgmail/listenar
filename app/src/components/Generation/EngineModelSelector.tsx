@@ -23,9 +23,16 @@ interface EngineModelSelectorProps {
   form: UseFormReturn<GenerationFormValues>;
   compact?: boolean;
   selectedProfile?: VoiceProfileResponse | null;
+  /** Called when the reader picks a model by hand. */
+  onEngineChange?: (value: string) => void;
 }
 
-export function EngineModelSelector({ form, compact, selectedProfile }: EngineModelSelectorProps) {
+export function EngineModelSelector({
+  form,
+  compact,
+  selectedProfile,
+  onEngineChange,
+}: EngineModelSelectorProps) {
   const engine = form.watch('engine') || 'qwen';
   const modelSize = form.watch('modelSize');
   const selectValue = getSelectValue(engine, modelSize);
@@ -53,7 +60,13 @@ export function EngineModelSelector({ form, compact, selectedProfile }: EngineMo
     : 'min-w-0 [&>span]:line-clamp-none [&>span]:min-w-0';
 
   return (
-    <Select value={selectValue} onValueChange={(v) => applyEngineSelection(form, v)}>
+    <Select
+      value={selectValue}
+      onValueChange={(v) => {
+        applyEngineSelection(form, v);
+        onEngineChange?.(v);
+      }}
+    >
       <FormControl>
         <SelectTrigger className={triggerClass}>
           <SelectValue>

@@ -38,6 +38,7 @@ import { cn } from '@/lib/utils/cn';
 import { useGenerationDraftStore } from '@/stores/generationDraftStore';
 import { useGenerationStore } from '@/stores/generationStore';
 import { usePlayerStore } from '@/stores/playerStore';
+import { usePreferencesStore } from '@/stores/preferencesStore';
 import { useStoryStore } from '@/stores/storyStore';
 import { useUIStore } from '@/stores/uiStore';
 import { EngineModelSelector } from './EngineModelSelector';
@@ -56,13 +57,20 @@ export function FloatingGenerateBox({
   const selectedProfileId = useUIStore((state) => state.selectedProfileId);
   const setSelectedProfileId = useUIStore((state) => state.setSelectedProfileId);
   const setSelectedEngine = useUIStore((state) => state.setSelectedEngine);
+  // The choices made last time: the model, the language, the effect and the
+  // translation pair.  They are picked once and then used again.
+  const preferences = usePreferencesStore((s) => s.preferences);
+  const setPreferences = usePreferencesStore((s) => s.setPreferences);
   const { data: selectedProfile } = useProfile(selectedProfileId || '');
   const { data: profiles } = useProfiles();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isInstructExpanded, setIsInstructExpanded] = useState(false);
   const [isTranslationOpen, setIsTranslationOpen] = useState(false);
   const [translatedLanguage, setTranslatedLanguage] = useState<string | null>(null);
-  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
+  // The effect that was used last time.
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(
+    preferences.effectPresetId,
+  );
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   // The translation the reader asked for, so the text can be translated
@@ -117,6 +125,15 @@ export function FloatingGenerateBox({
     downloadMissingModel,
     cancelMissingModel,
   } = useGenerationForm({
+    // The model, the language and the effect are the ones that were used
+    // last time, so the reader does not pick them again every day.
+    defaultValues: {
+      engine: preferences.engine as GenerationFormValues['engine'],
+      modelSize: preferences.modelSize as GenerationFormValues['modelSize'],
+      language: preferences.language as GenerationFormValues['language'],
+      personality: preferences.personality,
+      instruct: preferences.instruct,
+    },
     onSuccess: async (generationId) => {
       setIsExpanded(false);
       // The box is empty again, so the translation is over: the language goes
@@ -154,6 +171,10 @@ export function FloatingGenerateBox({
   useEffect(() => {
     if (restoredDraftRef.current) return;
     restoredDraftRef.current = true;
+    // The voice the wording was written for keeps its say over the engine
+    // and the language that come with it -- and so do the choices that were
+    // remembered from last time.
+    draftProfileRef.current = useUIStore.getState().selectedProfileId;
     const stored = useGenerationDraftStore.getState().draft;
     if (!stored.text && !stored.translatedLanguage) return;
     const current = form.getValues();
@@ -161,28 +182,17 @@ export function FloatingGenerateBox({
       ...current,
       text: stored.text,
       language: (stored.language || AUTO_LANGUAGE) as GenerationFormValues['language'],
-      engine: (stored.engine ?? current.engine) as GenerationFormValues['engine'],
-      modelSize: (stored.modelSize ?? current.modelSize) as GenerationFormValues['modelSize'],
-      instruct: stored.instruct,
-      personality: stored.personality,
     });
     originalTextRef.current = stored.originalText;
     translatedFromRef.current = stored.translatedFrom;
     setTranslatedLanguage(stored.translatedLanguage);
-    setSelectedPresetId(stored.presetId);
     setIsExpanded(true);
-    // The voice the wording was written for keeps its say over the engine
-    // and the language that come with it.
-    draftProfileRef.current = useUIStore.getState().selectedProfileId;
   }, [form]);
 
   // The wording is kept in the store, so it survives a walk through the app.
   const watchedText = form.watch('text');
   const watchedLanguage = form.watch('language');
   const watchedEngine = form.watch('engine');
-  const watchedModelSize = form.watch('modelSize');
-  const watchedInstruct = form.watch('instruct');
-  const watchedPersonality = form.watch('personality');
   const didWriteDraftRef = useRef(false);
   useEffect(() => {
     // The first run belongs to the restore above, which has already put the
@@ -194,20 +204,8 @@ export function FloatingGenerateBox({
     setDraft({
       text: watchedText ?? '',
       language: watchedLanguage ?? AUTO_LANGUAGE,
-      engine: watchedEngine,
-      modelSize: watchedModelSize,
-      instruct: watchedInstruct ?? '',
-      personality: !!watchedPersonality,
     });
-  }, [
-    setDraft,
-    watchedEngine,
-    watchedInstruct,
-    watchedLanguage,
-    watchedModelSize,
-    watchedPersonality,
-    watchedText,
-  ]);
+  }, [setDraft, watchedLanguage, watchedText]);
 
   // Click away handler to collapse the box
   useEffect(() => {
@@ -409,9 +407,11 @@ export function FloatingGenerateBox({
       );
       if (matchingPreset) {
         setSelectedPresetId(matchingPreset.id);
+        setPreferences({ effectPresetId: matchingPreset.id });
       } else {
         // No matching preset — use special value to pass profile chain directly
         setSelectedPresetId('_profile');
+        setPreferences({ effectPresetId: '_profile' });
       }
     } else if (
       !draftKeepsChoice &&
@@ -419,12 +419,13 @@ export function FloatingGenerateBox({
       (!selectedProfile.effects_chain || selectedProfile.effects_chain.length === 0)
     ) {
       setSelectedPresetId(null);
+      setPreferences({ effectPresetId: null });
     }
     // Persona toggle only applies when the profile has a personality prompt.
     if (selectedProfile && !selectedProfile.personality?.trim()) {
       form.setValue('personality', false);
     }
-  }, [selectedProfile, effectPresets, form, translatedLanguage]);
+  }, [selectedProfile, effectPresets, form, setPreferences, translatedLanguage]);
 
   // Auto-resize textarea based on content (only when expanded)
   useEffect(() => {
@@ -651,7 +652,12 @@ export function FloatingGenerateBox({
                                     type="button"
                                     variant="ghost"
                                     size="icon"
-                                    onClick={() => field.onChange(!active)}
+                                    onClick={() => {
+                                      field.onChange(!active);
+                                      // The setting that was used last time is
+                                      // the one that is offered again.
+                                      setPreferences({ personality: !active });
+                                    }}
                                     className={cn(
                                       'h-10 w-10 rounded-full transition-all duration-200',
                                       active
@@ -832,6 +838,12 @@ export function FloatingGenerateBox({
                         <FormControl>
                           <Textarea
                             {...field}
+                            onChange={(event) => {
+                              field.onChange(event);
+                              // The direction that was written last time is the
+                              // one that is there again.
+                              setPreferences({ instruct: event.target.value });
+                            }}
                             placeholder={
                               form.watch('engine') === 'omnivoice'
                                 ? t('generation.instruct.placeholderOmnivoice')
@@ -890,7 +902,15 @@ export function FloatingGenerateBox({
                       const supportsAuto = engineSupportsAutoLanguage(engine);
                       return (
                         <FormItem className="flex-1 min-w-0 space-y-0">
-                          <Select onValueChange={field.onChange} value={field.value}>
+                          <Select
+                            onValueChange={(value) => {
+                              field.onChange(value);
+                              // The language that was used last time is the one
+                              // that is offered again.
+                              setPreferences({ language: value });
+                            }}
+                            value={field.value}
+                          >
                             <FormControl>
                               <SelectTrigger className="h-8 text-xs bg-card border-border rounded-full hover:bg-background/50 transition-all">
                                 <SelectValue />
@@ -916,7 +936,19 @@ export function FloatingGenerateBox({
                   />
 
                   <FormItem className="flex-[1.25] min-w-0 space-y-0">
-                    <EngineModelSelector form={form} compact />
+                    <EngineModelSelector
+                      form={form}
+                      compact
+                      onEngineChange={(value) => {
+                        // The model that was used last time is the one that is
+                        // offered again.
+                        const [engine, modelSize] = value.split(':');
+                        setPreferences({
+                          engine,
+                          modelSize: modelSize ?? preferences.modelSize,
+                        });
+                      }}
+                    />
                   </FormItem>
 
                   <FormItem className="flex-1 min-w-0 space-y-0">
@@ -925,7 +957,9 @@ export function FloatingGenerateBox({
                       onValueChange={(value) => {
                         const preset = value === 'none' ? null : value;
                         setSelectedPresetId(preset);
-                        setDraft({ presetId: preset });
+                        // The effect that was used last time is the one that is
+                        // offered again.
+                        setPreferences({ effectPresetId: preset });
                       }}
                     >
                       <SelectTrigger className="h-8 text-xs bg-card border-border rounded-full hover:bg-background/50 transition-all">

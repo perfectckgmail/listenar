@@ -76,6 +76,7 @@ import { displayLabelForKey, modifierSideHint } from '@/lib/utils/keyCodes';
 import { useGenerationStore } from '@/stores/generationStore';
 import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { usePlayerStore } from '@/stores/playerStore';
+import { usePreferencesStore } from '@/stores/preferencesStore';
 
 const CAPTURE_AUDIO_MIME = 'audio/*,.wav,.mp3,.m4a,.flac,.ogg,.webm';
 
@@ -148,8 +149,12 @@ export function CapturesTab() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [showRefined, setShowRefined] = useState(true);
-  // The language a transcript is translated into.
-  const [translationTarget, setTranslationTarget] = useState('zh');
+  // The language a transcript is translated into.  The one that was used last
+  // time is the one that is offered again.
+  const [translationTarget, setTranslationTarget] = useState(
+    usePreferencesStore.getState().preferences.translationTargetLanguage,
+  );
+  const setPreferences = usePreferencesStore((s) => s.setPreferences);
   const [launchedPlayAsId, setLaunchedPlayAsId] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
@@ -783,7 +788,10 @@ export function CapturesTab() {
               <TranslateTranscriptButton
                 sourceLanguage={selected.language === 'auto' ? null : selected.language}
                 targetLanguage={translationTarget}
-                onTargetLanguageChange={setTranslationTarget}
+                onTargetLanguageChange={(value) => {
+                  setTranslationTarget(value);
+                  setPreferences({ translationTargetLanguage: value, translationTargetChosen: true });
+                }}
                 onTranslate={handleTranslate}
                 disabled={!selected.transcript_refined && !selected.transcript_raw}
               />

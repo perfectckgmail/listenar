@@ -20,6 +20,7 @@ import { useTranslationModels } from '@/lib/hooks/useTranslationModels';
 import { detectSourceLanguage } from '@/lib/utils/detectLanguage';
 import { canTranslateModel, pickTranslationModel } from '@/lib/utils/pickTranslationModel';
 import { useGenerationDraftStore } from '@/stores/generationDraftStore';
+import { usePreferencesStore } from '@/stores/preferencesStore';
 
 const LANGUAGE_CODES = Object.keys(ALL_LANGUAGES) as (keyof typeof ALL_LANGUAGES)[];
 
@@ -77,13 +78,15 @@ export const TranslateInputControl = forwardRef<
   const { t } = useTranslation();
   const { toast } = useToast();
 
-  const sourceLanguage = useGenerationDraftStore((s) => s.draft.translation.sourceLanguage);
-  const targetLanguage = useGenerationDraftStore((s) => s.draft.translation.targetLanguage);
-  const modelName = useGenerationDraftStore((s) => s.draft.translation.modelName);
-  const modelPicked = useGenerationDraftStore((s) => s.draft.translationModelPicked);
+  const sourceLanguage = usePreferencesStore((s) => s.preferences.translationSourceLanguage);
+  const targetLanguage = usePreferencesStore((s) => s.preferences.translationTargetLanguage);
+  const modelName = usePreferencesStore((s) => s.preferences.translationModelName);
+  const targetChosen = usePreferencesStore((s) => s.preferences.translationTargetChosen);
+  const modelChosen = usePreferencesStore((s) => s.preferences.translationModelChosen);
   const targetPicked = useGenerationDraftStore((s) => s.draft.translationTargetPicked);
+  const sourcePicked = useGenerationDraftStore((s) => s.draft.translationSourcePicked);
   const originalText = useGenerationDraftStore((s) => s.draft.originalText);
-  const setTranslation = useGenerationDraftStore((s) => s.setTranslation);
+  const setPreferences = usePreferencesStore((s) => s.setPreferences);
   const setDraft = useGenerationDraftStore((s) => s.setDraft);
   const [isTranslating, setIsTranslating] = useState(false);
 
@@ -99,8 +102,10 @@ export const TranslateInputControl = forwardRef<
   const effectiveSource = sourceLanguage === 'auto' ? detected : sourceLanguage;
 
   // The reader has said what they want: the panel is on show, or a language
-  // was picked by hand, or a translation is already in place.
-  const armed = open || targetPicked || sourceLanguage !== 'auto' || !!translatedTo;
+  // was picked by hand, or a translation is already in place.  Picking by hand
+  // counts only for this sitting -- the language that was chosen last time is
+  // remembered, but a text is not translated behind the reader's back.
+  const armed = open || targetPicked || sourcePicked || !!translatedTo;
 
   const { models, isLoading } = useTranslationModels(
     armed ? effectiveSource : null,
@@ -119,47 +124,65 @@ export const TranslateInputControl = forwardRef<
   useEffect(() => {
     if (!models.length) return;
     const current = models.find((model) => model.model_name === modelName);
+    // The language of the text is worked out from the text, so it is unknown
+    // while the box is empty.  A model the reader picked by hand is left alone
+    // then as well: a model built for one pair may well fit the text that is
+    // yet to be written, and a pick that is undone the moment the box goes
+    // empty is a pick that was never remembered.
+    const sourceUnknown = effectiveSource === null;
+    const targetFits =
+      !current || !current.target_language || current.target_language === targetLanguage;
     const currentStillFits =
-      !!current && canTranslateModel(current, effectiveSource, targetLanguage);
-    if (modelPicked && currentStillFits) return;
+      !!current &&
+      (canTranslateModel(current, effectiveSource, targetLanguage) ||
+        (sourceUnknown && targetFits));
+    if (modelChosen && currentStillFits) return;
     const best = pickTranslationModel(models, effectiveSource, targetLanguage);
     if (best && best.model_name !== modelName) {
-      setTranslation({ modelName: best.model_name });
+      setPreferences({ translationModelName: best.model_name });
     }
-  }, [effectiveSource, modelName, modelPicked, models, setTranslation, targetLanguage]);
+  }, [
+    effectiveSource,
+    modelChosen,
+    modelName,
+    models,
+    setPreferences,
+    targetLanguage,
+  ]);
 
   // Translating a text into the language it is already written in would be
   // pointless, so the target moves to the other language -- until the reader
   // picks a target of their own, or a translation is already in place.
   useEffect(() => {
-    if (targetPicked) return;
+    if (targetChosen) return;
     if (translatedTo) return;
-    if (sourceLanguage !== 'auto') return;
+    if (sourcePicked) return;
     if (!detected || detected !== targetLanguage) return;
-    setTranslation({ targetLanguage: targetLanguage === 'zh' ? 'en' : 'zh' });
-  }, [detected, setTranslation, sourceLanguage, targetLanguage, targetPicked, translatedTo]);
+    setPreferences({ translationTargetLanguage: targetLanguage === 'zh' ? 'en' : 'zh' });
+  }, [detected, setPreferences, sourcePicked, targetChosen, targetLanguage, translatedTo]);
 
   const handleSourceChange = useCallback(
     (value: string) => {
-      setTranslation({ sourceLanguage: value });
+      setDraft({ translationSourcePicked: true });
+      setPreferences({ translationSourceLanguage: value });
     },
-    [setTranslation],
+    [setDraft, setPreferences],
   );
 
   const handleTargetChange = useCallback(
     (value: string) => {
       setDraft({ translationTargetPicked: true });
-      setTranslation({ targetLanguage: value });
+      setPreferences({ translationTargetLanguage: value, translationTargetChosen: true });
     },
-    [setDraft, setTranslation],
+    [setDraft, setPreferences],
   );
 
   const handleModelChange = useCallback(
     (value: string) => {
       setDraft({ translationModelPicked: true });
-      setTranslation({ modelName: value });
+      setPreferences({ translationModelName: value, translationModelChosen: true });
     },
-    [setDraft, setTranslation],
+    [setDraft, setPreferences],
   );
 
   const runTranslation = useCallback(async (): Promise<boolean> => {
