@@ -106,6 +106,8 @@ async def get_generation(
         status=gen.status or "completed",
         error=gen.error,
         is_favorited=bool(gen.is_favorited),
+        source=gen.source or "manual",
+        translated_from=gen.translated_from,
         created_at=gen.created_at,
     )
 
@@ -158,7 +160,7 @@ async def export_generation(
         safe_text = "generation"
     # Append a short id so exports of similarly-worded generations don't collide
     # on the same filename (the first 30 chars are frequently identical).
-    filename = f"generation-{safe_text}-{generation_id[:8]}.voicebox.zip"
+    filename = f"generation-{safe_text}-{generation_id[:8]}.listenar.zip"
 
     return StreamingResponse(
         io.BytesIO(zip_bytes),

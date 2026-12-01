@@ -4,6 +4,7 @@ import {
   AudioLines,
   Download,
   FileArchive,
+  Languages,
   Loader2,
   MoreHorizontal,
   Play,
@@ -60,6 +61,7 @@ import {
 } from '@/lib/hooks/useHistory';
 import { cn } from '@/lib/utils/cn';
 import { formatDate, formatDuration, formatEngineName } from '@/lib/utils/format';
+import { ALL_LANGUAGES, type LanguageCode } from '@/lib/constants/languages';
 import { useGenerationStore } from '@/stores/generationStore';
 import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { usePlayerStore } from '@/stores/playerStore';
@@ -544,6 +546,23 @@ export function HistoryTable() {
                       </div>
                       <div className="flex items-center gap-2 overflow-hidden">
                         <span className="shrink-0 text-xs text-muted-foreground">{gen.language}</span>
+                        {gen.source === 'translated' && (
+                          <span
+                            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/10 px-1.5 py-px text-[10px] leading-4 text-accent"
+                            title={
+                              gen.translated_from && gen.translated_from !== 'auto'
+                                ? t('history.translatedFrom', {
+                                    language:
+                                      ALL_LANGUAGES[gen.translated_from as LanguageCode] ??
+                                      gen.translated_from,
+                                  })
+                                : t('history.translated')
+                            }
+                          >
+                            <Languages className="h-2.5 w-2.5" />
+                            {t('history.translated')}
+                          </span>
+                        )}
                         <span className="truncate text-xs text-muted-foreground">
                           {formatEngineName(gen.engine, gen.model_size)}
                         </span>

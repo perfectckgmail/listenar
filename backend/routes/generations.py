@@ -88,6 +88,12 @@ async def generate_speech(
             raise HTTPException(status_code=500, detail="LLM produced empty output; nothing to speak.")
         source = "personality_speak"
 
+    # A text that was translated before it was read out loud says so, so the
+    # history can mark it as a translation.
+    translated_from = data.translated_from
+    if translated_from:
+        source = "translated"
+
     generation = await history.create_generation(
         profile_id=data.profile_id,
         text=text,
@@ -102,6 +108,7 @@ async def generate_speech(
         engine=engine,
         model_size=model_size if engine_has_model_sizes(engine) else None,
         source=source,
+        translated_from=translated_from,
     )
 
     task_manager.start_generation(
