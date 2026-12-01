@@ -475,6 +475,22 @@ def build_server(cuda=False, rocm=False):
         for pkg in nvidia_packages:
             args.extend(["--exclude-module", pkg])
 
+    # Keep the test tooling out of the shipped binary. Several third-party
+    # packages ship a `tests` subpackage that --collect-all walks into, and
+    # the test modules import pytest, which drags pytest, pluggy and
+    # iniconfig into the bundle as well. Nothing at runtime imports any of
+    # them - our own code does not touch pytest, and the stray test modules
+    # are never loaded - so they are dead weight in every installer we ship.
+    test_packages = [
+        "backend.tests",
+        "pytest",
+        "_pytest",
+        "pluggy",
+        "iniconfig",
+    ]
+    for pkg in test_packages:
+        args.extend(["--exclude-module", pkg])
+
     # Add MLX-specific imports if building on Apple Silicon (never for GPU builds)
     if is_apple_silicon() and not cuda and not rocm:
         logger.info("Building for Apple Silicon - including MLX dependencies")

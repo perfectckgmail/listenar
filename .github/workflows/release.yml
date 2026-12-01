@@ -23,7 +23,10 @@ jobs:
             python-version: "3.12"
             backend: "pytorch"
           - platform: "windows-latest"
-            args: ""
+            # NSIS only. The WiX/MSI target needs a second toolchain and
+            # produces a second installer we do not ship; the setup.exe is
+            # the artifact people get.
+            args: "--bundles nsis"
             python-version: "3.12"
             backend: "pytorch"
 
@@ -78,6 +81,18 @@ jobs:
         run: |
           pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
 
+      # The plain PyPI torch wheel for Windows ships the CUDA runtime, about
+      # 2.5 GB of it. PyInstaller would pack all of that into the sidecar and
+      # the setup.exe would balloon. The CPU-only wheel is installed first so
+      # requirements.txt finds torch already satisfied and never pulls the
+      # CUDA build. Both versions are pinned to a matched pair: the CPU index
+      # ships torchaudio only up to 2.11 while torch goes further, and an
+      # unmatched pair does not resolve.
+      - name: Install CPU-only PyTorch (Windows)
+        if: matrix.platform == 'windows-latest'
+        run: |
+          pip install "torch==2.10.0+cpu" "torchaudio==2.10.0+cpu" --index-url https://download.pytorch.org/whl/cpu
+
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
@@ -128,6 +143,10 @@ jobs:
           cp dist/listenar-mcp.exe ../tauri/src-tauri/binaries/listenar-mcp-${PLATFORM}.exe
           echo "Built listenar-server-${PLATFORM}.exe"
           echo "Built listenar-mcp-${PLATFORM}.exe"
+          # The sidecar size is what drives the setup.exe size, so keep an eye
+          # on it. A CPU-only torch build lands around 500 MB; anything much
+          # above that usually means the CUDA runtime got packed in.
+          ls -lh ../tauri/src-tauri/binaries/
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -232,6 +251,31 @@ jobs:
           prerelease: false
           args: ${{ matrix.args }}
           includeUpdaterJson: true
+
+      # The NSIS installer is named after the product, which is Chinese.
+      # Ship a second copy under a stable ASCII name so the file survives
+      # being passed around in mail and chat clients, and so the download
+      # link in README.md keeps working from release to release.
+      - name: Publish the Windows setup installer under an ASCII name
+        if: matrix.platform == 'windows-latest' && startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          set -euo pipefail
+          NSIS_DIR="tauri/src-tauri/target/release/bundle/nsis"
+          shopt -s nullglob
+          installers=("${NSIS_DIR}"/*setup.exe)
+          if [ ${#installers[@]} -eq 0 ]; then
+            echo "::error::No NSIS setup.exe found in ${NSIS_DIR}"
+            exit 1
+          fi
+          for installer in "${installers[@]}"; do
+            echo "=== $(basename "$installer") ==="
+            du -h "$installer"
+          done
+          ASCII_NAME="Listenar-Windows-x64-setup.exe"
+          cp "${installers[0]}" "${NSIS_DIR}/${ASCII_NAME}"
+          gh release upload "v$(jq -r '.version' tauri/src-tauri/tauri.conf.json)" \
+            "${NSIS_DIR}/${ASCII_NAME}" --clobber --repo "${GITHUB_REPOSITORY}"
 
       # Tauri's bundler signs the .app and notarizes it, but the .dmg wrapper
       # ships unnotarized. Gatekeeper rejects that on macOS 15 Sequoia (caught
