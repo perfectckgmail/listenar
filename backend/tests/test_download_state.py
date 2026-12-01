@@ -10,6 +10,7 @@ Usage:
 """
 
 import asyncio
+import json
 import sys
 from pathlib import Path
 
@@ -124,6 +125,38 @@ def test_verification_without_a_snapshot_keeps_the_marker(hf_cache):
 
     assert mark_download_verified(REPO) is False
     assert is_download_in_progress(REPO) is True
+
+
+def test_legacy_marker_folder_is_still_honoured(hf_cache):
+    """Installs from before the rename keep their markers in the old folder."""
+    _write_snapshot(hf_cache, FULL_SNAPSHOT)
+    repo_dir = hf_cache / ("models--" + REPO.replace("/", "--"))
+    mark_download_started(REPO)
+    legacy = repo_dir / ".voicebox"
+    legacy.mkdir()
+    (repo_dir / ".listenar").rename(legacy)
+
+    assert is_download_in_progress(REPO) is True
+    assert is_model_cached(REPO) is False
+
+    assert mark_download_verified(REPO) is True
+    assert is_download_in_progress(REPO) is False
+    assert verified_snapshot_complete(REPO) is True
+    assert is_model_cached(REPO) is True
+
+
+def test_legacy_verified_record_alone_marks_the_model_installed(hf_cache):
+    """A model downloaded before the rename must not look half-installed."""
+    _write_snapshot(hf_cache, FULL_SNAPSHOT)
+    repo_dir = hf_cache / ("models--" + REPO.replace("/", "--"))
+    legacy = repo_dir / ".voicebox"
+    legacy.mkdir()
+    (legacy / "verified-main.json").write_text(
+        json.dumps({"commit": COMMIT, "files": sorted(FULL_SNAPSHOT)}),
+    )
+
+    assert verified_snapshot_complete(REPO) is True
+    assert is_model_cached(REPO) is True
 
 
 @pytest.mark.asyncio

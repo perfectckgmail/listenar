@@ -1,8 +1,8 @@
-"""Track which HuggingFace snapshots Voicebox has verified as complete.
+"""Track which HuggingFace snapshots Listenar has verified as complete.
 
 The HF cache only records which files landed, not which files a model needs,
 so a download that dies after the main weights arrive looks finished. Each
-repo cache gets a small ``.voicebox`` directory (ignored by
+repo cache gets a small ``.listenar`` directory (ignored by
 ``huggingface_hub.scan_cache_dir``) holding:
 
 - ``downloading-<revision>``: written before a download starts, removed only
@@ -10,6 +10,9 @@ repo cache gets a small ``.voicebox`` directory (ignored by
 - ``verified-<revision>.json``: the snapshot's file list, recorded after the
   model loaded successfully. Every listed file must exist for the model to
   count as installed.
+
+Installs that predate the rename still carry the old ``.voicebox`` folder, so
+every lookup falls back to it and a rename never loses track of a model.
 """
 
 import json
@@ -18,8 +21,13 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-STATE_DIR_NAME = ".voicebox"
+STATE_DIR_NAME = ".listenar"
+LEGACY_STATE_DIR_NAMES = (".voicebox",)
 DEFAULT_REVISION = "main"
+
+_MARKER_PREFIX = "downloading-"
+_RECORD_PREFIX = "verified-"
+_RECORD_SUFFIX = ".json"
 
 
 def repo_cache_dir(hf_repo: str) -> Path:
@@ -28,12 +36,69 @@ def repo_cache_dir(hf_repo: str) -> Path:
     return Path(hf_constants.HF_HUB_CACHE) / ("models--" + hf_repo.replace("/", "--"))
 
 
+def state_dirs(repo_dir: Path) -> list[Path]:
+    """The marker folders of a repo cache folder that exist on disk."""
+    names = (STATE_DIR_NAME, *LEGACY_STATE_DIR_NAMES)
+    return [repo_dir / name for name in names if (repo_dir / name).is_dir()]
+
+
+def has_incomplete_download(repo_dir: Path) -> bool:
+    """Whether a download of the repo started and never finished.
+
+    The marker is written before a download and the verified record only once
+    the weights are in place, so a marker without a record for the same
+    revision holds nothing usable. Markers and records are matched by
+    revision, because a repo may hold them in different folders after the
+    rename.
+    """
+    revisions = {
+        path.name[len(_MARKER_PREFIX) :]
+        for folder in state_dirs(repo_dir)
+        for path in folder.glob(f"{_MARKER_PREFIX}*")
+    }
+    verified = {
+        path.name[len(_RECORD_PREFIX) : -len(_RECORD_SUFFIX)]
+        for folder in state_dirs(repo_dir)
+        for path in folder.glob(f"{_RECORD_PREFIX}*{_RECORD_SUFFIX}")
+    }
+    return bool(revisions - verified)
+
+
+def _find_marker(repo_dir: Path, revision: str) -> Path | None:
+    """The in-progress marker of a revision, wherever it still lives."""
+    filename = f"{_MARKER_PREFIX}{revision.replace('/', '--')}"
+    for folder in state_dirs(repo_dir):
+        candidate = folder / filename
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def _find_record(repo_dir: Path, revision: str) -> Path | None:
+    """The verified record of a revision, wherever it still lives."""
+    filename = f"{_RECORD_PREFIX}{revision.replace('/', '--')}{_RECORD_SUFFIX}"
+    for folder in state_dirs(repo_dir):
+        candidate = folder / filename
+        if candidate.exists():
+            return candidate
+    return None
+
+
 def _marker_path(hf_repo: str, revision: str) -> Path:
-    return repo_cache_dir(hf_repo) / STATE_DIR_NAME / f"downloading-{revision.replace('/', '--')}"
+    repo_dir = repo_cache_dir(hf_repo)
+    found = _find_marker(repo_dir, revision)
+    if found is not None:
+        return found
+    return repo_dir / STATE_DIR_NAME / f"{_MARKER_PREFIX}{revision.replace('/', '--')}"
 
 
 def _record_path(hf_repo: str, revision: str) -> Path:
-    return repo_cache_dir(hf_repo) / STATE_DIR_NAME / f"verified-{revision.replace('/', '--')}.json"
+    repo_dir = repo_cache_dir(hf_repo)
+    found = _find_record(repo_dir, revision)
+    if found is not None:
+        return found
+    filename = f"{_RECORD_PREFIX}{revision.replace('/', '--')}{_RECORD_SUFFIX}"
+    return repo_dir / STATE_DIR_NAME / filename
 
 
 def _resolve_commit(hf_repo: str, revision: str) -> str | None:
@@ -79,7 +144,7 @@ def verified_snapshot_complete(hf_repo: str, revision: str = DEFAULT_REVISION) -
     """Whether every recorded file exists in the snapshot *revision* points at.
 
     Returns None when no record exists (e.g. a model downloaded by an older
-    Voicebox), so callers can fall back to their own heuristic.
+    Listenar), so callers can fall back to their own heuristic.
     """
     record = _record_path(hf_repo, revision)
     if not record.exists():

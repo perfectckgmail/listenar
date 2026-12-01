@@ -1,4 +1,4 @@
-"""Route registration for the voicebox API."""
+"""Route registration for the listenar API."""
 
 from fastapi import FastAPI
 
@@ -16,6 +16,7 @@ def register_routers(app: FastAPI) -> None:
     from .stories import router as stories_router
     from .effects import router as effects_router
     from .audio import router as audio_router
+    from .cache import router as cache_router
     from .models import router as models_router
     from .settings import router as settings_router
     from .tasks import router as tasks_router
@@ -54,3 +55,4 @@ def register_routers(app: FastAPI) -> None:
     app.include_router(documents_router)
     app.include_router(document_exports_router)
     app.include_router(translation_router)
+    app.include_router(cache_router)
