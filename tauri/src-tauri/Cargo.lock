@@ -1980,6 +1980,39 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "df1d3c3b53da64cf5760482273a98e575c651a67eec7f77df96b5b642de8f039"
 
 [[package]]
+name = "listenar"
+version = "0.6.1"
+dependencies = [
+ "base64 0.22.1",
+ "core-foundation-sys",
+ "coreaudio-sys",
+ "cpal",
+ "hound",
+ "keytap",
+ "objc",
+ "regex",
+ "reqwest",
+ "scopeguard",
+ "screencapturekit",
+ "serde",
+ "serde_json",
+ "symphonia",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-fs",
+ "tauri-plugin-process",
+ "tauri-plugin-shell",
+ "tauri-plugin-updater",
+ "tokio",
+ "wasapi",
+ "webkit2gtk",
+ "webview2-com",
+ "windows 0.62.2",
+ "windows-core 0.61.2",
+]
+
+[[package]]
 name = "litemap"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5110,39 +5143,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "listenar"
-version = "0.6.1"
-dependencies = [
- "base64 0.22.1",
- "core-foundation-sys",
- "coreaudio-sys",
- "cpal",
- "hound",
- "keytap",
- "objc",
- "regex",
- "reqwest",
- "scopeguard",
- "screencapturekit",
- "serde",
- "serde_json",
- "symphonia",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-fs",
- "tauri-plugin-process",
- "tauri-plugin-shell",
- "tauri-plugin-updater",
- "tokio",
- "wasapi",
- "webkit2gtk",
- "webview2-com",
- "windows 0.62.2",
- "windows-core 0.61.2",
-]
 
 [[package]]
 name = "vswhom"
