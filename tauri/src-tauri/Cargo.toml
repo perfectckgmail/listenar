@@ -10,7 +10,14 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [build-dependencies]
-tauri-build = { version = "2.0", features = [] }
+# 2.7 is the floor: tauri-build before that assumed the pre-Cargo-1.77 layout
+# "<target>/build/<pkg>-<hash>/out" and derived the target directory by
+# walking up a fixed number of parents. Current Cargo lays it out as
+# "<target>/build/<pkg>/<hash>/out", so the old code looked for
+# "<target>/build/build", failed with "No such file or directory", and every
+# Windows build died in the build script. 2.7 locates the target directory
+# by searching for the "build" component instead.
+tauri-build = { version = "2.7", features = [] }
 
 [dependencies]
 tauri = { version = "2.0", features = ["macos-private-api"] }
