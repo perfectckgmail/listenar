@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Pause, Play, Repeat, Volume2, VolumeX, X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import WaveSurfer from 'wavesurfer.js';
+import WaveSurfer, { type WaveSurferOptions } from 'wavesurfer.js';
+import WebAudioPlayer from 'wavesurfer.js/dist/webaudio.js';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { apiClient } from '@/lib/api/client';
 import { useIsPlayerVisible } from '@/lib/hooks/useIsPlayerVisible';
 import { formatAudioDuration } from '@/lib/utils/audio';
+import { getAudioContext, resumeAudioContext, unlockAudioContextOnGesture } from '@/lib/utils/audioContext';
 import { debug } from '@/lib/utils/debug';
 import { usePlatform } from '@/platform/PlatformContext';
 import { usePlayerStore } from '@/stores/playerStore';
@@ -116,9 +118,11 @@ export function AudioPlayer() {
           return value ? `hsl(${value})` : '';
         };
 
-        const wavesurfer = WaveSurfer.create({
+        const wavesurferOptions: WaveSurferOptions = {
           container,
-          waveColor: getCSSVar('--muted'),
+          // The muted colour is a background colour in both themes, which
+          // draws the waveform almost invisibly over the bar.
+          waveColor: getCSSVar('--muted-foreground'),
           progressColor: getCSSVar('--accent'),
           cursorColor: getCSSVar('--accent'),
           cursorWidth: 3,
@@ -130,7 +134,17 @@ export function AudioPlayer() {
           dragToSeek: { debounceTime: 0 },
           mediaControls: false,
           backend: 'WebAudio',
-        });
+        };
+
+        // Share the app's audio context. A context that WebKit left
+        // suspended makes playback silent, and the one wavesurfer builds for
+        // itself is created outside of any user gesture.
+        const context = getAudioContext();
+        if (context) {
+          wavesurferOptions.media = new WebAudioPlayer(context) as unknown as HTMLMediaElement;
+        }
+
+        const wavesurfer = WaveSurfer.create(wavesurferOptions);
 
         // Wire up event handlers (these persist for the lifetime of the instance)
         wavesurfer.on('timeupdate', (time) => {
@@ -165,6 +179,7 @@ export function AudioPlayer() {
           const shouldAutoPlayNow = usePlayerStore.getState().shouldAutoPlay;
           if (shouldAutoPlayNow) {
             usePlayerStore.getState().clearAutoPlayFlag();
+            resumeAudioContext(getAudioContext());
             wavesurfer.play().catch((err) => {
               debug.error('Failed to autoplay:', err);
             });
@@ -322,6 +337,7 @@ export function AudioPlayer() {
     if (!wavesurferRef.current || duration === 0) return;
 
     if (isPlaying && wavesurferRef.current.isPlaying() === false) {
+      resumeAudioContext(getAudioContext());
       wavesurferRef.current.play().catch((error) => {
         debug.error('Failed to play:', error);
         setIsPlaying(false);
@@ -362,6 +378,7 @@ export function AudioPlayer() {
 
     debug.log('Restarting current audio from beginning');
     wavesurfer.seekTo(0);
+    resumeAudioContext(getAudioContext());
     wavesurfer.play().catch((error) => {
       debug.error('Failed to play after restart:', error);
       setIsPlaying(false);
@@ -484,6 +501,7 @@ export function AudioPlayer() {
         wavesurferRef.current.setVolume(volume);
       }
 
+      resumeAudioContext(getAudioContext());
       wavesurferRef.current.play().catch((error) => {
         debug.error('Failed to play:', error);
         setIsPlaying(false);
@@ -540,6 +558,11 @@ export function AudioPlayer() {
       isUsingNativePlaybackRef.current = false;
     }
   }, [isPlayerVisible, platform.audio, setIsPlaying]);
+
+  // Any interaction creates and starts the shared audio context, so the
+  // first playback after a click is not swallowed by a context that WebKit
+  // kept suspended.
+  useEffect(() => unlockAudioContextOnGesture(), []);
 
   // Publish the bar height so the floating generate box can float right above
   // it. A guessed constant leaves a gap whenever the bar is not that tall.
