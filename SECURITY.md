@@ -1,92 +1,92 @@
-# Security Policy
+# 安全策略
 
-## Supported Versions
+## 支持的版本
 
-We release patches for security vulnerabilities. Which versions are eligible for receiving such patches depends on the CVSS v3.0 Rating:
+我们会为安全漏洞发布补丁版本。哪些版本可以获得这类补丁，取决于 CVSS v3.0 评分：
 
-| Version | Supported          |
+| 版本   | 是否支持          |
 | ------- | ------------------ |
 | 0.3.x   | :white_check_mark: |
 | < 0.3   | :x:                |
 
-## Reporting a Vulnerability
+## 报告安全漏洞
 
-If you discover a security vulnerability, please report it responsibly:
+如果你发现安全漏洞，请负责任地报告：
 
-1. **Do not** open a public GitHub issue
-2. Report it privately via [GitHub Security Advisories](https://github.com/perfectckgmail/listenar/security/advisories/new)
-3. Include:
-   - Description of the vulnerability
-   - Steps to reproduce
-   - Potential impact
-   - Suggested fix (if any)
+1. **不要**公开创建 GitHub issue
+2. 通过 [GitHub 安全公告](https://github.com/perfectckgmail/listenar/security/advisories/new) 私下报告
+3. 请附上：
+   - 漏洞描述
+   - 复现步骤
+   - 潜在影响
+   - 建议的修复方式（如果有）
 
-We will:
-- Acknowledge receipt within 48 hours
-- Provide a timeline for addressing the issue
-- Keep you informed of progress
-- Credit you in the security advisory (if desired)
+我们会：
+- 在 48 小时内确认收到
+- 给出处理该问题的时间安排
+- 持续向你同步进展
+- 在安全公告中致谢你（如果你愿意）
 
-## Security Best Practices
+## 安全最佳实践
 
-### For Users
+### 用户须知
 
-- **Keep 豆芽儿·聆章 updated** - Updates include security patches
-- **Verify downloads** - Only download from official releases
-- **Local processing** - Voice data stays on your machine
-- **Network security** - Use HTTPS when connecting to remote servers
+- **保持豆芽儿·聆章为最新版本** - 更新中包含安全补丁
+- **校验下载来源** - 只从官方发布渠道下载
+- **本地处理** - 声音数据始终留在你的机器上
+- **网络安全** - 连接远程服务器时使用 HTTPS
 
-### For Developers
+### 开发者须知
 
-- **Dependencies** - Keep all dependencies up to date
-- **Code review** - All PRs require review before merging
-- **Secrets** - Never commit API keys or signing keys
-- **Signing** - All releases are cryptographically signed
+- **依赖管理** - 保持所有依赖为最新版本
+- **代码评审** - 所有 PR 合并前都需要评审
+- **密钥管理** - 绝不提交 API key 或签名密钥
+- **签名** - 所有发布都经过加密签名
 
-## Known Security Considerations
+## 已知的安全注意事项
 
-### Local Processing
+### 本地处理
 
-豆芽儿·聆章 processes all audio locally by default. Your voice data never leaves your machine unless you explicitly enable remote server mode.
+豆芽儿·聆章默认在本地处理所有音频。除非你明确开启远程服务器模式，否则你的声音数据不会离开本机。
 
-### Remote Server Mode
+### 远程服务器模式
 
-When connecting to a remote server:
-- Ensure the server is on a trusted network
-- Use HTTPS for remote connections
-- Verify server identity before connecting
+连接远程服务器时：
+- 确保服务器位于可信网络中
+- 远程连接使用 HTTPS
+- 连接前核实服务器身份
 
-### Auto-Updates
+### 自动更新
 
-- Updates are cryptographically signed
-- Signature verification happens before installation
-- Only HTTPS endpoints are allowed
+- 更新包经过加密签名
+- 安装前会校验签名
+- 只允许使用 HTTPS 端点
 
-### Python Server
+### Python 服务端
 
-The embedded Python server:
-- Runs locally by default (localhost only)
-- Can be configured for remote access
-- Uses standard FastAPI security practices
+内置的 Python 服务端：
+- 默认只在本地运行（仅 localhost）
+- 可以配置为允许远程访问
+- 遵循 FastAPI 的标准安全实践
 
-## Disclosure Timeline
+## 披露时间线
 
-- **Day 0**: Vulnerability reported
-- **Day 1-2**: Initial assessment and acknowledgment
-- **Day 3-7**: Investigation and fix development
-- **Day 8-14**: Testing and release preparation
-- **Day 15+**: Public disclosure (if applicable)
+- **第 0 天**：收到漏洞报告
+- **第 1-2 天**：初步评估与确认
+- **第 3-7 天**：调查与修复开发
+- **第 8-14 天**：测试与发布准备
+- **第 15 天及以后**：公开披露（如适用）
 
-Timeline may vary based on severity and complexity.
+具体时间线会因严重程度和复杂度而变化。
 
-## Security Updates
+## 安全更新
 
-Security updates will be:
-- Released as patch versions (e.g., 0.3.2)
-- Documented in CHANGELOG.md
-- Announced via GitHub releases
-- Automatically delivered via auto-updater
+安全更新将会：
+- 以补丁版本发布（例如 0.3.2）
+- 记录在 CHANGELOG.md 中
+- 通过 GitHub Releases 公布
+- 由自动更新器自动推送到你的设备
 
 ---
 
-Thank you for helping keep 豆芽儿·聆章 secure! 🔒
+感谢你帮助保障豆芽儿·聆章的安全！🔒
