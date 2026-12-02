@@ -1,23 +1,23 @@
 ---
-title: "Stories & Timeline"
-description: "How the multi-voice timeline editor works in 豆芽儿·聆章"
+title: "故事与时间线"
+description: "豆芽儿·聆章中多角色时间线编辑器的实现原理"
 ---
 
-## Overview
+## 概览
 
-Stories allow users to arrange multiple voice generations on a timeline to create multi-voice narratives. The system supports tracks, trimming, splitting, and audio mixing.
+故事功能让用户可以在时间线上排列多条语音生成记录，创作多角色叙事。系统支持音轨、裁剪、拆分与音频混合。
 
-## Architecture
+## 架构
 
-**Story:** A container that holds story items with metadata.
+**故事（Story）：** 存放故事条目及其元数据的容器。
 
-**Story Item:** Links a generation to a story with timeline position, track, and trim data.
+**故事条目（Story Item）：** 将一次生成关联到故事，并带有时间线位置、音轨和裁剪数据。
 
-**Export:** Combines all items into a single mixed audio file.
+**导出（Export）：** 将所有条目合并为单个混合音频文件。
 
-## Data Model
+## 数据模型
 
-### Story Table
+### stories 表
 
 ```python
 class Story(Base):
@@ -30,7 +30,7 @@ class Story(Base):
     updated_at = Column(DateTime)
 ```
 
-### StoryItem Table
+### story_items 表
 
 ```python
 class StoryItem(Base):
@@ -46,25 +46,25 @@ class StoryItem(Base):
     created_at = Column(DateTime)
 ```
 
-## Timeline Concepts
+## 时间线概念
 
-### Start Time
+### 起始时间
 
-`start_time_ms` is the absolute position on the timeline where an item begins playing. Items on the same track cannot overlap; items on different tracks can.
+`start_time_ms` 是条目在时间线上开始播放的绝对位置。同一音轨上的条目不能重叠，不同音轨上的条目可以。
 
-### Tracks
+### 音轨
 
-A `track` is an integer (0-indexed) that identifies the horizontal row an item sits on. Audio on separate tracks plays concurrently, so tracks are the primary way to layer multiple voices or sound effects.
+`track` 是一个从 0 开始计数的整数，用于标识条目所在的横向行。不同音轨上的音频同时播放，因此音轨是叠加多个角色或音效的主要手段。
 
-### Trimming
+### 裁剪
 
-`trim_start_ms` and `trim_end_ms` hide the leading/trailing portions of the source generation without modifying the underlying audio file. The effective playback length is `generation.duration * 1000 - trim_start_ms - trim_end_ms`. Trimming is non-destructive — the same generation can be trimmed differently in different stories.
+`trim_start_ms` 与 `trim_end_ms` 用于隐藏源生成音频的开头/结尾部分，而不修改底层音频文件。实际播放时长为 `generation.duration * 1000 - trim_start_ms - trim_end_ms`。裁剪是非破坏性的——同一条生成记录可以在不同故事中采用不同的裁剪方式。
 
-## Core Operations
+## 核心操作
 
-### Adding Items
+### 添加条目
 
-When adding a generation to a story:
+向故事中添加生成记录时：
 
 ```python
 async def add_item_to_story(
@@ -94,9 +94,9 @@ async def add_item_to_story(
     db.commit()
 ```
 
-### Moving Items
+### 移动条目
 
-Update position and/or track:
+更新位置和/或音轨：
 
 ```python
 async def move_story_item(
@@ -113,9 +113,9 @@ async def move_story_item(
     db.commit()
 ```
 
-### Trimming Items
+### 裁剪条目
 
-Non-destructive trimming:
+非破坏性裁剪：
 
 ```python
 async def trim_story_item(
@@ -138,9 +138,9 @@ async def trim_story_item(
     db.commit()
 ```
 
-### Splitting Items
+### 拆分条目
 
-Split one item into two at a specific time:
+在指定时间点把一个条目拆成两个：
 
 ```python
 async def split_story_item(
@@ -176,9 +176,9 @@ async def split_story_item(
     return [item, new_item]
 ```
 
-### Duplicating Items
+### 复制条目
 
-Create a copy with all properties:
+创建一个带全部属性的副本：
 
 ```python
 async def duplicate_story_item(
@@ -209,11 +209,11 @@ async def duplicate_story_item(
     db.commit()
 ```
 
-## Audio Export
+## 音频导出
 
-### Mixing Algorithm
+### 混合算法
 
-The export function mixes all items into a single audio file:
+导出函数把所有条目混合为单个音频文件：
 
 ```python
 async def export_story_audio(story_id: str, db: Session) -> bytes:
@@ -248,26 +248,26 @@ async def export_story_audio(story_id: str, db: Session) -> bytes:
     return audio_to_bytes(final_audio, sample_rate)
 ```
 
-## API Endpoints
+## API 端点
 
-| Method | Endpoint | Description |
+| 方法 | 端点 | 说明 |
 |--------|----------|-------------|
-| GET | `/stories` | List all stories |
-| POST | `/stories` | Create a story |
-| GET | `/stories/{id}` | Get story with items |
-| PUT | `/stories/{id}` | Update story metadata |
-| DELETE | `/stories/{id}` | Delete story |
-| POST | `/stories/{id}/items` | Add item to story |
-| DELETE | `/stories/{id}/items/{item_id}` | Remove item |
-| PUT | `/stories/{id}/items/{item_id}/move` | Move item |
-| PUT | `/stories/{id}/items/{item_id}/trim` | Trim item |
-| POST | `/stories/{id}/items/{item_id}/split` | Split item |
-| POST | `/stories/{id}/items/{item_id}/duplicate` | Duplicate item |
-| PUT | `/stories/{id}/items/times` | Batch update times |
-| PUT | `/stories/{id}/items/reorder` | Reorder items |
-| GET | `/stories/{id}/export-audio` | Export mixed audio (`?format=wav\|m4b\|mp3&chapters=none\|auto`; m4b/mp3 need ffmpeg, else 503) |
+| GET | `/stories` | 列出所有故事 |
+| POST | `/stories` | 创建一个故事 |
+| GET | `/stories/{id}` | 获取故事及其条目 |
+| PUT | `/stories/{id}` | 更新故事元数据 |
+| DELETE | `/stories/{id}` | 删除故事 |
+| POST | `/stories/{id}/items` | 向故事添加条目 |
+| DELETE | `/stories/{id}/items/{item_id}` | 移除条目 |
+| PUT | `/stories/{id}/items/{item_id}/move` | 移动条目 |
+| PUT | `/stories/{id}/items/{item_id}/trim` | 裁剪条目 |
+| POST | `/stories/{id}/items/{item_id}/split` | 拆分条目 |
+| POST | `/stories/{id}/items/{item_id}/duplicate` | 复制条目 |
+| PUT | `/stories/{id}/items/times` | 批量更新时间 |
+| PUT | `/stories/{id}/items/reorder` | 重排条目顺序 |
+| GET | `/stories/{id}/export-audio` | 导出混合音频（`?format=wav\|m4b\|mp3&chapters=none\|auto`；m4b/mp3 需要 ffmpeg，否则返回 503） |
 
-## Response Schemas
+## 响应结构
 
 ### StoryItemDetail
 
@@ -289,13 +289,13 @@ async def export_story_audio(story_id: str, db: Session) -> bytes:
 }
 ```
 
-## Frontend Integration
+## 前端集成
 
-The timeline UI needs to:
+时间线界面需要：
 
-1. **Fetch story** with all items
-2. **Render waveforms** for each item
-3. **Handle drag/drop** to move items
-4. **Handle edge drag** for trimming
-5. **Sync playhead** across all tracks
-6. **Export** when user clicks download
+1. **获取故事**及其全部条目
+2. **渲染波形**，每个条目一份
+3. **处理拖放**，以移动条目
+4. **处理边缘拖拽**，以进行裁剪
+5. **同步播放头**，覆盖所有音轨
+6. **导出**，当用户点击下载时

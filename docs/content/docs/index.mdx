@@ -1,46 +1,44 @@
 ---
-title: "豆芽儿·聆章 Documentation"
-description: "豆芽儿·聆章 is the open-source, local-first AI voice studio — a free alternative to ElevenLabs and WisprFlow, running entirely on your machine."
+title: "豆芽儿·聆章 文档"
+description: "豆芽儿·聆章是开源、本地优先的 AI 声音工作室 —— 完全运行在你自己的机器上的 ElevenLabs 与 WisprFlow 免费替代品。"
 ---
 
-豆芽儿·聆章 is the **open-source, local-first AI voice studio** — a free
-alternative to ElevenLabs and WisprFlow in one app. Clone voices, generate
-speech across 8 TTS engines, dictate into any app with a global hotkey,
-compose multi-voice projects, and let any MCP-aware agent speak in a voice
-you own. Everything runs on your hardware.
+豆芽儿·聆章是**开源、本地优先的 AI 声音工作室** —— 把 ElevenLabs 与 WisprFlow
+装进同一个应用。克隆音色、用 8 种 TTS 引擎生成语音、用全局快捷键向任意应用口述、
+编排多声部项目，还能让任何支持 MCP 的智能体用你自己的音色开口说话。
+所有计算都在你的硬件上完成。
 
-![豆芽儿·聆章 App Screenshot](/images/app-screenshot-1.webp)
+![豆芽儿·聆章 应用截图](/images/app-screenshot-1.webp)
 
-- **Dictation** — hold a chord anywhere on your machine, speak, release; the transcript pastes into the focused field
-- **Captures tab** — paired audio + transcript archive, retranscribe / refine / play-as-voice
-- **Voice personalities** — per-profile compose button + persona-rewrite toggle, powered by a local LLM
-- **Agents speak back** — any MCP-aware agent can call 豆芽儿·聆章 to speak in one of your cloned voices
-- **8 TTS engines** — Qwen3-TTS, Qwen CustomVoice, Qwen VoiceDesign, LuxTTS, Chatterbox Multilingual, Chatterbox Turbo, HumeAI TADA, Kokoro
-- **Cloning and preset voices** — zero-shot cloning or 50+ curated preset voices
-- **23 languages** — from English to Arabic, Japanese, Hindi, Swahili
-- **Post-processing effects** — pitch shift, reverb, delay, chorus, compression, filters
-- **Expressive speech** — paralinguistic tags (`[laugh]`, `[sigh]`) and natural-language delivery control
-- **Unlimited length** — auto-chunking with crossfade for long scripts
-- **Stories editor** — multi-track timeline for conversations, podcasts, narratives
-- **API-first** — REST + WebSocket API, MCP server for agent integrations
-- **Complete privacy** — models, audio, transcripts, LLM output never leave your machine
-- **Runs everywhere** — macOS (MLX/Metal), Windows (CUDA / DirectML), Linux (ROCm / CPU), Intel Arc, Docker
+- **听写** —— 在任何位置按住一组组合键，讲话、松手，转写结果直接粘贴到当前输入框
+- **捕获记录页** —— 音频与转写成对存档，可重新转写、润色、按音色朗读
+- **声音人格** —— 每个声音档案都带「以人格口播」按钮和人格改写开关，由本地 LLM 驱动
+- **让智能体开口** —— 任何支持 MCP 的智能体都能调用豆芽儿·聆章，用你克隆的音色说话
+- **8 种 TTS 引擎** —— Qwen3-TTS、Qwen CustomVoice、Qwen VoiceDesign、LuxTTS、Chatterbox Multilingual、Chatterbox Turbo、HumeAI TADA、Kokoro
+- **克隆音色与预置音色** —— 零样本克隆，或 50 多个精选预置音色
+- **23 种语言** —— 从英语到阿拉伯语、日语、印地语、斯瓦希里语
+- **后处理音效** —— 变调、混响、延迟、合唱、压缩、滤波器
+- **富有表现力的语音** —— 副语言标签（`[laugh]`、`[sigh]`）与自然语言的口播风格控制
+- **不限长度** —— 长文本自动切片，片间带交叉淡化
+- **故事编辑器** —— 多轨时间线，适合对话、播客与叙事作品
+- **API 优先** —— REST + WebSocket API，另附用于智能体接入的 MCP server
+- **完全私密** —— 模型、音频、转写、LLM 输出都不离开你的机器
+- **随处可跑** —— macOS（MLX/Metal）、Windows（CUDA / DirectML）、Linux（ROCm / CPU）、Intel Arc、Docker
 
-## Download
+## 下载
 
-| Platform | Download |
+| 平台 | 下载 |
 |----------|----------|
-| macOS (Apple Silicon) | [Download DMG](https://github.com/perfectckgmail/listenar/releases/latest/download/listenar_aarch64.dmg) |
-| macOS (Intel) | [Download DMG](https://github.com/perfectckgmail/listenar/releases/latest/download/listenar_x64.dmg) |
-| Windows | [Download MSI](https://github.com/perfectckgmail/listenar/releases/latest/download/listenar_x64_en-US.msi) |
+| macOS（Apple 芯片） | [下载 DMG](https://github.com/perfectckgmail/listenar/releases/latest/download/listenar_aarch64.dmg) |
+| Windows | [下载 setup.exe](https://github.com/perfectckgmail/listenar/releases/latest/download/Listenar-Windows-x64-setup.exe) |
 | Docker | `docker compose up` |
 
-[View all releases](https://github.com/perfectckgmail/listenar/releases/latest)
+[查看全部版本](https://github.com/perfectckgmail/listenar/releases/latest)
 
-## Get Started
+## 快速上手
 
-- [Installation](/overview/installation) — download and install 豆芽儿·聆章
-- [Quick Start](/overview/quick-start) — get up and running in 5 minutes
-- [Dictation](/overview/dictation) — start talking to your computer
-- [Voice Personalities](/overview/voice-personalities) — compose and rewrite in any profile
-- [API Reference](/api-reference) — integrate voice synthesis into your apps
+- [安装](/overview/installation) —— 下载并安装豆芽儿·聆章
+- [快速开始](/overview/quick-start) —— 5 分钟跑通全流程
+- [听写](/overview/dictation) —— 开始对着电脑说话
+- [声音人格](/overview/voice-personalities) —— 在任意声音档案里口播与改写
+- [API 参考](/api-reference) —— 把语音合成接进你自己的应用

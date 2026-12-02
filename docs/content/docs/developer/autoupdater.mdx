@@ -1,27 +1,27 @@
 ---
-title: "Auto-Updater"
-description: "How 豆芽儿·聆章 automatic updates work"
+title: "自动更新"
+description: "豆芽儿·聆章自动更新的工作原理"
 ---
 
-## Overview
+## 概览
 
-豆芽儿·聆章 uses Tauri's built-in auto-updater to deliver signed updates to users. The system verifies updates cryptographically before installation.
+豆芽儿·聆章使用 Tauri 内置的自动更新机制来分发已签名的更新。系统会在安装前对更新做密码学校验。
 
-## How It Works
+## 工作原理
 
-When 豆芽儿·聆章 launches (in production Tauri builds only), it checks GitHub Releases for a `latest.json` manifest. If a newer version is available:
+当豆芽儿·聆章启动时（仅限生产环境的 Tauri 构建），它会检查 GitHub Releases 上的 `latest.json` 清单。如果有更新版本：
 
-1. **Notification** - An update banner appears at the top of the app
-2. **Download** - User clicks "Install Now" to download the update package
-3. **Verification** - The downloaded package is cryptographically verified using the public key embedded in `tauri.conf.json`
-4. **Installation** - After verification, the update is installed
-5. **Restart** - The app restarts automatically with the new version
+1. **通知** — 应用顶部出现更新横幅
+2. **下载** — 用户点击 "Install Now"（立即安装）下载更新包
+3. **校验** — 使用 `tauri.conf.json` 中内嵌的公钥对下载的包做密码学校验
+4. **安装** — 校验通过后安装更新
+5. **重启** — 应用自动以新版本重启
 
-Users can also check for updates manually via **Settings → Check for Updates**.
+用户也可以通过 **Settings → Check for Updates**（设置 → 检查更新）手动检查更新。
 
-## Configuration
+## 配置
 
-The updater is configured in `tauri/src-tauri/tauri.conf.json`:
+更新器在 `tauri/src-tauri/tauri.conf.json` 中配置：
 
 ```json
 {
@@ -38,14 +38,14 @@ The updater is configured in `tauri/src-tauri/tauri.conf.json`:
 }
 ```
 
-**Key settings:**
-- `endpoints` - URL to the `latest.json` manifest (checked on app startup)
-- `pubkey` - Public key for verifying update signatures
-- `dialog` - Set to `false` (we use custom UI instead of Tauri's built-in dialog)
+**关键设置项：**
+- `endpoints` — `latest.json` 清单的 URL（应用启动时检查）
+- `pubkey` — 用于验证更新签名的公钥
+- `dialog` — 设为 `false`（我们使用自定义界面而非 Tauri 内置弹窗）
 
-## Release Manifest
+## 发布清单
 
-The `latest.json` file defines available updates per platform:
+`latest.json` 文件定义了各平台可用的更新：
 
 ```json
 {
@@ -73,111 +73,111 @@ The `latest.json` file defines available updates per platform:
 }
 ```
 
-## Signing
+## 签名
 
-Updates must be cryptographically signed to be accepted. The signing process:
+更新必须经过密码学签名才会被接受。签名流程：
 
-1. **Generate keys** (one-time setup):
+1. **生成密钥**（一次性设置）：
    ```bash
    bun tauri signer generate -w ~/.tauri/listenar.key
    ```
-   This creates:
-   - Private key: `~/.tauri/listenar.key` (stored in GitHub Secrets, never committed)
-   - Public key: `~/.tauri/listenar.key.pub` (pasted into `tauri.conf.json`)
+   这会创建：
+   - 私钥：`~/.tauri/listenar.key`（存放在 GitHub Secrets 中，绝不提交）
+   - 公钥：`~/.tauri/listenar.key.pub`（粘贴到 `tauri.conf.json`）
 
-2. **Build with signing** (GitHub Actions handles this):
-   - Set `TAURI_SIGNING_PRIVATE_KEY` environment variable
-   - Tauri signs the update package during build
-   - Generates `.sig` signature file alongside the installer
+2. **带签名构建**（由 GitHub Actions 处理）：
+   - 设置 `TAURI_SIGNING_PRIVATE_KEY` 环境变量
+   - Tauri 在构建时对更新包签名
+   - 在安装包旁生成 `.sig` 签名文件
 
-3. **Verification** - The updater compares the signature against the public key before installing
+3. **校验** — 更新器在安装前用公钥比对签名
 
-## GitHub Actions Workflow
+## GitHub Actions 工作流
 
-The release workflow (`.github/workflows/release.yml`) automatically:
+发布工作流（`.github/workflows/release.yml`）会自动：
 
-- Builds signed releases for macOS, Windows, and Linux
-- Creates the `latest.json` manifest with signatures
-- Uploads everything to the GitHub Release
+- 为 macOS、Windows 和 Linux 构建已签名的发布版本
+- 生成带签名的 `latest.json` 清单
+- 将所有内容上传到 GitHub Release
 
-Triggered by pushing a git tag:
+由推送 git tag 触发：
 
 ```bash
 git tag v0.2.0 && git push --tags
 ```
 
-## Environment Variables
+## 环境变量
 
-GitHub Actions needs these secrets set:
+GitHub Actions 需要设置以下 secrets：
 
-- `TAURI_SIGNING_PRIVATE_KEY` - Content of `~/.tauri/listenar.key`
-- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` - Password for the key (if set)
+- `TAURI_SIGNING_PRIVATE_KEY` — `~/.tauri/listenar.key` 的内容
+- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — 密钥密码（如果设置过）
 
-## Security
+## 安全
 
 <Callout type="warn">
-  **Critical:** Never commit the private key. Store it only in GitHub Secrets. The public key in `tauri.conf.json` is safe to commit and distribute.
+  **重要：** 切勿提交私钥。它只能存放在 GitHub Secrets 中。`tauri.conf.json` 中的公钥可以安全提交和分发。
 </Callout>
 
-- Updates are cryptographically signed using Ed25519
-- HTTP endpoints are blocked (HTTPS only)
-- Signature verification happens before installation
-- Failed verification aborts the update
+- 更新使用 Ed25519 做密码学签名
+- 禁止 HTTP 端点（仅允许 HTTPS）
+- 签名校验在安装之前进行
+- 校验失败会中止更新
 
-## Troubleshooting
+## 故障排查
 
-### "Invalid signature" error
-- Public key in `tauri.conf.json` doesn't match the private key used to sign
-- Signature file wasn't uploaded to the release
+### "Invalid signature"（签名无效）错误
+- `tauri.conf.json` 中的公钥与签名所用的私钥不匹配
+- 签名文件没有上传到 release
 
-### "No update available" when one exists
-- `latest.json` version isn't higher than current version
-- Wrong endpoint URL in configuration
-- Manifest hasn't propagated to GitHub's CDN yet
+### 明明有更新却提示 "No update available"（无可用更新）
+- `latest.json` 中的版本号没有高于当前版本
+- 配置中的端点 URL 不正确
+- 清单尚未同步到 GitHub 的 CDN
 
-### Update check fails in dev mode
-The updater only works in production Tauri builds. It doesn't run during `just dev` or web mode.
+### 开发模式下检查更新失败
+更新器仅在生产环境的 Tauri 构建中可用，在 `just dev` 或 Web 模式下不会运行。
 
-### Build fails with signing error
-- GitHub Secrets aren't set correctly
-- Private key file is missing or corrupted
-- Key format is wrong (should start with `dW50cnVzdGVkIGNvbW1lbnQ6`)
+### 构建因签名错误失败
+- GitHub Secrets 未正确设置
+- 私钥文件缺失或已损坏
+- 密钥格式错误（应以 `dW50cnVzdGVkIGNvbW1lbnQ6` 开头）
 
-## CUDA Backend Updates
+## CUDA 后端更新
 
-The CUDA-enabled backend is distributed separately from the main app because bundling CUDA would bloat the installer by several gigabytes for users who don't have an NVIDIA GPU. Unlike the Tauri auto-updater, the CUDA backend uses a custom download system built into the Python server.
+CUDA 版后端与主应用分开分发，因为对没有 NVIDIA GPU 的用户来说，把 CUDA 打包进去会让安装包臃肿好几 GB。与 Tauri 自动更新不同，CUDA 后端使用构建在 Python 服务端中的自定义下载系统。
 
-**Size comparison (approximate):**
-- Standard CPU bundle (in the installer): ~200–400 MB
-- CUDA server core: ~945 MB (versioned with each 豆芽儿·聆章 release)
-- CUDA libs (NVIDIA runtime DLLs): ~1.7 GB (versioned independently, cached across upgrades)
+**体积对比（大致）：**
+- 标准 CPU 包（随安装包分发）：约 200–400 MB
+- CUDA 服务端核心：约 945 MB（随豆芽儿·聆章每次发布一起版本化）
+- CUDA 库（NVIDIA 运行时 DLL）：约 1.7 GB（独立版本化，跨升级缓存）
 
-### Two-archive split
+### 双归档拆分
 
-Since v0.4, the CUDA binary is packaged as **two archives** instead of one:
+从 v0.4 开始，CUDA 二进制被打包成**两个归档**而不是一个：
 
-- **Server core** (`listenar-server-cuda-<platform>.tar.gz`, where `<platform>` is `windows-x86_64` or `linux-x86_64`) — the Python server + PyTorch code, changes every release.
-- **CUDA libs** (`cuda-libs-<platform>-cu128-v1.tar.gz`) — the heavy NVIDIA CUDA/cuDNN DLLs, only re-downloaded when the CUDA toolkit major version changes.
+- **服务端核心**（`listenar-server-cuda-<platform>.tar.gz`，其中 `<platform>` 为 `windows-x86_64` 或 `linux-x86_64`）— Python 服务端 + PyTorch 代码，每次发布都会变。
+- **CUDA 库**（`cuda-libs-<platform>-cu128-v1.tar.gz`）— 体积庞大的 NVIDIA CUDA/cuDNN DLL，仅在 CUDA toolkit 主版本变化时才重新下载。
 
-This means most 豆芽儿·聆章 upgrades only re-download the ~945 MB server core, not the full ~2.5 GB bundle.
+这意味着大多数豆芽儿·聆章升级只需重新下载约 945 MB 的服务端核心，而不是完整的约 2.5 GB 安装包。
 
-### Download Process
+### 下载流程
 
-When a user clicks "Install CUDA backend" in Settings → GPU:
+当用户在 Settings → GPU（设置 → GPU）中点击 "Install CUDA backend"（安装 CUDA 后端）时：
 
-1. **Server-core archive** — Downloaded from GitHub Releases and extracted.
-2. **CUDA libs archive** — Downloaded separately (or reused if the installed version still matches).
-3. **Verification** — SHA-256 checksum verification for integrity.
-4. **Placement** — Extracted into `{data_dir}/backends/cuda/`.
-5. **Restart** — The 豆芽儿·聆章 server restarts and swaps in the CUDA backend.
+1. **服务端核心归档** — 从 GitHub Releases 下载并解压。
+2. **CUDA 库归档** — 单独下载（若已安装版本仍然匹配则复用）。
+3. **校验** — 通过 SHA-256 校验和验证完整性。
+4. **放置** — 解压到 `{data_dir}/backends/cuda/`。
+5. **重启** — 豆芽儿·聆章服务端重启并换上 CUDA 后端。
 
-### Auto-Update on Startup
+### 启动时自动更新
 
-On startup, the backend compares the installed CUDA server-core version with the current app version. If they differ, the core archive is pulled in the background. If the libs version pinned by the new release also differs (rare — e.g. on a cu126 → cu128 bump), the user is prompted to confirm the larger download.
+启动时，后端会比较已安装的 CUDA 服务端核心版本与当前应用版本。若两者不同，会在后台拉取核心归档。若新版本锁定的库版本也不同（很少见，例如 cu126 → cu128 升级），则会提示用户确认更大的下载量。
 
-### Storage Location
+### 存储位置
 
-Downloaded CUDA binaries live in the app's data directory:
+下载的 CUDA 二进制存放在应用的数据目录：
 
 ```
 {data_dir}/backends/cuda/
@@ -186,18 +186,18 @@ Downloaded CUDA binaries live in the app's data directory:
   <NVIDIA CUDA runtime DLLs>
 ```
 
-### API Endpoints
+### API 端点
 
-| Endpoint | Method | Description |
+| 端点 | 方法 | 说明 |
 |----------|--------|-------------|
-| `/backend/cuda-status` | GET | Check if the CUDA backend is available/active and which versions are installed |
-| `/backend/download-cuda` | POST | Trigger server-core + libs download |
-| `/backend/cuda-progress` | GET | SSE stream of download progress |
-| `/backend/cuda` | DELETE | Remove the downloaded CUDA backend |
+| `/backend/cuda-status` | GET | 查询 CUDA 后端是否可用/已启用，以及已安装了哪些版本 |
+| `/backend/download-cuda` | POST | 触发服务端核心 + 库下载 |
+| `/backend/cuda-progress` | GET | 以 SSE 流返回下载进度 |
+| `/backend/cuda` | DELETE | 删除已下载的 CUDA 后端 |
 
-### Progress Tracking
+### 进度跟踪
 
-Downloads report progress via Server-Sent Events (SSE):
+下载通过 Server-Sent Events（SSE）上报进度：
 
 ```
 GET /backend/cuda-progress
@@ -206,15 +206,15 @@ event: progress
 data: {"current": 52428800, "total": 945000000, "filename": "listenar-server-cuda-windows-x86_64.tar.gz", "status": "downloading"}
 ```
 
-The frontend subscribes to this endpoint to show real-time progress, including which archive (server core vs libs) is currently downloading.
+前端订阅该端点以展示实时进度，包括当前正在下载的是哪个归档（服务端核心还是库）。
 
-### Release Artifacts
+### 发布产物
 
-For each CUDA-capable release, these files are uploaded to GitHub:
+每个支持 CUDA 的发布都会向 GitHub 上传以下文件：
 
-- `listenar-server-cuda-<platform>.tar.gz` — server-core archive
-- `listenar-server-cuda-<platform>.tar.gz.sha256` — checksum
-- `cuda-libs-<platform>-cu128-v1.tar.gz` — CUDA runtime libs (only when the libs version bumps)
-- `cuda-libs-<platform>-cu128-v1.tar.gz.sha256` — checksum
+- `listenar-server-cuda-<platform>.tar.gz` — 服务端核心归档
+- `listenar-server-cuda-<platform>.tar.gz.sha256` — 校验和
+- `cuda-libs-<platform>-cu128-v1.tar.gz` — CUDA 运行时库（仅在库版本升级时）
+- `cuda-libs-<platform>-cu128-v1.tar.gz.sha256` — 校验和
 
-`<platform>` is `windows-x86_64` (built by `build-cuda-windows`) or `linux-x86_64` (built by the `build-gpu-linux` matrix job, which also publishes `listenar-server-rocm-linux-x86_64.tar.gz` and `rocm-libs-linux-x86_64-rocm7.2-v1.tar.gz`). The client picks the token with `server_asset_platform()` in `backend/utils/platform_detect.py`; macOS and Linux arm64 have no GPU assets and are refused before any download starts.
+`<platform>` 为 `windows-x86_64`（由 `build-cuda-windows` 构建）或 `linux-x86_64`（由 `build-gpu-linux` 矩阵任务构建，该任务还会发布 `listenar-server-rocm-linux-x86_64.tar.gz` 和 `rocm-libs-linux-x86_64-rocm7.2-v1.tar.gz`）。客户端通过 `backend/utils/platform_detect.py` 中的 `server_asset_platform()` 选择对应的标识；macOS 与 Linux arm64 没有 GPU 产物，会在下载开始前被直接拒绝。

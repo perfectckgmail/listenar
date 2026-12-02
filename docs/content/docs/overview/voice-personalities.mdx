@@ -1,186 +1,125 @@
 ---
-title: "Voice Personalities"
-description: "Attach a personality to a voice profile, compose fresh in-character lines, and rewrite input text in their voice — all powered by a local LLM."
+title: "人物设定"
+description: "为声音档案附加人物设定、创作符合角色的新台词、并用该角色的声音改写输入文本——全部由本地 LLM 驱动。"
 ---
 
-## Overview
+## 概述
 
-A **personality** is an optional free-form description attached to a voice
-profile — who this voice is, how they speak, what they care about. Set one
-and two new controls appear next to the generate button, both powered by a
-bundled Qwen3 LLM running entirely locally:
+**人物设定**是一段可选的自由文本描述，挂在某个声音档案上——这个声音是谁、怎么说话、在意什么。设置之后，生成按钮旁边会多出两个控件，两者都由内置的 Qwen3 LLM 驱动，且完全在本地运行：
 
-- **Compose** — drop a fresh in-character line into the textarea. Click
-  again for a different take.
-- **Speak in character** — a toggle that rewrites your input text in the
-  character's voice before TTS, preserving every idea.
+- **撰写**——在文本框里生成一句符合角色的新台词。再点一次换一个版本。
+- **以人物设定朗读**——一个开关，会在 TTS 之前用角色的声音改写你输入的文本，同时保留每一个意思。
 
-The LLM produces the text. The voice profile speaks it. No cloud round-trip,
-no external API — the whole loop runs on your hardware.
+文本由 LLM 生成，声音档案负责朗读。没有云端往返，没有外部 API——整个闭环都在你的硬件上跑。
 
 <Callout type="info">
-  Personalities shipped in **0.5.0**. The same local LLM doubles as the
-  refinement model for [Dictation](/overview/dictation) — one LLM in the app,
-  not two, sharing one model cache and one GPU-memory footprint.
+  人物设定在 **0.5.0** 中发布。同一个本地 LLM 同时也是[听写](/overview/dictation)的精修模型——应用里只有一个 LLM，不是两个，共用同一份模型缓存和同一块显存占用。
 </Callout>
 
-## Setting a personality
+## 设置人物设定
 
-Open a voice profile's edit view. The **Personality** field is free-form text
-up to **2,000 characters**. Describe the voice however helps you — past
-lines they'd say, speech patterns, tone, boundaries.
+打开声音档案的编辑视图。**人物设定**字段是自由文本，上限为 **2,000 字符**。怎么描述这个声音最有用就怎么写——他们可能会说的台词、说话习惯、语气、边界。
 
-Good descriptions tend to include:
+好的描述通常包含：
 
-- A one-line identity (who they are)
-- Speech patterns (rhythm, vocabulary, what they avoid)
-- Representative phrases — example lines show the LLM the target tone
-  better than adjectives
-- What the character *wouldn't* do (they don't explain, they don't
-  apologize, they refuse to break character, etc.)
+- 一句话的身份（他是谁）
+- 说话习惯（节奏、用词、他们不会说什么）
+- 代表性台词——示例句比形容词更能告诉 LLM 目标语气
+- 这个角色*不会*做的事（他们不解释、不道歉、不出戏等）
 
-You can set a personality on any voice profile type — cloned or preset. The
-three modes work identically regardless of engine.
+任何类型的声音档案都可以设置人物设定——克隆的或预置的都一样。三种模式在所有引擎下的行为完全一致。
 
-## The two actions
+## 两个动作
 
-Each action is tuned for a specific job and the LLM temperature is adjusted
-to match.
+每个动作都针对特定用途做了调优，LLM 温度也会相应调整。
 
-### Compose
+### 撰写
 
-Generate a fresh utterance in the character's voice, with no seed text.
-Click the shuffle button to drop a line straight into the generate
-textarea; click again for a different take.
+不借助任何种子文本，直接生成一句符合角色的话。点击随机按钮即可把一句台词直接放进生成文本框；再点一次换一个版本。
 
-- **When to use:** prototyping, sampling a character's voice, brainstorming
-  a line without typing one first
-- **Temperature:** hot — variety is the point
-- **Typical output:** a short, punchy line that fits the character's
-  register
+- **适用场景：** 原型验证、试听角色声音、还没想好怎么敲就先来一句
+- **温度：** 高——多样性正是重点
+- **典型产出：** 简短有力、符合角色语域的一句话
 
-### Speak in character (rewrite)
+### 以人物设定朗读（改写）
 
-Flip the persona toggle and whatever you type (or dictate) gets rewritten in
-the character's voice before TTS — every idea preserved, only the phrasing
-changes. High-fidelity mode: the content doesn't change, only the voice does.
+打开入戏开关，你输入（或听写）的内容会在 TTS 之前被改写成角色的声音——每个意思都保留，只换说法。高保真模式：内容不变，只变声音。
 
-- **When to use:** turning a dictated memo into in-character speech; lifting
-  a plain-English script into a specific voice without editing by hand
-- **Temperature:** cold — faithfulness wins
-- **Typical output:** same ideas, same order, different phrasing and cadence
+- **适用场景：** 把听写好的备忘变成符合角色的朗读；把平实的英文稿提升为某种特定声音而无需手工打磨
+- **温度：** 低——忠实为先
+- **典型产出：** 同样的意思，同样的顺序，措辞和节奏不同
 
-## Speech-only framing
+## 只说人话的框架
 
-Both modes enforce **speech-only** output. The LLM is prompted to
-produce things a person would actually say out loud — no narration, no
-action tags (`*sighs*`, `[laughs]`), no meta-commentary, no markdown
-formatting, no stage directions.
+两种模式都强制**只输出可朗读的台词**。LLM 会被提示只产出真人真的会说出声的内容——不要旁白、不要动作标记（`*sighs*`、`[laughs]`）、不要自述性评论、不要 Markdown 格式、不要舞台指示。
 
-This is deliberate: the output is going straight into TTS, and anything that
-isn't speakable ends up either ignored or read literally. The speech-only
-framing also makes the output land cleanly inside dialogue, so you can drop
-a Respond result straight into a Story.
+这是有意为之：输出会直接进入 TTS，任何说不出口的内容最后只会被忽略或被逐字念出来。"只说人话"的框架还能让输出干净地嵌进对话，因此你可以把一次 Respond 的结果直接放进故事里。
 
-## The local LLM
+## 本地 LLM
 
-The bundled LLM is **Qwen3**, available in three sizes:
+内置的 LLM 是 **Qwen3**，提供三种规格：
 
-| Model | Download size | Best for |
+| 模型 | 下载体积 | 最适合 |
 |---|---|---|
-| Qwen3 0.6B | ~400 MB | Default. Very fast, good for casual use. |
-| Qwen3 1.7B | ~1.1 GB | Sweet spot for character personalities with specific phrasing. |
-| Qwen3 4B | ~2.5 GB | Full quality. Slowest. Useful for very particular tone. |
+| Qwen3 0.6B | 约 400 MB | 默认项。非常快，适合日常使用。 |
+| Qwen3 1.7B | 约 1.1 GB | 那些措辞有明确要求的人物设定的最佳平衡点。 |
+| Qwen3 4B | 约 2.5 GB | 质量最好，也最慢。适合极为挑剔的语气。 |
 
-The model runs through the same backend split 豆芽儿·聆章 already uses for TTS
-— **MLX** (4-bit community quants) on Apple Silicon, **PyTorch** (transformers
-`AutoModelForCausalLM`) everywhere else. Downloads go through the same cache
-and model-management UI as TTS models.
+模型走的是豆芽儿·聆章 TTS 已经在用的同一套后端拆分——Apple Silicon 上是 **MLX**（4-bit 社区量化版），其他平台是 **PyTorch**（transformers 的 `AutoModelForCausalLM`）。下载走的也是与 TTS 模型相同的缓存和模型管理界面。
 
-Pick a size in **Settings → Captures → Refinement → Refinement model** — the
-personality modes reuse it. If you switch models, both refinement and
-personality output pick up the change on the next call.
+在**设置 → 捕获 → 精修 → 精修模型**中挑选规格——人物设定模式会复用它。一旦换了模型，下一次调用时精修和人物设定的输出都会跟着变。
 
-## Using the controls
+## 使用这两个控件
 
-Both controls appear on the floating generate box when the selected profile
-has a personality set.
+当所选档案设置了人物设定时，这两个控件会出现在悬浮生成框里。
 
 <Steps>
-  <Step title="Compose — shuffle a line">
-    Click the shuffle button. The LLM runs and the result fills the generate
-    textarea. Edit if you want, then hit generate.
+  <Step title="撰写——随机来一句">
+    点击随机按钮。LLM 运行后，结果会填入生成文本框。想改就改，然后点生成。
   </Step>
-  <Step title="Speak in character — toggle persona rewrite">
-    Type (or dictate) what you want said. Flip the wand toggle on. Hit
-    generate — 豆芽儿·聆章 runs the text through the personality LLM first,
-    then TTS speaks the rewritten version. Leave the toggle off for plain
-    TTS.
+  <Step title="以人物设定朗读——打开入戏改写">
+    输入（或听写）你想说的话。打开魔棒开关。点生成——豆芽儿·聆章会先让文本过一遍人物设定 LLM，再由 TTS 朗读改写后的版本。不开这个开关就是普通的 TTS。
   </Step>
 </Steps>
 
-Compose always gives you something different on re-click. The persona
-toggle, on the other hand, is a mode — it applies to every generate call
-until you flip it back off.
+撰写每次重新点击都会给你不同的内容。而入戏开关是一个模式——在你把它关掉之前，它会作用于每一次生成调用。
 
-## Use cases
+## 使用场景
 
-- **Agents that speak in a voice you own.** Combine the persona toggle with
-  the built-in [MCP Server](/overview/mcp-server) so Claude Code, Cursor,
-  Cline, or any MCP-aware agent can talk back through a profile with a
-  personality. The agent calls `listenar_speak({ text, profile, personality:
-  true })` and 豆芽儿·聆章 rewrites the text in character before speaking.
-- **Interactive characters.** Games, narrative tools, accessibility
-  experiences. A character with a personality description plus a cloned
-  voice becomes a reusable prop.
-- **Accessibility.** People who can't speak in their original voice can
-  keep a personality description of how they used to sound and use the
-  rewrite toggle to turn typed input into in-character speech.
-- **Creative drafting.** Write a plain outline, flip the persona toggle,
-  generate line-by-line into the character's voice, drop the audio into a
-  Story.
+- **用你自己的声音说话的智能体。** 把入戏开关和内置的 [MCP 服务器](/overview/mcp-server)结合起来，让 Claude Code、Cursor、Cline 或任何支持 MCP 的智能体通过一个带人物设定的档案来回话。智能体调用 `listenar_speak({ text, profile, personality: true })`，豆芽儿·聆章会先入戏改写文本再朗读。
+- **互动角色。** 游戏、叙事工具、无障碍体验。一个既有人物设定描述、又有克隆声音的角色，就成了可反复使用的道具。
+- **无障碍。** 无法用自己原声说话的人，可以保留一份描述自己过去嗓音的人物设定，然后用改写开关把输入的文字变成符合角色的朗读。
+- **创意起草。** 先写一份朴素的大纲，打开入戏开关，逐句生成角色声音，再把音频放进故事里。
 
-## API surface
+## API 接口
 
-Personalities are accessible via REST:
+人物设定可以通过 REST 访问：
 
-| Method | Endpoint | Body |
+| 方法 | 端点 | 请求体 |
 |---|---|---|
-| `PUT` | `/profiles/{id}` | Include a `personality` field up to 2,000 chars to set it. |
-| `POST` | `/profiles/{id}/compose` | No body. Returns a fresh in-character utterance as text. |
-| `POST` | `/generate` | Include `personality: true` to run input text through the personality LLM before TTS. Same for `POST /speak`. |
+| `PUT` | `/profiles/{id}` | 带上不超过 2,000 字符的 `personality` 字段即可设置。 |
+| `POST` | `/profiles/{id}/compose` | 无请求体。返回一段新生成的角色台词（文本）。 |
+| `POST` | `/generate` | 带上 `personality: true`，即可在 TTS 前让输入文本先过一遍人物设定 LLM。`POST /speak` 同理。 |
 
-`POST /generate` with `personality: true` is the same primitive MCP's
-`listenar_speak` tool uses when you pass `personality: true`. Scripts and
-agents can use it directly.
+带 `personality: true` 的 `POST /generate`，与 MCP 的 `listenar_speak` 工具在传入 `personality: true` 时使用的是同一个原语。脚本和智能体可以直接调用它。
 
-## Limits and gotchas
+## 限制与注意事项
 
-- **The personality is a prompt, not a fine-tune.** The LLM will sometimes
-  drift out of character, especially on Compose at high temperature. Click
-  again for another take.
-- **Long personalities are not always better.** 2,000 chars is a ceiling,
-  not a goal. A sharp 300-char description with two example lines
-  typically outperforms a long one.
-- **Speech-only framing is enforced, but not bulletproof.** Very large
-  prompts or unusual inputs can sneak an action tag through. If you see
-  `[laughs]` in TTS output, it's usually a personality-field hint the
-  model anchored onto — remove it from the description.
-- **Rewrite is stricter than Respond.** If the output is changing your
-  meaning, you probably want Respond (or a wholesale Compose with context
-  in the input), not Rewrite.
+- **人物设定是一段提示词，不是微调。** LLM 偶尔会出戏，尤其在高温度下做撰写时。再点一次换个版本即可。
+- **人物设定写得越长并不越好。** 2,000 字符是上限，不是目标。一段干脆的 300 字符描述配两句示例，通常比长篇大论效果更好。
+- **"只说人话"的框架虽然强制执行，但并非万无一失。** 特别长的提示词或异常输入可能夹带一个动作标记。如果你在 TTS 输出里看到 `[laughs]`，那通常是模型锚定住了人物设定字段里的某个提示——把它从描述中删掉。
+- **改写比 Respond 更严格。** 如果输出改变了你的本意，你多半应该用 Respond（或者在输入里带上完整上下文，做一次彻底的撰写），而不是改写。
 
-## Next steps
+## 下一步
 
 <Cards>
-  <Card title="Dictation" href="/overview/dictation">
-    Dictate the input for Rewrite or Respond from anywhere on your machine.
+  <Card title="听写" href="/overview/dictation">
+    在机器任意位置听写出素材，供改写或 Respond 使用。
   </Card>
-  <Card title="Captures" href="/overview/captures">
-    Captures feed personalities naturally — dictate a memo, rewrite it in
-    a character voice, generate speech.
+  <Card title="捕获" href="/overview/captures">
+    捕获天然是人物设定的素材——听写一段备忘，改写成角色声音，再生成语音。
   </Card>
-  <Card title="Creating Voice Profiles" href="/overview/creating-voice-profiles">
-    Add a personality to an existing profile.
+  <Card title="创建声音档案" href="/overview/creating-voice-profiles">
+    为已有档案添加人物设定。
   </Card>
 </Cards>

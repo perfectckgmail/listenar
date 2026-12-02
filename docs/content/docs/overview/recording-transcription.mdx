@@ -1,106 +1,76 @@
 ---
-title: "Recording & Transcription"
-description: "A map of the three places you can record and transcribe audio in 豆芽儿·聆章 — dictation, captures, and voice-profile samples."
+title: "录音与转录"
+description: "一张地图：豆芽儿·聆章 中可以录音和转录音频的三个地方——听写、捕获和声音档案样本。"
 ---
 
-## Overview
+## 概述
 
-豆芽儿·聆章 records and transcribes audio in three different contexts, each
-feeding a different surface in the app. This page is a map; follow the links
-for the detail.
+豆芽儿·聆章在三种不同的场景下录音和转录音频，各自对应应用里的不同界面。本页是一张地图，细节请看链接。
 
-| Goal | Where | Docs |
+| 目标 | 位置 | 文档 |
 |---|---|---|
-| Speak and have your words land in another app | Global hotkey → Captures tab + auto-paste | [Dictation](/overview/dictation) |
-| Record a thought, a meeting, or a voice memo inside 豆芽儿·聆章 | Captures tab | [Captures](/overview/captures) |
-| Record a clip to clone a voice from | Voices tab → profile samples | [Creating Voice Profiles](/overview/creating-voice-profiles) |
+| 说话，并让文字落入另一个应用 | 全局快捷键 → 「捕获」标签页 + 自动粘贴 | [听写](/overview/dictation) |
+| 在豆芽儿·聆章内录下一段想法、一次会议或一条语音备忘 | 「捕获」标签页 | [捕获](/overview/captures) |
+| 录一段用来克隆声音的片段 | 「声音」标签页 → 档案样本 | [创建声音档案](/overview/creating-voice-profiles) |
 
-All three paths share the same STT backend — it's the surrounding workflow
-that differs.
+三条路径共用同一套 STT 后端——不同的是各自的工作流。
 
-## Dictation
+## 听写
 
-The 0.5.0 headline feature. Hold a chord anywhere on your machine, speak,
-release. The transcript lands in whatever text field you had focused,
-cleaned up by a local LLM if auto-refine is on. Captures accumulate in the
-Captures tab for later replay or re-transcription.
+0.5.0 的头号特性。在机器任意位置按住一个组合键、说话、松开。转录文本会落入你当时聚焦的输入框；如果开启了自动精修，还会被本地 LLM 清理一遍。捕获会不断累积到「捕获」标签页，之后可以回放或重新转录。
 
-Covered end-to-end in [Dictation](/overview/dictation).
+[听写](/overview/dictation)中有完整说明。
 
-## Captures tab
+## 「捕获」标签页
 
-When you don't need to paste into another app — you just want a clean
-transcript of some audio — the Captures tab is the home. Record in-app,
-drop in a file (`.wav`, `.mp3`, `.m4a`, `.webm`, `.opus`, `.flac`), or dig
-through dictations that already landed there. Every capture keeps its
-original audio, can be retranscribed with a different model, and can be
-played back through any voice profile you have.
+当你不需要粘贴到别的应用、只是想要一份干净的音频转录时，「捕获」标签页就是归宿。在应用内录音、拖入文件（`.wav`、`.mp3`、`.m4a`、`.webm`、`.opus`、`.flac`），或者翻看已经落在这里的听写记录。每条捕获都会保留原始音频，可以用不同模型重新转录，也可以用你的任意一个声音档案回放。
 
-Covered in [Captures](/overview/captures).
+详见[捕获](/overview/captures)。
 
-## Voice profile samples
+## 声音档案样本
 
-A separate flow, in the Voices tab. When you're creating a profile from an
-audio clip, the sample is what the cloning engine actually learns from —
-the `reference_text` on a sample must match the audio *verbatim*, which is
-why samples are a different data model from captures.
+另一条独立的流程，在「声音」标签页中。当你从一段音频创建档案时，真正供克隆引擎学习的其实是样本——样本上的 `reference_text` 必须与音频*逐字*一致，这也是样本与捕获采用不同数据模型的原因。
 
-You can promote a capture to a sample from the Captures tab's Send-to menu
-("Use as voice sample…"), which opens a reference-text confirm dialog so
-you can correct the last ~10% of transcript accuracy before saving.
+你可以在「捕获」标签页的「发送到」菜单中把一条捕获提升为样本（"用作声音样本……"），它会弹出一个参考文本确认对话框，让你在保存前修正转录最后约 10% 的误差。
 
-Covered in [Creating Voice Profiles](/overview/creating-voice-profiles).
+详见[创建声音档案](/overview/creating-voice-profiles)。
 
-## Transcription models
+## 转录模型
 
-All three paths share the same Whisper models. Pick a default in
-**Settings → Captures → Transcription**; override per capture if you need
-to.
+三条路径共用同一批 Whisper 模型。在**设置 → 捕获 → 转录**中选择默认模型；需要时也可以针对单条捕获临时覆盖。
 
-| Model | Size | When to pick it |
+| 模型 | 体积 | 何时选它 |
 |---|---|---|
-| Whisper Base | ~300 MB | Fast. Default. Good for clean speech. |
-| Whisper Small | ~500 MB | Better quality, still fast. |
-| Whisper Medium | ~1.5 GB | High quality. |
-| Whisper Large | ~3 GB | Best quality, slow on CPU. |
-| Whisper Turbo | ~1.5 GB | Large-tier quality, ~5× faster than Large. |
+| Whisper Base | 约 300 MB | 快。默认项。适合干净语音。 |
+| Whisper Small | 约 500 MB | 质量更好，依然很快。 |
+| Whisper Medium | 约 1.5 GB | 高质量。 |
+| Whisper Large | 约 3 GB | 质量最佳，CPU 上较慢。 |
+| Whisper Turbo | 约 1.5 GB | 大模型级别的质量，约比 Large 快 5 倍。 |
 
-On Apple Silicon the model runs through **MLX-Whisper** (~8× faster than
-PyTorch). Everywhere else it runs through PyTorch `transformers`. The
-backend picks the right one — you don't configure it.
+在 Apple Silicon 上模型通过 **MLX-Whisper** 运行（比 PyTorch 快约 8 倍）。其他平台则通过 PyTorch 的 `transformers` 运行。后端会自动挑选合适的那一个——你不需要配置。
 
 <Callout type="info">
-  For noisy clips, prefer **Turbo** or **Large**. Base can hallucinate on
-  hard inputs — most famously the "thanks for watching" loop. 豆芽儿·聆章
-  strips those loops deterministically before LLM refinement runs, so a
-  capture can be cleanly re-refined even if the raw transcript has them.
+  对于嘈杂片段，优先选 **Turbo** 或 **Large**。Base 在困难输入上可能产生幻觉——最有名的就是 "thanks for watching" 循环。豆芽儿·聆章会在 LLM 精修之前确定性地剥掉这些循环，因此即使原始转录里带有它们，捕获仍能被干净地再次精修。
 </Callout>
 
-## Language
+## 语言
 
-You can pass a language hint for short clips (under ~5 seconds) where
-Whisper's auto-detect is unreliable. Set a default language lock in
-**Settings → Captures → Transcription → Language**, or override per capture.
+对于较短（不足约 5 秒）且 Whisper 自动检测不可靠的片段，你可以传入语言提示。在**设置 → 捕获 → 转录 → 语言**中设置默认语言锁定，也可以针对单条捕获临时覆盖。
 
-## Transcription API
+## 转录 API
 
-Developer-level detail on the STT backend, model loading, preprocessing, and
-the `/transcribe` endpoint lives in the
-[Transcription developer guide](/developer/transcription). The Captures
-pipeline also exposes `/captures` as a higher-level endpoint that wraps
-STT + archival + optional refinement in one call — see
-[Captures](/overview/captures#api-surface).
+关于 STT 后端、模型加载、预处理以及 `/transcribe` 端点的开发者级细节，见[转录开发者指南](/developer/transcription)。「捕获」流水线还把 `/captures` 作为一个更高层的端点暴露出来，一次调用就能完成 STT + 归档 + 可选精修——见[捕获](/overview/captures#api-surface)。
 
-## Next steps
+## 下一步
 
 <Cards>
-  <Card title="Dictation" href="/overview/dictation">
-    Hold a chord anywhere on your machine, speak, release.
+  <Card title="听写" href="/overview/dictation">
+    在机器任意位置按住组合键、说话、松开。
   </Card>
-  <Card title="Captures" href="/overview/captures">
-    The paired audio + transcript archive.
+  <Card title="捕获" href="/overview/captures">
+    「音频 + 转录」配对归档。
   </Card>
-  <Card title="Creating Voice Profiles" href="/overview/creating-voice-profiles">
-    Record or upload samples for voice cloning.
+  <Card title="创建声音档案" href="/overview/creating-voice-profiles">
+    录制或上传用于声音克隆的样本。
   </Card>
 </Cards>

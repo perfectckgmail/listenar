@@ -1,208 +1,145 @@
 ---
-title: "Dictation"
-description: "Hold a key anywhere on your machine, speak, release — the transcript lands in whatever text field you had focused."
+title: "听写"
+description: "在机器任意位置按住一个快捷键、说话、松开——转录文本会出现在你当时聚焦的输入框里。"
 ---
 
-## Overview
+## 概述
 
-Dictation lets you turn speech into clean text anywhere on your computer. Hold
-a chord, talk, release — 豆芽儿·聆章 transcribes what you said with Whisper,
-optionally cleans it up with a local LLM, and pastes the result into the text
-field you had focused when you started.
+听写让你在电脑任何地方都能把语音变成干净的文本。按住一个组合键、说话、松开——豆芽儿·聆章 Whisper 转录你说的话，可以再用本地 LLM 做一次清理，然后把结果粘贴到你开始时聚焦的那个输入框里。
 
-Everything happens on your hardware. No cloud, no accounts, no audio leaving
-the machine.
+所有处理都在你自己的硬件上完成。没有云端，没有账号，音频不会离开本机。
 
 <Callout type="info">
-  Dictation was introduced in **0.5.0** alongside the Captures tab and the
-  per-profile personality modes. It's the "input" half of 豆芽儿·聆章's voice I/O
-  loop — cloning and TTS are still the "output" half.
+  听写是与捕获标签页、各档案的人物设定模式一同在 **0.5.0** 引入的。它是豆芽儿·聆章语音输入输出闭环的「输入」那一半——克隆和 TTS 仍属于「输出」那一半。
 </Callout>
 
-## The flow
+## 整个流程
 
 <Steps>
-  <Step title="Hold the chord">
-    Hold the push-to-talk chord anywhere on your machine. A small pill fades
-    in over your current app.
+  <Step title="按住组合键">
+    在机器任意位置按住「按住说话」组合键。一个小胶囊会淡入到你当前应用之上。
   </Step>
-  <Step title="Speak">
-    The pill shows `Recording` with a live waveform and an elapsed-time
-    counter. Speak naturally — you don't have to wait for anything.
+  <Step title="说话">
+    胶囊上会显示 `Recording`（录制中），并带有实时波形和已用时长的计时。自然地说话就好——不用等任何东西。
   </Step>
-  <Step title="Release">
-    On release, the pill flips to `Transcribing`, then `Refining` if
-    auto-refine is on, then disappears.
+  <Step title="松开">
+    松开后，胶囊会切换到 `Transcribing`（转录中）；如果开启了自动精修，还会接着显示 `Refining`（精修中），然后消失。
   </Step>
-  <Step title="Text lands in your app">
-    If auto-paste is enabled and 豆芽儿·聆章 has Accessibility permission, the
-    transcript pastes into the text field you had focused when you started
-    talking — not wherever focus drifted while you were speaking.
+  <Step title="文本落入你的应用">
+    如果开启了自动粘贴，且豆芽儿·聆章已获得「辅助功能」权限，转录文本会粘贴到你开始说话时聚焦的那个输入框里——而不是你说话期间焦点飘到的地方。
   </Step>
 </Steps>
 
-Either way, every capture also appears in the **Captures tab** with the
-original audio and the transcript paired together. See
-[Captures](/overview/captures) for what you can do with them after the fact.
+无论走哪条路，每次捕获也会出现在**「捕获」标签页**里，原始音频和转录文本配对存放。之后能怎么用它们，见[捕获](/overview/captures)。
 
-## Push-to-talk and toggle modes
+## 按住说话与切换说话模式
 
-豆芽儿·聆章 ships two chord behaviors out of the box:
+豆芽儿·聆章开箱提供两种组合键行为：
 
-| Mode | Default (macOS) | Default (Windows) | Behavior |
+| 模式 | 默认值（macOS） | 默认值（Windows） | 行为 |
 |---|---|---|---|
-| **Push-to-talk** | Right `⌘` + Right `⌥` | Right `Ctrl` + Right `Shift` | Recording stops when you release the chord. |
-| **Toggle-to-talk** | Push-to-talk + `Space` | Push-to-talk + `Space` | Recording keeps going until you tap the chord again. |
+| **按住说话** | 右 `⌘` + 右 `⌥` | 右 `Ctrl` + 右 `Shift` | 松开组合键即停止录制。 |
+| **切换说话** | 按住说话 + `Space` | 按住说话 + `Space` | 录制会一直持续，直到你再次按下组合键。 |
 
-**Holding PTT and tapping `Space` mid-hold upgrades a hold into a toggled
-session** without a gap in the audio. This is the single most useful detail of
-the chord system — short bursts feel fast, long-form narration feels
-hands-free, and there's no decision up front about which mode you wanted.
+**按住 PTT 的过程中轻点 `Space`，会把这次按住升级为一次切换会话**，中间不会有音频断档。这是整套组合键系统里最实用的一点——短句录入手感很快，长篇旁白又完全免提，你事先根本不需要决定用哪种模式。
 
-## The on-screen pill
+## 屏幕上的胶囊
 
-While you're dictating, a floating pill appears over the current app. It walks
-through the states of the capture cycle and shows live signals for each:
+听写时，一个悬浮胶囊会浮在当前应用上方。它会依次展示捕获周期的各个状态，并实时反馈信号：
 
-| State | What it shows |
+| 状态 | 显示内容 |
 |---|---|
-| `Recording` | Live waveform + elapsed time. |
-| `Transcribing` | Thinking waveform while Whisper runs. |
-| `Refining` | Same thinking waveform while the LLM cleans up the transcript (only if auto-refine is on). |
-| Error | Red tint. Click the pill to copy the error to your clipboard. Auto-dismisses. |
+| `Recording`（录制中） | 实时波形 + 已用时长。 |
+| `Transcribing`（转录中） | Whisper 运行时的思考波形。 |
+| `Refining`（精修中） | LLM 清理转录时的同样的思考波形（仅在开启自动精修时出现）。 |
+| 错误 | 红色提示。点击胶囊可把错误复制到剪贴板。会自动消失。 |
 
-The pill is transparent, always-on-top, and pre-created hidden at app start —
-so it appears instantly when you hit the chord, with no window flash.
+胶囊是透明的、始终置顶的，并且在应用启动时就预先创建好但处于隐藏状态——所以你按下组合键时它会立刻出现，不会看到窗口闪烁。
 
-## Customizing the chord
+## 自定义组合键
 
-Open **Settings → Captures → Dictation** to change either chord.
+打开**设置 → 捕获 → 听写**，可以修改其中任意一个组合键。
 
-- **Left vs right modifier badges.** When you hold keys into the chord
-  picker, 豆芽儿·聆章 records whether each modifier is the left or right variant.
-  That means you can bind to just the right `⌥` while leaving the left `⌥`
-  alone — useful if you want dictation on one hand and keep your
-  other-hand shortcuts intact.
-- **Chord defaults are picked to stay out of your way.** On macOS, the
-  defaults deliberately avoid left-hand `Cmd+Option` chords so
-  `Cmd+Option+I` (devtools), `Cmd+Option+Esc` (force quit), and
-  `Cmd+Option+Space` (Spotlight) all remain yours. On Windows, the defaults
-  route around AltGr collisions on German / French / Spanish layouts where
-  `Ctrl+Alt` synthesizes AltGr.
-- **Live reload.** Changing a chord in Settings takes effect immediately —
-  no restart, no tab reload.
+- **区分左右修饰键的徽章。** 当你把按键按进组合键选择器时，豆芽儿·聆章会记录每个修饰键用的是左侧还是右侧变体。这意味着你可以只绑定右 `⌥`，而把左 `⌥` 留着不动——如果你想单手听写、同时保留另一只手的快捷键，这很方便。
+- **默认组合键特意避开了你的常用操作。** 在 macOS 上，默认值刻意避开了左手 `Cmd+Option` 组合，因此 `Cmd+Option+I`（开发者工具）、`Cmd+Option+Esc`（强制退出）和 `Cmd+Option+Space`（Spotlight）都仍然归你所有。在 Windows 上，默认值会绕开德语 / 法语 / 西班牙语键盘布局上的 AltGr 冲突，因为在这些布局中 `Ctrl+Alt` 会合成出 AltGr。
+- **即时生效。** 在设置中修改组合键会立刻生效——不用重启，也不用刷新页面。
 
-## Auto-paste into the focused app
+## 自动粘贴到聚焦的应用
 
-Once transcription finishes, 豆芽儿·聆章 can synthesize a native paste into
-whatever text field had focus when you started the chord. Your clipboard is
-saved before and restored after, so nothing you had copied goes missing.
+转录完成后，豆芽儿·聆章可以在你按下组合键时聚焦的那个输入框中合成一次原生的粘贴操作。你的剪贴板会在粘贴前保存、粘贴后恢复，所以你之前复制的内容不会丢失。
 
-| Platform | Mechanism |
+| 平台 | 机制 |
 |---|---|
-| macOS | `CGEventPost` at the HID tap with a full `⌘V` key sequence, preceded by reactivating the original app via `NSRunningApplication`. |
-| Windows | `SendInput` with correct scan codes, plus a `SetForegroundWindow` + `AttachThreadInput` handshake to defeat foreground-lock when pasting into a window that wasn't frontmost at chord-start. |
+| macOS | 在 HID tap 处用 `CGEventPost` 发送完整的 `⌘V` 按键序列，此前先通过 `NSRunningApplication` 重新激活原应用。 |
+| Windows | 用 `SendInput` 发送正确的扫描码，并通过 `SetForegroundWindow` + `AttachThreadInput` 握手来绕过前台锁定，从而能粘贴到按下组合键时并不处于前台的那个窗口。 |
 
-**Focus is snapshotted at chord-start.** The paste targets the original field
-even if focus drifts during transcribe / refine — that's the "pastes where you
-were talking *from*, not where you're looking *now*" behavior.
+**焦点是在按下组合键时快照下来的。** 即使转录 / 精修过程中焦点发生漂移，粘贴的目标仍是原来那个输入框——这就是「粘贴到你刚才说话时*所在的地方*，而不是你此刻*正在看的地方*」的行为。
 
 <Callout type="info">
-  Auto-paste is optional. If Accessibility permission isn't granted (macOS),
-  or you prefer to keep synthetic input off, dictation still runs — transcripts
-  land in the Captures tab and you can copy them manually. The setting lives
-  inline next to the Accessibility prompt in Settings → Captures → Dictation,
-  not as a global banner.
+  自动粘贴是可选的。如果没拿到「辅助功能」权限（macOS），或者你不想开合成输入，听写依然可用——转录文本会留在「捕获」标签页里，你可以手动复制。对应的开关就放在设置 → 捕获 → 听写中「辅助功能」提示旁边，而不是一个全局横幅。
 </Callout>
 
-## Refinement
+## 精修
 
-If auto-refine is on, a local LLM cleans up the raw Whisper transcript
-before it's pasted. The goal is to remove verbal clutter without rewriting
-what you actually said.
+如果开启了自动精修，本地 LLM 会在粘贴前清理原始的 Whisper 转录。目标是去掉口头禅，同时不改动你真正表达的意思。
 
-What refinement typically fixes:
+精修通常能修复：
 
-- Filler words (`um`, `uh`, `like` used as pauses, `you know`)
-- Self-corrections — the LLM keeps the final version and drops earlier
-  attempts (`could you uh run the migration real quick, and then, yeah,
-  check the logs` → `Could you run the migration, then check the logs?`)
-- Basic punctuation and capitalization
-- Whisper loop hallucinations — 豆芽儿·聆章 strips repeated tokens (six or
-  more identical tokens in a row, case-insensitive) *before* the LLM
-  sees the transcript, so a small refinement model can't echo them back
+- 填充词（`um`、`uh`、当作停顿用的 `like`、`you know`）
+- 自我纠正——LLM 保留最终版本，丢弃较早的尝试（`could you uh run the migration real quick, and then, yeah, check the logs` → `Could you run the migration, then check the logs?`）
+- 基本标点和大小写
+- Whisper 循环幻觉——豆芽儿·聆章会在 LLM 看到转录*之前*就剥掉重复的 token（连续六个或以上完全相同的 token，不区分大小写），这样小型的精修模型就不会把它们复读回来
 
-What refinement deliberately preserves:
+精修刻意保留的部分：
 
-- Technical terms and code identifiers (`npm install`, `handleSubmit`)
-- Legitimate repetition (`no, no, no, no, no` has fewer than six identical
-  tokens, so it survives)
-- Your intent — refinement is cleanup, not rewriting
+- 技术术语和代码标识符（`npm install`、`handleSubmit`）
+- 合理的重复（`no, no, no, no, no` 的相同 token 不到六个，所以会被保留）
+- 你的原意——精修是清理，不是重写
 
-Flags are snapshotted per capture, so you can re-refine the same raw
-transcript later with different flags without losing the original. The
-refinement model picker (**Settings → Captures → Refinement**) offers three
-bundled Qwen3 sizes:
+各类开关会在每次捕获时做快照，因此你之后可以用不同的开关对同一段原始转录再次精修，而不会丢失原文。精修模型选择器（**设置 → 捕获 → 精修**）提供三种内置的 Qwen3 规格：
 
-| Model | Size | Best for |
+| 模型 | 体积 | 最适合 |
 |---|---|---|
-| Qwen3 0.6B | ~400 MB | Default. Very fast, good for casual dictation. |
-| Qwen3 1.7B | ~1.1 GB | Sweet spot when transcripts contain code identifiers. |
-| Qwen3 4B | ~2.5 GB | Full quality, slowest. |
+| Qwen3 0.6B | 约 400 MB | 默认项。非常快，适合随手听写。 |
+| Qwen3 1.7B | 约 1.1 GB | 转录中含代码标识符时的最佳平衡点。 |
+| Qwen3 4B | 约 2.5 GB | 质量最好，也最慢。 |
 
-This is the same local LLM used by the per-profile personality modes — one
-LLM in the app, not two. See [Voice Personalities](/overview/voice-personalities).
+这与各档案人物设定模式用的是同一个本地 LLM——应用里只有一个 LLM，不是两个。详见[人物设定](/overview/voice-personalities)。
 
-## Platform notes
+## 平台说明
 
 ### macOS
 
-- **Accessibility permission** is required for auto-paste. The prompt lives
-  inline next to the toggle in **Settings → Captures → Dictation**, with a
-  deep link to **System Settings → Privacy & Security → Accessibility**.
-- **TSM crash mitigation.** The global hotkey listener runs on a background
-  thread with `set_is_main_thread(false)` to sidestep a known
-  macOS 14+ crash in the `rdev` library. If you hit an unexpected dictation
-  failure on macOS, check the logs for TSM-related messages.
+- 自动粘贴需要**「辅助功能」权限**。该提示就放在**设置 → 捕获 → 听写**中开关旁边，并提供跳转到**系统设置 → 隐私与安全性 → 辅助功能**的深链。
+- **规避 TSM 崩溃。** 全局快捷键监听运行在后台线程上，并调用 `set_is_main_thread(false)`，以绕开 `rdev` 库在 macOS 14+ 上的一个已知崩溃。如果你在 macOS 上遇到意外的功能失败，请检查日志中是否有 TSM 相关信息。
 
 ### Windows
 
-- **UAC / UIPI caveat.** Synthetic paste into an *elevated* window from a
-  non-elevated 豆芽儿·聆章 is blocked by Windows itself. Run 豆芽儿·聆章 elevated
-  if you regularly dictate into elevated apps (e.g. an elevated terminal or
-  Task Manager).
-- **Right-hand default chord** (`Ctrl+Shift`) avoids AltGr collisions on
-  keyboard layouts where `Ctrl+Alt` is the compose key (German, French,
-  Spanish, some others).
+- **UAC / UIPI 注意事项。** 从非提权的豆芽儿·聆章向*提权*窗口合成粘贴会被 Windows 本身拦截。如果你经常要往提权应用里听写（例如提权的终端或任务管理器），请以提权方式运行豆芽儿·聆章。
+- **右手默认组合键**（`Ctrl+Shift`）可以避开那些把 `Ctrl+Alt` 用作组合键的键盘布局（德语、法语、西班牙语等）上的 AltGr 冲突。
 
 ### Linux
 
-- **Not yet in this release.** The Rust shim ships the macOS and Windows
-  paths in 0.5.0. Linux `uinput` / AT-SPI support and the Wayland paste
-  story are tracked in `docs/plans/VOICE_IO.md`.
+- **本次发布暂不支持。** Rust 垫片在 0.5.0 中只提供了 macOS 和 Windows 两条路径。Linux 的 `uinput` / AT-SPI 支持以及 Wayland 粘贴方案记录在 `docs/plans/VOICE_IO.md` 中。
 
-## When auto-paste skips itself
+## 自动粘贴会跳过的情况
 
-A few cases where 豆芽儿·聆章 deliberately does *not* synthesize a paste:
+以下几种情况，豆芽儿·聆章会刻意*不*执行合成粘贴：
 
-- **Focus was inside 豆芽儿·聆章** when the chord started. The transcript goes
-  to the Captures tab so a dictation-into-Listenar round-trip doesn't
-  accidentally paste into the generate box.
-- **No text focus detected.** The transcript still lands in the Captures
-  tab; copy it from there with one click.
-- **Accessibility permission not granted** on macOS. Same — Captures tab
-  only.
+- 按下组合键时**焦点在豆芽儿·聆章内部**。转录文本会进入「捕获」标签页，避免「听写到 Listenar」这条往返链路意外把内容粘进生成输入框。
+- **没有检测到文本焦点**。转录文本仍会进入「捕获」标签页，在那里一键即可复制。
+- macOS 上**未授予「辅助功能」权限**。同理——只进「捕获」标签页。
 
-## Next steps
+## 下一步
 
 <Cards>
-  <Card title="Captures" href="/overview/captures">
-    The paired audio + transcript archive every dictation lands in.
+  <Card title="捕获" href="/overview/captures">
+    每次听写都会落入的「音频 + 转录」配对归档。
   </Card>
-  <Card title="Voice Personalities" href="/overview/voice-personalities">
-    The same local LLM powers per-profile compose and persona rewrite.
+  <Card title="人物设定" href="/overview/voice-personalities">
+    同一个本地 LLM 同时驱动各档案的撰写和入戏改写。
   </Card>
-  <Card title="Transcription" href="/developer/transcription">
-    Developer-level details on Whisper, Whisper Turbo, and the STT backend.
+  <Card title="转录" href="/developer/transcription">
+    关于 Whisper、Whisper Turbo 和 STT 后端的开发者级细节。
   </Card>
 </Cards>

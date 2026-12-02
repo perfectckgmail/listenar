@@ -1,288 +1,288 @@
 ---
-title: "Creating Voice Profiles"
-description: "How to create voice profiles, both cloning-based and preset-based"
+title: "创建声音档案"
+description: "如何创建声音档案——克隆式和预置式两种"
 ---
 
-## Overview
+## 概述
 
-A **voice profile** is a saved voice you can reuse across generations, stories, and the API. As of 0.4, 豆芽儿·聆章 profiles come in two flavors that map to two different ways of getting a voice:
+**声音档案**是一个保存下来的声音，你可以在生成、故事和 API 中反复使用。自 0.4 起，豆芽儿·聆章的档案分为两种，对应两种获得声音的方式：
 
-| Profile type   | What it stores                                       | Use when…                                                |
+| 档案类型   | 保存了什么                                       | 适用场景                                                |
 | -------------- | ---------------------------------------------------- | -------------------------------------------------------- |
-| **Cloned**     | One or more reference audio samples + a voice embedding | You want to replicate a specific person's voice          |
-| **Preset**     | A reference to a pre-built voice in a specific engine | You want a curated, production-ready voice with no audio prep |
+| **克隆**     | 一份或多份参考音频样本 + 一个声音嵌入 | 你想复现某个特定人物的声音          |
+| **预置**     | 对某个引擎中预建声音的引用 | 你想要一个精选的、开箱即用的声音，且无需准备音频 |
 
-Both types live in the same Profiles tab and behave the same way at generation time — pick the type that matches your goal and follow the workflow below.
+两种类型都放在同一个档案列表里，生成时的行为也完全一样——按你的目标选择类型，然后照着下面的流程走。
 
 <Callout type="info">
-  Not sure which to use? Cloning gives you a *specific* voice but needs clean audio. Preset gives you *good* voices instantly but you don't get to choose who they sound like.
+  不确定该用哪种？克隆能给你*特定*的声音，但需要干净的音频；预置能立刻给你*好*的声音，但你没法决定它像谁。
 </Callout>
 
-## Workflow A — Cloned Profiles
+## 流程 A——克隆档案
 
-Use this when you want to replicate a specific person's voice from a recording.
+当你想从录音中复现某个特定人物的声音时，用这条流程。
 
 <Steps>
-  <Step title="Prepare Audio">
-    10-30 seconds of clear speech, minimal background noise. See [Voice Cloning](/overview/voice-cloning) for the engine catalog.
+  <Step title="准备音频">
+    10-30 秒清晰语音，背景噪音尽量少。引擎目录见[声音克隆](/overview/voice-cloning)。
   </Step>
-  <Step title="Create Profile">
-    **Profiles** → **+ New Profile** → choose a cloning engine (Qwen3-TTS, Chatterbox Multilingual, Chatterbox Turbo, LuxTTS, or TADA)
+  <Step title="创建档案">
+    **「声音档案」** → **「+ 新建档案」** → 选择一个克隆引擎（Qwen3-TTS、Chatterbox Multilingual、Chatterbox Turbo、LuxTTS 或 TADA）
   </Step>
-  <Step title="Upload or Record Sample">
-    Drag in an audio file, or record directly with the in-app recorder
+  <Step title="上传或录制样本">
+    拖入一个音频文件，或直接用应用内录音器录制
   </Step>
-  <Step title="Generate to Test">
-    Use the profile to generate a test phrase. If quality is poor, add more samples
+  <Step title="生成一段测试">
+    用这个档案生成一句测试语。如果质量不佳，就多加几个样本
   </Step>
 </Steps>
 
-### Audio Requirements (Cloning Only)
+### 音频要求（仅克隆）
 
 <Cards>
-  <Card title="Duration">
-    **10-30 seconds**
+  <Card title="时长">
+    **10-30 秒**
 
-    Too short: Poor quality
-    Too long: Unnecessary
+    太短：质量差
+    太长：没必要
   </Card>
-  <Card title="Clarity">
-    **Clear speech**
+  <Card title="清晰度">
+    **吐字清晰**
 
-    No background noise
-    No music or overlapping voices
+    没有背景噪音
+    没有音乐或重叠的人声
   </Card>
-  <Card title="Quality">
-    **High fidelity**
+  <Card title="质量">
+    **高保真**
 
-    44.1 kHz or 48 kHz sample rate
-    Minimal compression
+    44.1 kHz 或 48 kHz 采样率
+    压缩尽量少
   </Card>
-  <Card title="Content">
-    **Natural speech**
+  <Card title="内容">
+    **自然语音**
 
-    Conversational tone
-    Complete sentences
+    对话式语气
+    完整的句子
   </Card>
 </Cards>
 
-### File Formats
+### 文件格式
 
-Supported formats:
-- **WAV** (recommended) — Lossless quality
-- **MP3** — Acceptable, minimal compression
-- **M4A** — Acceptable
-- **FLAC** — Lossless alternative
+支持的格式：
+- **WAV**（推荐）——无损音质
+- **MP3**——可用，压缩较少
+- **M4A**——可用
+- **FLAC**——无损的另一种选择
 
 <Callout type="info">
-  Use WAV for best results. Avoid heavily compressed formats.
+  想取得最佳效果请用 WAV。避免高压缩比的格式。
 </Callout>
 
-### Recording Tips
+### 录音建议
 
 <AccordionGroup>
-  <Accordion title="Quiet Space">
-    - Record in a quiet room
-    - Turn off fans, AC, appliances
-    - Close windows to reduce outside noise
-    - Use soft furnishings to reduce echo
+  <Accordion title="安静的环境">
+    - 在安静的房间录音
+    - 关掉风扇、空调、电器
+    - 关上窗户以减少室外噪音
+    - 用软装减少回声
   </Accordion>
 
-  <Accordion title="Microphone Placement">
-    - 6-12 inches from mouth
-    - Slight angle to reduce plosives (p, b, t)
-    - Use a pop filter if available
-    - Maintain consistent distance
+  <Accordion title="麦克风位置">
+    - 距嘴 6-12 英寸
+    - 略微偏转以减少爆破音（p、b、t）
+    - 有防喷罩的话建议使用
+    - 保持距离一致
   </Accordion>
 
-  <Accordion title="Recording Settings">
-    - 44.1 kHz or 48 kHz sample rate
-    - 16-bit or 24-bit depth
-    - Mono is fine (stereo will be converted)
-    - Avoid automatic gain control
+  <Accordion title="录音设置">
+    - 44.1 kHz 或 48 kHz 采样率
+    - 16 位或 24 位深度
+    - 单声道即可（立体声会被转换）
+    - 避免自动增益控制
   </Accordion>
 </AccordionGroup>
 
-### Speaking Style
+### 说话风格
 
-- **Natural pace** — Don't rush or speak too slowly
-- **Clear articulation** — Pronounce words clearly
-- **Consistent volume** — Maintain steady loudness
-- **Normal tone** — Speak as you normally would
-- **Complete sentences** — Avoid fragments or "ums"
+- **自然的语速**——不要赶，也不要太慢
+- **吐字清楚**——把词念清楚
+- **音量稳定**——保持恒定的响度
+- **正常语气**——像平时那样说话
+- **完整句子**——避免残句和"嗯、呃"之类的停顿词
 
-### Multiple Samples
+### 多个样本
 
-Adding multiple samples can significantly improve quality:
+加入多个样本可以显著提升质量：
 
 <Cards>
-  <Card title="Robustness">
-    Model learns a more complete representation
+  <Card title="稳健性">
+    模型学到更完整的表征
   </Card>
-  <Card title="Versatility">
-    Handles different speaking styles better
+  <Card title="适应性">
+    更好地应对不同的说话风格
   </Card>
-  <Card title="Quality">
-    Reduces artifacts and improves naturalness
+  <Card title="质量">
+    减少杂音，让结果更自然
   </Card>
-  <Card title="Consistency">
-    More reliable across different texts
+  <Card title="一致性">
+    在不同文本上表现更稳定
   </Card>
 </Cards>
 
-Consider adding samples with:
+可以考虑加入具备以下差异的样本：
 
-1. **Different tones** — casual, formal, excited, calm
-2. **Different content** — narratives, questions, statements
-3. **Different recording conditions** — studio quality, room acoustics
+1. **不同语气**——随意、正式、兴奋、平静
+2. **不同内容**——叙述、提问、陈述
+3. **不同录音条件**——录音棚级别、房间声学
 
 <Callout type="warn">
-  All samples should be from the **same speaker**. Mixing voices will produce poor results.
+  所有样本都应来自**同一位说话人**。混用不同声音会得到糟糕的结果。
 </Callout>
 
-### Processing Existing Audio
+### 处理已有音频
 
-If you have existing audio (podcasts, videos, etc.):
+如果你手头已有音频（播客、视频等）：
 
 <Steps>
-  <Step title="Find Clean Speech">
-    Look for segments with just the target speaker, no background music, minimal noise
+  <Step title="找出干净的语音">
+    挑选只有目标说话人、没有背景音乐、噪音极少的片段
   </Step>
-  <Step title="Use Audio Editor">
-    Tools like Audacity or Adobe Audition: cut clean 10-30s segments, remove silence at start/end, normalize volume
+  <Step title="使用音频编辑器">
+    Audacity 或 Adobe Audition 之类的工具：剪出干净的 10-30 秒片段，去掉首尾静音，统一音量
   </Step>
-  <Step title="Export as WAV">
-    Save as high-quality WAV file
+  <Step title="导出为 WAV">
+    保存为高质量 WAV 文件
   </Step>
 </Steps>
 
-For light background noise, use Audacity's noise reduction (gentle settings — over-processing introduces artifacts).
+只有轻微背景噪音时，可以用 Audacity 的降噪功能（参数要温和——过度处理会引入杂音）。
 
-### Testing & Iteration
+### 测试与迭代
 
-After creating a cloned profile:
+创建好克隆档案后：
 
 <Steps>
-  <Step title="Generate Test">
-    Try a simple phrase: `"Hello, this is a test of my voice profile."`
+  <Step title="生成测试">
+    试一句简单的话：`"Hello, this is a test of my voice profile."`
   </Step>
-  <Step title="Evaluate Quality">
-    Listen for natural tone, clear pronunciation, proper prosody, lack of artifacts
+  <Step title="评估质量">
+    听一下语气是否自然、发音是否清楚、韵律是否得当、有没有杂音
   </Step>
-  <Step title="Iterate">
-    If quality is poor: add more samples, try different source audio, check sample quality
+  <Step title="迭代">
+    如果质量不佳：多加样本、换一段源音频、检查样本质量
   </Step>
 </Steps>
 
-#### Common Issues
+#### 常见问题
 
 <AccordionGroup>
-  <Accordion title="Robotic Voice">
-    **Cause**: Poor quality samples or too short
+  <Accordion title="声音像机器人">
+    **原因**：样本质量差或太短
 
-    **Fix**: Use longer, higher-quality samples
+    **修复方式**：换用更长、质量更高的样本
   </Accordion>
 
-  <Accordion title="Wrong Tone">
-    **Cause**: Sample tone doesn't match desired output
+  <Accordion title="语气不对">
+    **原因**：样本的语气与期望输出不一致
 
-    **Fix**: Record samples in the style you want to generate
+    **修复方式**：按你想要的风格重新录制样本
   </Accordion>
 
-  <Accordion title="Artifacts/Glitches">
-    **Cause**: Background noise or audio issues in samples
+  <Accordion title="杂音/爆音">
+    **原因**：样本中有背景噪音或音频本身有问题
 
-    **Fix**: Clean up samples or re-record in quieter environment
+    **修复方式**：清理样本，或换到更安静的环境重录
   </Accordion>
 </AccordionGroup>
 
-## Workflow B — Preset Profiles
+## 流程 B——预置档案
 
-Use this when you want a ready-made voice without recording anything. Available engines: **Kokoro 82M** (50 voices) and **Qwen CustomVoice** (9 voices). See [Preset Voices](/overview/preset-voices) for the full catalog.
+当你想用现成的声音而不录任何东西时，用这条流程。可用引擎：**Kokoro 82M**（50 个声音）和 **Qwen CustomVoice**（9 个声音）。完整目录见[预置声音](/overview/preset-voices)。
 
 <Steps>
-  <Step title="Create Profile">
-    **Profiles** → **+ New Profile** → choose **Kokoro** or **Qwen CustomVoice** as the engine
+  <Step title="创建档案">
+    **「声音档案」** → **「+ 新建档案」** → 选择 **Kokoro** 或 **Qwen CustomVoice** 作为引擎
   </Step>
-  <Step title="Pick a Voice">
-    The engine's voice catalog appears. Click any voice to preview it
+  <Step title="挑选一个声音">
+    引擎的声音目录会显示出来。点击任意声音即可试听
   </Step>
-  <Step title="Name and Save">
-    Give the profile a name. No audio sample required
+  <Step title="命名并保存">
+    给档案起个名字。无需音频样本
   </Step>
-  <Step title="Generate">
-    The profile is ready immediately — use it in the floating generate box or Generate page
+  <Step title="生成">
+    档案立即可用——在悬浮生成框或「生成」页面中使用它
   </Step>
 </Steps>
 
 <Callout type="info">
-  Preset profiles are **locked to their source engine**. Switching to a different engine in the floating generate box greys out the profile, since the voice only exists in that engine. Clicking a greyed profile auto-switches the engine back.
+  预置档案**与来源引擎绑定**。在悬浮生成框中切换到其他引擎时，该档案会被置灰，因为这个声音只存在于那个引擎中。点击灰色的档案会自动把引擎切回去。
 </Callout>
 
-### Qwen CustomVoice + Instruct
+### Qwen CustomVoice + 朗读指示
 
-Preset voices in Qwen CustomVoice support **delivery instructions** — natural-language style control over tone, pace, and emotion. The floating generate box shows a slider icon next to the generate button when a Qwen CustomVoice profile is selected; click it to reveal the instruct textarea.
+Qwen CustomVoice 的预置声音支持**朗读指示**——用自然语言控制语气、节奏和情感。选中 Qwen CustomVoice 档案时，悬浮生成框会在生成按钮旁显示一个滑块图标；点击它即可展开指示文本框。
 
-See [Preset Voices → Using Instruct Mode](/overview/preset-voices#using-instruct-mode) for examples.
+示例见[预置声音 → 使用朗读指示模式](/overview/preset-voices#using-instruct-mode)。
 
-## Advanced Tips
+## 进阶技巧
 
-### Celebrity / Character Voices (Cloning)
+### 名人或角色声音（克隆）
 
-For cloning public figures or characters:
+克隆公众人物或角色时：
 
-1. **Legal considerations** — Ensure you have rights or it's clearly fair use
-2. **Source quality** — Find high-quality interview audio or clean clips
-3. **Consistency** — Use clips where they speak similarly
-4. **Multiple samples** — Very important for recognizable voices
+1. **法律考量**——确认你拥有相关权利，或明确属于合理使用
+2. **源质量**——寻找高质量的访谈音频或干净的片段
+3. **一致性**——选他们说话方式相近的片段
+4. **多个样本**——对于有辨识度的声音，这一点非常重要
 
-### Accent & Dialect (Cloning)
+### 口音与方言（克隆）
 
-Cloning models preserve accent and dialect:
+克隆模型会保留口音和方言：
 
-- British English samples generate British English output
-- Southern accent samples produce Southern accent output
-- Regional pronunciations are maintained
+- 英式英语样本会生成英式英语的输出
+- 南方口音样本会生成带南方口音的输出
+- 地域性发音会被保留
 
-### Emotion Transfer (Cloning)
+### 情感迁移（克隆）
 
-The emotional tone of samples affects generation:
+样本的情感色彩会影响生成结果：
 
-- Energetic samples → energetic output
-- Calm samples → calm output
-- Mix samples for a more versatile profile
+- 精力充沛的样本 → 精力充沛的输出
+- 平静的样本 → 平静的输出
+- 混合不同样本可以打造更多变的档案
 
-For Qwen CustomVoice presets, use the **instruct** field instead of relying on sample emotion — that's exactly what it controls.
+对于 Qwen CustomVoice 的预置声音，请使用**朗读指示**字段而不是依赖样本的情感——那正是它所控制的。
 
-## Managing Profiles
+## 管理档案
 
-### Organization
+### 整理
 
-- **Descriptive names** — "John Smith - Professional Narrator"
-- **Add descriptions** — Note recording conditions, use cases, or which preset voice
-- **Language tags** — Mark the primary language
-- **Archive unused** — Keep profile list manageable
+- **起有辨识度的名字**——"John Smith - Professional Narrator"
+- **写上描述**——记录录音条件、用途，或用的是哪个预置声音
+- **语言标签**——标出主要语言
+- **归档不用的**——让档案列表保持清爽
 
-### Export / Import
+### 导出 / 导入
 
-- **Export** profiles to share or backup
-- **Import** from colleagues or teammates
-- **Cloned profiles** export with their voice embeddings (not the original audio)
-- **Preset profiles** export as engine + voice ID metadata only — the importer must have that engine's model installed
+- **导出**档案以便分享或备份
+- 从同事或队友那里**导入**
+- **克隆档案**导出时会带上声音嵌入（不含原始音频）
+- **预置档案**只导出为引擎 + 声音 ID 的元数据——导入方必须已安装该引擎的模型
 
-## Next Steps
+## 下一步
 
 <Cards>
-  <Card title="Voice Cloning" href="/overview/voice-cloning">
-    Engine catalog and best practices for cloning
+  <Card title="声音克隆" href="/overview/voice-cloning">
+    克隆引擎目录与最佳实践
   </Card>
-  <Card title="Preset Voices" href="/overview/preset-voices">
-    Full catalog of Kokoro and Qwen CustomVoice voices
+  <Card title="预置声音" href="/overview/preset-voices">
+    Kokoro 和 Qwen CustomVoice 的完整声音目录
   </Card>
-  <Card title="Generate Speech" href="/overview/generating-speech">
-    Use your profile to generate speech
+  <Card title="生成语音" href="/overview/generating-speech">
+    用你的档案生成语音
   </Card>
-  <Card title="Build Stories" href="/overview/building-stories">
-    Create multi-voice narratives
+  <Card title="制作故事" href="/overview/building-stories">
+    创作多角色叙事
   </Card>
 </Cards>

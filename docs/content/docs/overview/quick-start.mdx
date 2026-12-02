@@ -1,164 +1,162 @@
 ---
-title: "Quick Start"
-description: "Get started with 豆芽儿·聆章 in 5 minutes"
+title: "快速上手"
+description: "5 分钟上手豆芽儿·聆章"
 ---
 
-This guide will walk you through creating your first voice profile and generating speech.
+本指南将带你创建第一个声音档案并生成语音。
 
-## Prerequisites
+## 前置条件
 
-Make sure you have [installed 豆芽儿·聆章](/overview/installation) and launched the app.
+确保你已经[安装并启动豆芽儿·聆章](/overview/installation)。
 
-## Step 1: Create a Voice Profile
+## 第 1 步：创建声音档案
 
-Voice profiles are the foundation of 豆芽儿·聆章. Each profile contains voice samples that the AI uses to clone the voice.
+声音档案是豆芽儿·聆章的基础。每个档案包含一些声音样本，AI 借此克隆该声音。
 
 <Steps>
-  <Step title="Navigate to Voices">
-    Click the **Voices** tab in the sidebar
+  <Step title="前往「声音」标签页">
+    点击侧边栏中的**「声音」**标签页
   </Step>
 
-  <Step title="Create New Voice">
-    Click the **+ New Voice** button
+  <Step title="创建新声音">
+    点击**「+ 新建声音」**按钮
 
-    Fill in the details:
-    - **Name:** A descriptive name (e.g., "John Smith")
-    - **Language:** Select the primary language
-    - **Description:** Optional notes about the voice
+    填写详细信息：
+    - **名称：** 一个能说明问题的名字（例如 "John Smith"）
+    - **语言：** 选择主要语言
+    - **描述：** 关于这个声音的备注（可选）
   </Step>
 
-  <Step title="Add Voice Sample">
-    You have two options:
+  <Step title="添加声音样本">
+    你有两种选择：
 
-    **Option A: Upload Audio**
-    - Click **Upload Sample**
-    - Select an audio file (WAV, MP3, or M4A)
-    - Ideal length: 10-30 seconds of clear speech
+    **方式 A：上传音频**
+    - 点击**「上传」**
+    - 选择一个音频文件（WAV、MP3 或 M4A）
+    - 理想长度：10-30 秒清晰语音
 
-    **Option B: Record Live**
-    - Click **Record Sample**
-    - Speak clearly for 10-30 seconds
-    - Click stop when finished
+    **方式 B：现场录制**
+    - 点击**「录制」**
+    - 清晰地朗读 10-30 秒
+    - 说完后点击停止
   </Step>
 
-  <Step title="Save Profile">
-    Click **Create Profile** to save
+  <Step title="保存档案">
+    点击**「创建档案」**保存
   </Step>
 </Steps>
 
 <Callout type="info">
-  For best results, use clean audio with minimal background noise and consistent speaking tone.
+  想取得最佳效果，请使用干净、背景噪音少、语气一致的音频。
 </Callout>
 
-## Step 2: Generate Speech
+## 第 2 步：生成语音
 
-Now let's use your new voice profile to generate speech.
+现在用你新建的声音档案来生成语音。
 
 <Steps>
-  <Step title="Go to Generation">
-    Click the **Generate** tab in the sidebar
+  <Step title="进入生成页面">
+    点击侧边栏中的**「生成」**标签页
   </Step>
 
-  <Step title="Select Voice Profile">
-    Choose your newly created profile from the dropdown
+  <Step title="选择声音档案">
+    在下拉框中选中刚创建的档案
   </Step>
 
-  <Step title="Enter Text">
-    Type or paste the text you want to generate:
+  <Step title="输入文本">
+    输入或粘贴你想生成的文本：
 
     ```
     Hello! This is my first voice generation with 豆芽儿·聆章.
     ```
 
     <Callout type="info">
-      Paralinguistic tags like `[laugh]`, `[sigh]`, and `[gasp]` only work with
-      **Chatterbox Turbo**. Qwen3-TTS, LuxTTS, Chatterbox Multilingual, and
-      HumeAI TADA will read those tags literally instead of turning them into
-      expressive sounds.
+      `[laugh]`、`[sigh]`、`[gasp]` 这类副语言标记只在 **Chatterbox Turbo** 下有效。
+      Qwen3-TTS、LuxTTS、Chatterbox Multilingual 和 HumeAI TADA 会把这些标记
+      当成字面文本念出来，而不是转成富有表现力的音效。
     </Callout>
 
-    To insert supported tags, select **Chatterbox Turbo** and type `/` in the
-    text input to open the tag inserter.
+    要插入受支持的标记，请选择 **Chatterbox Turbo**，然后在文本输入框中键入 `/` 打开标记插入器。
   </Step>
 
-  <Step title="Generate">
-    Click **Generate** and wait a few seconds
+  <Step title="生成">
+    点击**「生成语音」**并等待几秒
 
     <Callout type="info">
-      First generation may take longer due to model initialization. Subsequent generations will be faster.
+      首次生成可能更慢，因为要初始化模型。之后生成会快得多。
     </Callout>
   </Step>
 
-  <Step title="Play & Download">
-    - Click **Play** to preview the audio
-    - Click **Download** to save the audio file
-    - The generation is also saved to your **History**
+  <Step title="播放与下载">
+    - 点击**「播放」**预览音频
+    - 点击**「下载」**保存音频文件
+    - 这次生成也会保存到你的**「历史记录」**中
   </Step>
 </Steps>
 
-## Step 3: Build a Story (Optional)
+## 第 3 步：制作故事（可选）
 
-The Stories Editor lets you create multi-voice narratives with a timeline-based interface.
+故事编辑器让你用基于时间线的界面创作多角色叙事。
 
 <Steps>
-  <Step title="Create New Story">
-    Navigate to **Stories** and click **+ New Story**
+  <Step title="新建故事">
+    前往**「故事」**并点击**「+ 新建故事」**
   </Step>
 
-  <Step title="Add Voice Tracks">
-    Click **+ Add Track** to create tracks for different speakers
+  <Step title="添加声音轨道">
+    点击**「+ 添加轨道」**为不同的说话人创建轨道
   </Step>
 
-  <Step title="Add Audio Clips">
-    - Drag generated audio from your History
-    - Or generate new clips directly in the timeline
-    - Arrange clips on the timeline
+  <Step title="添加音频片段">
+    - 从历史记录中拖入生成的音频
+    - 或直接在时间线上生成新片段
+    - 在时间线上排列片段
   </Step>
 
-  <Step title="Edit & Export">
-    - Trim clips by dragging edges
-    - Adjust timing and spacing
-    - Click **Export** to render the final audio
+  <Step title="编辑与导出">
+    - 拖动边缘裁剪片段
+    - 调整时长和间隔
+    - 点击**「导出」**渲染最终音频
   </Step>
 </Steps>
 
-## What's Next?
+## 接下来做什么？
 
 <Cards>
-  <Card title="Voice Cloning Guide" href="/overview/creating-voice-profiles">
-    Learn advanced techniques for high-quality voice cloning
+  <Card title="声音克隆指南" href="/overview/creating-voice-profiles">
+    学习高质量声音克隆的高级技巧
   </Card>
-  <Card title="API Integration" href="/api-reference">
-    Integrate 豆芽儿·聆章 into your own applications
+  <Card title="API 集成" href="/api-reference">
+    把豆芽儿·聆章集成到你自己的应用中
   </Card>
-  <Card title="Stories Editor" href="/overview/stories-editor">
-    Master the multi-track timeline editor
+  <Card title="故事编辑器" href="/overview/stories-editor">
+    掌握多轨时间线编辑器
   </Card>
-  <Card title="Remote Mode" href="/overview/remote-mode">
-    Connect to a GPU server for faster generation
+  <Card title="远程模式" href="/overview/remote-mode">
+    连接 GPU 服务器以加快生成
   </Card>
 </Cards>
 
-## Tips for Success
+## 实用建议
 
 <AccordionGroup>
-  <Accordion title="Getting the Best Voice Quality">
-    - Use 10-30 seconds of clear, consistent speech
-    - Avoid background noise and echo
-    - Multiple samples from the same speaker improve quality
-    - Match the speaking style you want to generate
+  <Accordion title="如何获得最佳音质">
+    - 使用 10-30 秒清晰、语气一致的语音
+    - 避免背景噪音和回声
+    - 同一说话人的多个样本可以提升质量
+    - 匹配你想要的朗读风格
   </Accordion>
 
-  <Accordion title="Improving Generation Speed">
-    - Use a CUDA-capable GPU for 5-10x faster generation
-    - Enable voice prompt caching for repeated generations
-    - Consider running the backend on a remote GPU server
+  <Accordion title="如何加快生成速度">
+    - 使用支持 CUDA 的 GPU，生成速度可快 5-10 倍
+    - 为重复生成开启声音提示缓存
+    - 考虑把后端跑在远程 GPU 服务器上
   </Accordion>
 
-  <Accordion title="Troubleshooting Common Issues">
-    - **Server won't start:** Check if port 17493 is available
-    - **Poor audio quality:** Try adding more voice samples
-    - **Slow generation:** Verify GPU acceleration is enabled
-    - See the full [Troubleshooting Guide](/overview/troubleshooting) for more
+  <Accordion title="排查常见问题">
+    - **服务器无法启动：** 检查端口 17493 是否被占用
+    - **音质不佳：** 尝试添加更多声音样本
+    - **生成过慢：** 确认 GPU 加速已启用
+    - 更多内容见完整的[排查指南](/overview/troubleshooting)
   </Accordion>
 </AccordionGroup>

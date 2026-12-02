@@ -1,110 +1,92 @@
 ---
-title: "Introduction"
-description: "豆芽儿·聆章 is the open-source, local-first AI voice studio — a free alternative to ElevenLabs and WisprFlow, running entirely on your machine."
+title: "简介"
+description: "豆芽儿·聆章 是一款开源、本地优先的 AI 声音工作室——作为 ElevenLabs 和 WisprFlow 的免费替代品，完全运行在你自己的机器上。"
 ---
 
-## What is 豆芽儿·聆章?
+## 什么是豆芽儿·聆章？
 
-豆芽儿·聆章 is the **open-source, local-first AI voice studio**. It closes the
-voice I/O loop in both directions on one machine, with no cloud and no
-accounts:
+豆芽儿·聆章是**开源、本地优先的 AI 声音工作室**。它在一台机器上双向打通了语音输入输出闭环，不依赖云端，也不需要账号：
 
-- **Humans talk** — hold a chord anywhere on your machine and your
-  dictation lands as clean text in whatever text field you had focused
-- **Agents talk back** — any MCP-aware agent can call 豆芽儿·聆章 to speak in
-  one of your cloned voices
-- **Voices speak for themselves** — voice profiles can carry a personality
-  that composes fresh lines or rewrites text before it's spoken
+- **人说话**——在机器任意位置按住一个组合键，你的听写内容就会以干净的文本形式出现在你当时聚焦的输入框里
+- **智能体回应**——任何支持 MCP 的智能体都可以调用豆芽儿·聆章，用你克隆的声音说话
+- **声音替自己说话**——声音档案可以带上人物设定，自动创作新台词，或在朗读前改写文本
 
-It's the free, local alternative to both ElevenLabs (voice cloning and TTS)
-and WisprFlow (voice dictation for agents and power users) — covering both
-sides of the same loop in one app, with a single model directory and LLM
-shared between input and output.
+它既是 ElevenLabs（声音克隆与 TTS）的免费本地替代品，也是 WisprFlow（面向智能体和高级用户的语音听写）的免费本地替代品——一个应用同时覆盖同一个闭环的两端，输入与输出共用同一套模型目录和同一个本地 LLM。
 
-## What's in the app
+## 应用里有什么
 
-- **Dictation** — global hotkey, push-to-talk and toggle modes, auto-paste
-  into the focused field on macOS and Windows (see [Dictation](/overview/dictation))
-- **Captures tab** — paired audio + transcript archive, retranscribe,
-  refine, play-as-voice, promote-to-sample (see [Captures](/overview/captures))
-- **Voice cloning** — 5 cloning engines covering 23 languages. Zero-shot
-  cloning from a reference sample (see [Voice Cloning](/overview/voice-cloning))
-- **Preset voices** — 50+ curated voices via Kokoro and Qwen CustomVoice
-  for when you don't want to clone (see [Preset Voices](/overview/preset-voices))
-- **Voice personalities** — optional free-form personality on any profile
-  plus a compose button and persona-rewrite toggle powered by a local LLM (see
-  [Voice Personalities](/overview/voice-personalities))
-- **Post-processing effects** — pitch shift, reverb, delay, chorus,
-  compression, filters (Spotify's Pedalboard)
-- **Expressive speech** — paralinguistic tags like `[laugh]` and `[sigh]`
-  via Chatterbox Turbo; natural-language delivery control via Qwen CustomVoice
-- **Unlimited length** — auto-chunking with crossfade for long scripts
-- **Stories editor** — multi-track timeline for conversations and podcasts
-- **API-first** — REST + WebSocket API; MCP server for agent integrations
-- **Runs everywhere** — macOS (MLX/Metal), Windows (CUDA / DirectML), Linux
-  (ROCm / CPU), Intel Arc, Docker
+- **听写**——全局快捷键，支持按住说话和切换说话两种模式，在 macOS 和 Windows 上自动粘贴到当前聚焦的输入框（见[听写](/overview/dictation)）
+- **捕获标签页**——音频与转录配对归档，可重新转录、精修、按声音播放、提升为样本（见[捕获](/overview/captures)）
+- **声音克隆**——5 个克隆引擎，覆盖 23 种语言。基于一段参考音频的零样本克隆（见[声音克隆](/overview/voice-cloning)）
+- **预置声音**——通过 Kokoro 和 Qwen CustomVoice 提供 50 多个精选声音，不想克隆时可以直接用（见[预置声音](/overview/preset-voices)）
+- **人物设定**——任意档案都可附加自由文本的人物设定，另有撰写按钮和入戏改写开关，全部由本地 LLM 驱动（见[人物设定](/overview/voice-personalities)）
+- **后处理效果**——变调、混响、延迟、合唱、压缩、滤波器（Spotify 的 Pedalboard）
+- **富有表现力的语音**——通过 Chatterbox Turbo 支持 `[laugh]`、`[sigh]` 等副语言标记；通过 Qwen CustomVoice 用自然语言控制朗读方式
+- **不限长度**——长文本自动分块并做交叉淡化
+- **故事编辑器**——用于对话和播客的多轨时间线
+- **API 优先**——REST + WebSocket API；面向智能体集成的 MCP 服务器
+- **随处可跑**——macOS（MLX/Metal）、Windows（CUDA / DirectML）、Linux（ROCm / CPU）、Intel Arc、Docker
 
-## TTS Engines
+## TTS 引擎
 
-Eight engines with different strengths, switchable per-generation:
+八个引擎各有优势，可按每次生成自由切换：
 
-| Engine | Profile Type | Languages | Strengths |
+| 引擎 | 档案类型 | 语言 | 优势 |
 |--------|--------------|-----------|-----------|
-| **Qwen3-TTS** (0.6B / 1.7B) | Cloned | 10 | High-quality multilingual cloning |
-| **Qwen CustomVoice** (0.6B / 1.7B) | Preset (9 voices) | 10 | Natural-language delivery control (tone, emotion, pace) |
-| **Qwen VoiceDesign** (1.7B) | Designed | 10 | Builds a voice from a written description — no reference audio or preset |
-| **LuxTTS** | Cloned | English | Lightweight (~1GB VRAM), 48kHz output, 150x realtime on CPU |
-| **Chatterbox Multilingual** | Cloned | 23 | Broadest language coverage |
-| **Chatterbox Turbo** | Cloned | English | Fast 350M model with paralinguistic emotion/sound tags |
-| **TADA** (1B / 3B) | Cloned | 10 | HumeAI speech-language model — 700s+ coherent audio |
-| **Kokoro** | Preset (50 voices) | 9 | 82M parameters, CPU realtime, lowest VRAM of any engine |
+| **Qwen3-TTS** (0.6B / 1.7B) | 克隆 | 10 | 高质量多语言克隆 |
+| **Qwen CustomVoice** (0.6B / 1.7B) | 预置（9 个声音） | 10 | 用自然语言控制朗读方式（语气、情感、节奏） |
+| **Qwen VoiceDesign** (1.7B) | 文字描述生成 | 10 | 依据一段文字描述构建声音——无需参考音频或预置声音 |
+| **LuxTTS** | 克隆 | 英语 | 轻量（显存约 1GB），48kHz 输出，CPU 上 150 倍实时 |
+| **Chatterbox Multilingual** | 克隆 | 23 | 语言覆盖最广 |
+| **Chatterbox Turbo** | 克隆 | 英语 | 快速 350M 模型，支持副语言情感/音效标记 |
+| **TADA** (1B / 3B) | 克隆 | 10 | HumeAI 语音语言模型——700 秒以上的连贯音频 |
+| **Kokoro** | 预置（50 个声音） | 9 | 82M 参数，CPU 实时，所有引擎中显存占用最低 |
 
-## STT and local LLM
+## STT 与本地 LLM
 
-豆芽儿·聆章 also runs a full speech recognition and local LLM stack, shared
-between dictation, the Captures tab, and per-profile personality modes:
+豆芽儿·聆章还内置了一整套语音识别和本地 LLM 栈，听写、捕获标签页以及各档案的人物设定模式共用同一套：
 
-| Layer | Models |
+| 层次 | 模型 |
 |---|---|
-| **STT** | Whisper Base / Small / Medium / Large / Turbo (PyTorch or MLX) |
-| **LLM** | Qwen3 0.6B / 1.7B / 4B (refinement + per-profile compose / persona-rewrite) |
+| **STT** | Whisper Base / Small / Medium / Large / Turbo（PyTorch 或 MLX） |
+| **LLM** | Qwen3 0.6B / 1.7B / 4B（精修 + 各档案的撰写 / 入戏改写） |
 
-No cloud fallback, no bring-your-own-API-key. Local is the product.
+没有云端兜底，也不需要自备 API Key。本地就是产品本身。
 
-## GPU Support
+## GPU 支持
 
-| Platform | Backend | Notes |
+| 平台 | 后端 | 说明 |
 |----------|---------|-------|
-| macOS (Apple Silicon) | MLX (Metal) | 4-5x faster via Neural Engine |
-| Windows (NVIDIA)         | PyTorch (CUDA) | Auto-downloads CUDA binary from within the app |
-| Linux (NVIDIA)           | PyTorch (CUDA) | Use a local/remote Python backend with CUDA PyTorch |
-| Linux (AMD) | PyTorch (ROCm) | Auto-configures HSA_OVERRIDE_GFX_VERSION |
-| Windows (any GPU) | DirectML | Universal Windows GPU support |
-| Intel Arc | IPEX/XPU | Intel discrete GPU acceleration |
-| Any | CPU | Works everywhere, just slower |
+| macOS（Apple Silicon） | MLX（Metal） | 通过神经网络引擎快 4-5 倍 |
+| Windows（NVIDIA）         | PyTorch（CUDA） | 在应用内自动下载 CUDA 二进制包 |
+| Linux（NVIDIA）           | PyTorch（CUDA） | 使用本地或远程安装了 CUDA 版 PyTorch 的 Python 后端 |
+| Linux（AMD） | PyTorch（ROCm） | 自动配置 HSA_OVERRIDE_GFX_VERSION |
+| Windows（任意 GPU） | DirectML | 通用的 Windows GPU 支持 |
+| Intel Arc | IPEX/XPU | Intel 独显加速 |
+| 任意 | CPU | 哪里都能跑，只是慢一些 |
 
-## Use Cases
+## 使用场景
 
-- **Dictation for humans and agents** — speak instead of type, in any app
-- **Agent voice output** — any MCP-aware agent can speak in a cloned voice
-- **Game development** — generate dynamic dialogue for characters
-- **Content creation** — podcasts, video voiceovers, audiobooks
-- **Accessibility** — speech-to-text for any field, TTS with a voice you own
-- **Voice assistants** — custom voice interfaces without a cloud bill
-- **Production pipelines** — automate voice workflows via the REST API
+- **给人用也给智能体用的听写**——在任意应用里用说的代替写的
+- **智能体语音输出**——任何支持 MCP 的智能体都能用克隆的声音说话
+- **游戏开发**——为角色生成动态对白
+- **内容创作**——播客、视频配音、有声书
+- **无障碍**——任意输入框的语音转文字，用你自己拥有的声音做 TTS
+- **语音助手**——自定义语音界面，不用付云端账单
+- **生产流水线**——通过 REST API 自动化语音工作流
 
-## Tech Stack
+## 技术栈
 
-| Layer | Technology |
+| 层次 | 技术 |
 |-------|------------|
-| Desktop App | Tauri (Rust) |
-| Frontend | React, TypeScript, Tailwind CSS |
-| State | Zustand, React Query |
-| Backend | FastAPI (Python) |
-| TTS Engines | Qwen3-TTS, Qwen CustomVoice, LuxTTS, Chatterbox, Chatterbox Turbo, TADA, Kokoro |
-| STT | Whisper / Whisper Turbo (PyTorch or MLX) |
-| Local LLM | Qwen3 0.6B / 1.7B / 4B (MLX or PyTorch) |
-| Effects | Pedalboard (Spotify) |
-| Inference | MLX (Apple Silicon) / PyTorch (CUDA/ROCm/XPU/CPU) |
-| Database | SQLite |
-| Audio | WaveSurfer.js, librosa |
+| 桌面应用 | Tauri（Rust） |
+| 前端 | React、TypeScript、Tailwind CSS |
+| 状态管理 | Zustand、React Query |
+| 后端 | FastAPI（Python） |
+| TTS 引擎 | Qwen3-TTS、Qwen CustomVoice、LuxTTS、Chatterbox、Chatterbox Turbo、TADA、Kokoro |
+| STT | Whisper / Whisper Turbo（PyTorch 或 MLX） |
+| 本地 LLM | Qwen3 0.6B / 1.7B / 4B（MLX 或 PyTorch） |
+| 效果 | Pedalboard（Spotify） |
+| 推理 | MLX（Apple Silicon）/ PyTorch（CUDA/ROCm/XPU/CPU） |
+| 数据库 | SQLite |
+| 音频 | WaveSurfer.js、librosa |

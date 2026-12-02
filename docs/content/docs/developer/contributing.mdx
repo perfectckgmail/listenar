@@ -1,47 +1,47 @@
 ---
-title: "Contributing"
-description: "How to contribute to 豆芽儿·聆章"
+title: "参与贡献"
+description: "如何为豆芽儿·聆章贡献代码"
 ---
 
-Thank you for your interest in contributing to 豆芽儿·聆章! This guide will help you get started.
+感谢你有兴趣为豆芽儿·聆章贡献代码！本指南会帮助你快速上手。
 
-## Code of Conduct
+## 行为准则
 
-- Be respectful and inclusive
-- Welcome newcomers and help them learn
-- Focus on constructive feedback
-- Respect different viewpoints and experiences
+- 尊重他人，包容不同观点
+- 欢迎新人并帮助他们学习
+- 聚焦建设性的反馈
+- 尊重不同的观点与经历
 
-## Getting Started
+## 快速上手
 
-Before you start contributing, make sure you have:
+开始贡献之前，请确认你已经：
 
-1. **Read the documentation** to understand how 豆芽儿·聆章 works
-2. **Set up your development environment** — see [Development Setup](/developer/setup)
-3. **Explored the codebase** to understand the project structure
-4. **Checked [`docs/PROJECT_STATUS.md`](https://github.com/perfectckgmail/listenar/blob/main/docs/PROJECT_STATUS.md)** — the living engineering roadmap that tracks prioritized tasks (Tier 1 → 3), architectural bottlenecks, and candidate TTS engines under evaluation (including why some are backlogged)
-5. **Checked existing issues** to see if someone else is working on something similar
+1. **阅读文档**，了解豆芽儿·聆章的工作方式
+2. **搭建开发环境** — 见[开发环境搭建](/developer/setup)
+3. **通读代码库**，理解项目结构
+4. **查看 [`docs/PROJECT_STATUS.md`](https://github.com/perfectckgmail/listenar/blob/main/docs/PROJECT_STATUS.md)** — 这是一份持续更新的工程路线图，追踪优先级任务（Tier 1 → 3）、架构瓶颈，以及正在评估的候选 TTS 引擎（包括其中一些被列入待办的原因）
+5. **查看已有 issue**，看是否有人在处理类似的问题
 
-## Ways to Contribute
+## 参与方式
 
 <Cards>
-  <Card title="Report Bugs">
-    Found a bug? Open an issue with reproduction steps
+  <Card title="报告 Bug">
+    发现 Bug？开一个 issue 并附上复现步骤
   </Card>
-  <Card title="Request Features">
-    Have an idea? Start a discussion or open an issue
+  <Card title="提出需求">
+    有了想法？发起 discussion 或开一个 issue
   </Card>
-  <Card title="Improve Docs">
-    Fix typos, add examples, or clarify instructions
+  <Card title="完善文档">
+    修正错别字、补充示例或澄清说明
   </Card>
-  <Card title="Write Code">
-    Fix bugs, add features, or optimize performance
+  <Card title="编写代码">
+    修复 Bug、添加功能或优化性能
   </Card>
 </Cards>
 
-## Development Workflow
+## 开发流程
 
-### 1. Fork & Clone
+### 1. Fork 与克隆
 
 ```bash
 # Fork the repository on GitHub
@@ -50,9 +50,9 @@ git clone https://github.com/YOUR_USERNAME/listenar.git
 cd listenar
 ```
 
-### 2. Create a Branch
+### 2. 创建分支
 
-Use descriptive branch names:
+使用有明确含义的分支名：
 
 ```bash
 # For features
@@ -65,33 +65,33 @@ git checkout -b fix/audio-playback-issue
 git checkout -b docs/api-examples
 ```
 
-### 3. Make Your Changes
+### 3. 动手修改
 
-Follow these guidelines:
+请遵循以下规范：
 
 <AccordionGroup>
-  <Accordion title="Code Style">
-    **TypeScript/React:**
-    - Use TypeScript strict mode
-    - Prefer functional components with hooks
-    - Use named exports
-    - Format with Biome (runs automatically)
+  <Accordion title="代码风格">
+    **TypeScript/React：**
+    - 使用 TypeScript strict 模式
+    - 优先使用带 hooks 的函数式组件
+    - 使用具名导出
+    - 用 Biome 格式化（会自动执行）
 
-    **Python:**
-    - Follow PEP 8
-    - Use type hints
-    - Use async/await for I/O
-    - Document functions with docstrings
+    **Python：**
+    - 遵循 PEP 8
+    - 使用类型标注
+    - I/O 场景使用 async/await
+    - 用 docstring 记录函数
 
-    **Rust:**
-    - Follow Rust conventions
-    - Use meaningful names
-    - Handle errors explicitly
-    - Run `rustfmt`
+    **Rust：**
+    - 遵循 Rust 惯例
+    - 使用有意义的命名
+    - 显式处理错误
+    - 运行 `rustfmt`
   </Accordion>
 
-  <Accordion title="Commit Messages">
-    Write clear, descriptive commit messages:
+  <Accordion title="提交信息">
+    写清楚、有描述性的提交信息：
 
     ```bash
     # Good
@@ -103,22 +103,22 @@ Follow these guidelines:
     git commit -m "Fix bug"
     ```
 
-    Format:
-    - Use imperative mood ("Add feature" not "Added feature")
-    - Keep first line under 50 characters
-    - Add detailed description if needed
+    格式要求：
+    - 使用祈使语气（写 "Add feature" 而不是 "Added feature"）
+    - 首行控制在 50 个字符以内
+    - 必要时补充详细说明
   </Accordion>
 
-  <Accordion title="Testing">
-    - Test your changes manually in the app
-    - Ensure backend API endpoints work
-    - Check for TypeScript/Python errors
-    - Verify UI components render correctly
-    - Add automated tests when possible
+  <Accordion title="测试">
+    - 在应用里手动测试你的改动
+    - 确保后端 API 端点正常工作
+    - 检查 TypeScript/Python 报错
+    - 确认 UI 组件能正确渲染
+    - 尽可能补充自动化测试
   </Accordion>
 </AccordionGroup>
 
-### 4. Push & Create PR
+### 4. 推送并创建 PR
 
 ```bash
 # Push your branch
@@ -127,43 +127,43 @@ git push origin feature/your-feature-name
 # Then create a pull request on GitHub
 ```
 
-## Pull Request Guidelines
+## Pull Request 规范
 
-When creating a pull request:
+创建 pull request 时：
 
 <Steps>
-  <Step title="Use a Clear Title">
-    Examples:
-    - "Add voice profile export functionality"
-    - "Fix audio playback stopping after 30 seconds"
-    - "Improve generation speed with caching"
+  <Step title="标题要清晰">
+    示例：
+    - "新增声音档案导出功能"
+    - "修复音频播放 30 秒后自动停止的问题"
+    - "通过缓存提升生成速度"
   </Step>
 
-  <Step title="Provide Description">
-    Include:
-    - What changes you made
-    - Why you made them
-    - How to test them
-    - Screenshots (for UI changes)
-    - Reference related issues
+  <Step title="提供描述">
+    包含：
+    - 你做了哪些改动
+    - 为什么要做这些改动
+    - 如何测试
+    - 截图（涉及 UI 改动时）
+    - 相关 issue 的引用
   </Step>
 
-  <Step title="Update Documentation">
-    - Update relevant docs if behavior changes
-    - Add API documentation for new endpoints
-    - Update README if needed
+  <Step title="更新文档">
+    - 行为变化时同步更新相关文档
+    - 为新增端点补充 API 文档
+    - 必要时更新 README
   </Step>
 
-  <Step title="Check the Checklist">
-    - [ ] Code follows style guidelines
-    - [ ] Documentation updated
-    - [ ] Changes tested
-    - [ ] No breaking changes (or documented)
-    - [ ] CHANGELOG.md updated
+  <Step title="核对检查清单">
+    - [ ] 代码符合风格规范
+    - [ ] 文档已更新
+    - [ ] 改动已测试
+    - [ ] 没有破坏性变更（或已在文档中说明）
+    - [ ] CHANGELOG.md 已更新
   </Step>
 </Steps>
 
-## Project Structure
+## 项目结构
 
 <Files>
   <Folder name="listenar" defaultOpen>
@@ -192,49 +192,49 @@ When creating a pull request:
   </Folder>
 </Files>
 
-## Areas for Contribution
+## 可参与的方向
 
-### Bug Fixes
+### Bug 修复
 
-- Check [existing issues](https://github.com/perfectckgmail/listenar/issues) for bugs
-- Test your fix thoroughly
-- Add regression tests if possible
+- 查看[已有 issue](https://github.com/perfectckgmail/listenar/issues) 中是否已有同类 Bug
+- 充分测试你的修复
+- 尽可能补充回归测试
 
-### New Features
+### 新功能
 
-- Check [`docs/PROJECT_STATUS.md`](https://github.com/perfectckgmail/listenar/blob/main/docs/PROJECT_STATUS.md) and the [roadmap](https://github.com/perfectckgmail/listenar#roadmap) before proposing work — the status doc lists prioritized tasks (Tier 1 → 3), known architectural bottlenecks, and candidate TTS engines already under evaluation (including why some have been backlogged)
-- Discuss major features in an issue first
-- Keep features focused and well-scoped
-- Adding a new TTS engine? See [TTS Engines](/developer/tts-engines) for the phased workflow
+- 提出工作前先查看 [`docs/PROJECT_STATUS.md`](https://github.com/perfectckgmail/listenar/blob/main/docs/PROJECT_STATUS.md) 与[路线图](https://github.com/perfectckgmail/listenar#roadmap) — 状态文档列出了优先级任务（Tier 1 → 3）、已知的架构瓶颈，以及已在评估中的候选 TTS 引擎（包括其中一些被列入待办的原因）
+- 重大特性先在 issue 中讨论
+- 保持功能聚焦、边界清晰
+- 想新增一个 TTS 引擎？分阶段流程见 [TTS 引擎](/developer/tts-engines)
 
-### Documentation
+### 文档
 
-- Improve clarity and fix typos
-- Add code examples
-- Create tutorials or guides
-- Document API endpoints
+- 提升表达清晰度并修正错别字
+- 补充代码示例
+- 编写教程或指南
+- 记录 API 端点
 
-### UI/UX Improvements
+### UI/UX 改进
 
-- Improve accessibility
-- Enhance visual design
-- Optimize performance
-- Add animations/transitions
+- 改善可访问性
+- 优化视觉设计
+- 提升性能
+- 增加动画与过渡效果
 
-### Infrastructure
+### 基础设施
 
-- Improve build process
-- Add CI/CD improvements
-- Optimize bundle size
-- Add testing infrastructure
+- 改进构建流程
+- 完善 CI/CD
+- 优化打包体积
+- 补充测试基础设施
 
-## API Development
+## API 开发
 
-When adding new API endpoints:
+新增 API 端点时：
 
 <Steps>
-  <Step title="Add Route">
-    In `backend/main.py`:
+  <Step title="添加路由">
+    在 `backend/main.py` 中：
 
     ```python
     @app.post("/api/new-endpoint")
@@ -245,8 +245,8 @@ When adding new API endpoints:
     ```
   </Step>
 
-  <Step title="Create Models">
-    In `backend/models.py`:
+  <Step title="创建模型">
+    在 `backend/models.py` 中：
 
     ```python
     class RequestModel(BaseModel):
@@ -257,46 +257,46 @@ When adding new API endpoints:
     ```
   </Step>
 
-  <Step title="Regenerate Client">
+  <Step title="重新生成客户端">
     ```bash
     just generate-api
     ```
 
-    This updates the TypeScript client with type-safe bindings.
+    这会更新 TypeScript 客户端及其类型安全绑定。
   </Step>
 
-  <Step title="Update Docs">
-    The API documentation is automatically generated from the OpenAPI schema. Ensure your endpoint has proper docstrings and type hints, then regenerate the docs:
-    
+  <Step title="更新文档">
+    API 文档是根据 OpenAPI schema 自动生成的。请确保你的端点有恰当的 docstring 和类型标注，然后重新生成文档：
+
     ```bash
     just generate-api
     ```
   </Step>
 </Steps>
 
-## Testing
+## 测试
 
-Currently testing is primarily manual. When adding tests:
+目前测试以手动为主。添加测试时：
 
-**Backend:**
+**后端：**
 ```bash
 cd backend
 pytest
 ```
 
-**Frontend:**
+**前端：**
 ```bash
 bun run test
 ```
 
-**E2E (future):**
+**端到端（未来）：**
 ```bash
 bun run test:e2e
 ```
 
-## Release Process
+## 发布流程
 
-Releases are managed by maintainers using `bumpversion`:
+发布由维护者使用 `bumpversion` 管理：
 
 ```bash
 # Bump version (patch, minor, or major)
@@ -306,33 +306,33 @@ bumpversion patch
 git push && git push --tags
 ```
 
-GitHub Actions automatically builds and publishes releases when tags are pushed.
+推送 tag 时，GitHub Actions 会自动构建并发布版本。
 
-## Community
+## 社区
 
-- **GitHub Issues:** Bug reports and feature requests
-- **GitHub Discussions:** General questions and ideas
-- **Discord:** Real-time chat (coming soon)
+- **GitHub Issues：** Bug 报告与功能请求
+- **GitHub Discussions：** 通用问题与想法
+- **Discord：** 实时聊天（即将推出）
 
-## Recognition
+## 致谢
 
-Contributors are recognized in:
+贡献者会出现在以下位置：
 - [CHANGELOG.md](https://github.com/perfectckgmail/listenar/blob/main/CHANGELOG.md)
-- GitHub contributor list
-- Release notes
+- GitHub 贡献者列表
+- 发布说明
 
-## License
+## 许可证
 
-By contributing, you agree that your contributions will be licensed under the MIT License.
+参与贡献即表示你同意你的贡献将以 MIT 许可证授权。
 
-## Questions?
+## 还有疑问？
 
-If you have questions:
+如果你有疑问：
 
-1. Check the [documentation](/overview/introduction)
-2. Read [`docs/PROJECT_STATUS.md`](https://github.com/perfectckgmail/listenar/blob/main/docs/PROJECT_STATUS.md) for current engineering priorities
-3. Search [existing issues](https://github.com/perfectckgmail/listenar/issues)
-4. Open a new issue or discussion
-5. See [CONTRIBUTING.md](https://github.com/perfectckgmail/listenar/blob/main/CONTRIBUTING.md) in the repo
+1. 查看[文档](/overview/introduction)
+2. 阅读 [`docs/PROJECT_STATUS.md`](https://github.com/perfectckgmail/listenar/blob/main/docs/PROJECT_STATUS.md)了解当前的工程优先级
+3. 搜索[已有 issue](https://github.com/perfectckgmail/listenar/issues)
+4. 新开一个 issue 或 discussion
+5. 查看仓库中的 [CONTRIBUTING.md](https://github.com/perfectckgmail/listenar/blob/main/CONTRIBUTING.md)
 
-Thank you for contributing to 豆芽儿·聆章! 🎉
+感谢你为豆芽儿·聆章贡献代码！🎉

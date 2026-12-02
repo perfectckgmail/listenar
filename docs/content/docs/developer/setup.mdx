@@ -1,11 +1,11 @@
 ---
-title: "Development Setup"
-description: "Set up your local development environment for 豆芽儿·聆章"
+title: "开发环境搭建"
+description: "为豆芽儿·聆章搭建本地开发环境"
 ---
 
-## Quick Setup (Recommended)
+## 快速搭建（推荐）
 
-Get started in two commands:
+两条命令即可开始：
 
 ```bash
 # Clone and enter the repository
@@ -19,35 +19,35 @@ just setup
 just dev
 ```
 
-The `just dev` command automatically starts the Python backend (if not already running) and launches the Tauri desktop app.
+`just dev` 命令会自动启动 Python 后端（如果尚未运行）并拉起 Tauri 桌面应用。
 
-## Prerequisites
+## 前置依赖
 
-Ensure you have these installed:
+请确保已安装以下工具：
 
 <Cards>
   <Card title="Bun" icon={<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>}>
-    [Download Bun](https://bun.sh)
+    [下载 Bun](https://bun.sh)
     ```bash
     curl -fsSL https://bun.sh/install | bash
     ```
   </Card>
   <Card title="Python 3.12" icon={<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>}>
-    [Download Python](https://python.org)
+    [下载 Python](https://python.org)
     ```bash
     python3.12 --version  # macOS/Linux — should be 3.12.x
     py -3.12 --version    # Windows
     ```
-    豆芽儿·聆章 pins its venv to 3.12 to match CI, because some dependencies have no 3.13 release yet. On Debian/Ubuntu also install `python3.12-venv`.
+    豆芽儿·聆章 venv 固定在 3.12 以与 CI 保持一致，因为部分依赖还没有 3.13 版本。在 Debian/Ubuntu 上还需要安装 `python3.12-venv`。
   </Card>
   <Card title="Rust" icon={<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>}>
-    [Install Rust](https://rustup.rs)
+    [安装 Rust](https://rustup.rs)
     ```bash
     rustc --version
     ```
   </Card>
   <Card title="Just" icon={<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7V4h3"/><path d="M7 4h14v6h-2V6H7V4Z"/><path d="M4 10v10h16V10H4Z"/></svg>}>
-    [Install Just](https://github.com/casey/just)
+    [安装 Just](https://github.com/casey/just)
     ```bash
     brew install just  # macOS
     cargo install just # Linux/Windows
@@ -56,71 +56,71 @@ Ensure you have these installed:
 </Cards>
 
 <Callout type="info">
-  Just works on macOS, Linux, and Windows.
+  Just 在 macOS、Linux 和 Windows 上都能正常工作。
 </Callout>
 
-## Just Commands
+## Just 命令
 
-Run `just --list` to see all available commands. Highlights:
+运行 `just --list` 可查看所有可用命令。重点如下：
 
-### Setup
+### 环境搭建
 
-| Command | Description |
+| 命令 | 说明 |
 |---------|-------------|
-| `just setup` | Full setup (Python venv + JS deps + dev sidecar). Pins the venv to Python 3.12 (recreating a wrong-version one) and detects Apple Silicon for MLX and NVIDIA/Intel Arc on Windows for accelerated PyTorch. |
-| `just setup-python` | Python venv + dependencies only |
-| `just setup-js` | `bun install` only |
+| `just setup` | 完整环境搭建（Python venv + JS 依赖 + dev sidecar）。会把 venv 固定到 Python 3.12（版本不对时会重建），并检测 Apple Silicon 以启用 MLX、检测 Windows 上的 NVIDIA/Intel Arc 以启用加速版 PyTorch。 |
+| `just setup-python` | 仅安装 Python venv 与依赖 |
+| `just setup-js` | 仅执行 `bun install` |
 
-### Development
+### 开发
 
-| Command | Description |
+| 命令 | 说明 |
 |---------|-------------|
-| `just dev` | Start backend + Tauri desktop app (reuses a running backend if one exists) |
-| `just dev-web` | Start backend + web app (no Tauri/Rust build) |
-| `just dev-backend` | Backend only |
-| `just dev-frontend` | Tauri app only (backend must already be running) |
-| `just kill` | Stop all dev processes |
+| `just dev` | 启动后端 + Tauri 桌面应用（若后端已在运行则复用） |
+| `just dev-web` | 启动后端 + Web 应用（不编译 Tauri/Rust） |
+| `just dev-backend` | 仅启动后端 |
+| `just dev-frontend` | 仅启动 Tauri 应用（后端须已在运行） |
+| `just kill` | 停止所有开发进程 |
 
-### Build
+### 构建
 
-| Command | Description |
+| 命令 | 说明 |
 |---------|-------------|
-| `just build` | CPU server binary + Tauri installer |
-| `just build-local` | **Windows:** CPU + CUDA server binaries + Tauri installer |
-| `just build-server` | CPU server binary only |
-| `just build-server-cuda` | **Windows:** CUDA server binary only, placed in `%APPDATA%/sh.douyaer.lingzhang/backends/cuda` for local testing |
-| `just build-tauri` | Tauri app only |
-| `just build-web` | Web app only |
+| `just build` | CPU 服务端二进制 + Tauri 安装包 |
+| `just build-local` | **Windows：** CPU + CUDA 服务端二进制 + Tauri 安装包 |
+| `just build-server` | 仅构建 CPU 服务端二进制 |
+| `just build-server-cuda` | **Windows：** 仅构建 CUDA 服务端二进制，输出到 `%APPDATA%/sh.douyaer.lingzhang/backends/cuda` 以便本地测试 |
+| `just build-tauri` | 仅构建 Tauri 应用 |
+| `just build-web` | 仅构建 Web 应用 |
 
-### Quality
+### 质量检查
 
-| Command | Description |
+| 命令 | 说明 |
 |---------|-------------|
-| `just check` | Lint + format + typecheck (Biome + ruff) |
-| `just fix` | Auto-fix lint + format issues |
-| `just lint` / `just format` | Lint or format only |
-| `just test` | Run Python tests (pytest) |
-| `just test-models` | End-to-end generation against every TTS engine using the frozen binary |
+| `just check` | Lint + 格式化 + 类型检查（Biome + ruff） |
+| `just fix` | 自动修复 lint 与格式化问题 |
+| `just lint` / `just format` | 仅执行 lint 或仅执行格式化 |
+| `just test` | 运行 Python 测试（pytest） |
+| `just test-models` | 使用冻结二进制对每个 TTS 引擎做端到端生成测试 |
 
-### Database
+### 数据库
 
-| Command | Description |
+| 命令 | 说明 |
 |---------|-------------|
-| `just db-init` | Initialize SQLite database |
-| `just db-reset` | Delete and reinitialize the database |
+| `just db-init` | 初始化 SQLite 数据库 |
+| `just db-reset` | 删除并重新初始化数据库 |
 
-### Utilities
+### 工具
 
-| Command | Description |
+| 命令 | 说明 |
 |---------|-------------|
-| `just generate-api` | Generate TypeScript API client from the backend's OpenAPI schema |
-| `just docs` | Open `http://localhost:17493/docs` in your browser |
-| `just logs` | Tail backend logs |
-| `just clean` | Remove build artifacts |
-| `just clean-python` | Remove the Python venv + `__pycache__` |
-| `just clean-all` | Nuclear clean (includes all `node_modules`) |
+| `just generate-api` | 根据后端的 OpenAPI schema 生成 TypeScript API 客户端 |
+| `just docs` | 在浏览器中打开 `http://localhost:17493/docs` |
+| `just logs` | 跟踪后端日志 |
+| `just clean` | 删除构建产物 |
+| `just clean-python` | 删除 Python venv 与 `__pycache__` |
+| `just clean-all` | 彻底清理（包含所有 `node_modules`） |
 
-## Project Structure
+## 项目结构
 
 <Files>
   <Folder name="listenar" defaultOpen>
@@ -161,57 +161,57 @@ Run `just --list` to see all available commands. Highlights:
   </Folder>
 </Files>
 
-### Request Flow
+### 请求流转
 
-HTTP request → **routes/** (validate input) → **services/** (business logic) → **backends/** (TTS/STT inference) → **utils/** (audio processing)
+HTTP 请求 → **routes/**（校验输入）→ **services/**（业务逻辑）→ **backends/**（TTS/STT 推理）→ **utils/**（音频处理）
 
-### Key Modules
+### 关键模块
 
-- **app.py** — FastAPI app factory, CORS, lifecycle events
-- **main.py** — Entry point (imports app, runs uvicorn)
-- **server.py** — Tauri sidecar launcher, parent-pid watchdog
-- **services/generation.py** — Single function handling all generation modes
-- **backends/** — TTS/STT engine implementations (MLX, PyTorch, etc.)
+- **app.py** — FastAPI 应用工厂、CORS、生命周期事件
+- **main.py** — 入口（导入 app 并运行 uvicorn）
+- **server.py** — Tauri sidecar 启动器、父进程 PID 看门狗
+- **services/generation.py** — 用单个函数处理所有生成模式
+- **backends/** — TTS/STT 引擎实现（MLX、PyTorch 等）
 
-## Model Downloads
+## 模型下载
 
-Models are automatically downloaded from HuggingFace Hub on first use, with live progress streamed to the UI:
+模型会在首次使用时自动从 HuggingFace Hub 下载，进度实时推送到界面：
 
-- **Whisper** (transcription) — auto-downloads on first transcription
-- **TTS engines** — auto-download on first generation. Sizes range from 82 M (Kokoro, ~350 MB) to 3 B (TADA, ~8 GB)
+- **Whisper**（语音转写）— 首次转写时自动下载
+- **TTS 引擎** — 首次生成时自动下载。体积从 82 M（Kokoro，约 350 MB）到 3 B（TADA，约 8 GB）不等
 
-See [Model Management](/developer/model-management) for the full list.
+完整列表见[模型管理](/developer/model-management)。
 
 <Callout type="warn">
-  First-time usage will be slower due to model downloads, but subsequent runs will use cached models.
+  首次使用会因模型下载而变慢，之后的运行将直接使用缓存中的模型。
 </Callout>
 
-## Generate OpenAPI Client
+## 生成 OpenAPI 客户端
 
-After starting the backend server, generate the TypeScript API client:
+启动后端服务后，生成 TypeScript API 客户端：
 
 ```bash
 just generate-api
 ```
 
-This downloads the OpenAPI schema and generates the TypeScript client in `app/src/lib/api/`.
+该命令会下载 OpenAPI schema，并在 `app/src/lib/api/` 中生成 TypeScript 客户端。
 
-## Manual Setup (Advanced)
+## 手动搭建（进阶）
 
-If you prefer not to use Just, follow these manual steps:
+如果你不想用 Just，可以按以下步骤手动操作：
 
-### 1. Install JavaScript Dependencies
+### 1. 安装 JavaScript 依赖
 
 ```bash
 bun install
 ```
 
-This installs dependencies for:
-- `app/` - Shared React frontend
-- `tauri/` - Tauri desktop wrapper
-- `web/` - Web deployment wrapper
+这会为以下目录安装依赖：
+- `app/` - 共用的 React 前端
+- `tauri/` - Tauri 桌面端外壳
+- `web/` - Web 部署外壳
 
-### 2. Set Up Python Backend
+### 2. 搭建 Python 后端
 
 ```bash
 cd backend
@@ -245,59 +245,59 @@ pip install git+https://github.com/QwenLM/Qwen3-TTS.git
 pip install pyinstaller ruff pytest pytest-asyncio
 ```
 
-### 3. Start Development
+### 3. 启动开发环境
 
-Start the backend:
+启动后端：
 ```bash
 cd backend
 source venv/bin/activate
 uvicorn main:app --reload --port 17493
 ```
 
-In a new terminal, start the desktop app:
+在新终端中启动桌面应用：
 ```bash
 cd tauri
 bun run tauri dev
 ```
 
-## Next Steps
+## 下一步
 
 <Cards>
-  <Card title="Architecture" href="/developer/architecture">
-    Understand the system architecture
+  <Card title="架构" href="/developer/architecture">
+    了解系统架构
   </Card>
-  <Card title="Contributing" href="/developer/contributing">
-    Read the contribution guidelines
+  <Card title="参与贡献" href="/developer/contributing">
+    阅读贡献指南
   </Card>
-  <Card title="Building" href="/developer/building">
-    Learn how to build production releases
+  <Card title="构建" href="/developer/building">
+    了解如何构建生产版本
   </Card>
-  <Card title="TTS Engines" href="/developer/tts-engines">
-    Add a new TTS engine end-to-end
+  <Card title="TTS 引擎" href="/developer/tts-engines">
+    端到端地新增一个 TTS 引擎
   </Card>
 </Cards>
 
-## Troubleshooting
+## 故障排查
 
 <AccordionGroup>
-  <Accordion title="Backend won't start">
-    - Check Python version (must be 3.12)
-    - Ensure virtual environment is activated: `source backend/venv/bin/activate`
-    - Verify all dependencies are installed: `pip install -r requirements.txt`
-    - Check if port 17493 is available
+  <Accordion title="后端无法启动">
+    - 检查 Python 版本（必须是 3.12）
+    - 确认虚拟环境已激活：`source backend/venv/bin/activate`
+    - 确认所有依赖已安装：`pip install -r requirements.txt`
+    - 检查端口 17493 是否可用
   </Accordion>
 
-  <Accordion title="Tauri build fails">
-    - Ensure Rust is installed: `rustc --version`
-    - Clean the build: `cd tauri/src-tauri && cargo clean`
-    - Try rebuilding: `just dev`
+  <Accordion title="Tauri 构建失败">
+    - 确认 Rust 已安装：`rustc --version`
+    - 清理构建产物：`cd tauri/src-tauri && cargo clean`
+    - 尝试重新构建：`just dev`
   </Accordion>
 
-  <Accordion title="OpenAPI client generation fails">
-    - Ensure backend is running: `curl http://localhost:17493/openapi.json`
-    - Check network connectivity
-    - Verify the backend is accessible at localhost:17493
+  <Accordion title="OpenAPI 客户端生成失败">
+    - 确认后端正在运行：`curl http://localhost:17493/openapi.json`
+    - 检查网络连通性
+    - 确认后端可通过 localhost:17493 访问
   </Accordion>
 </AccordionGroup>
 
-See the full [Troubleshooting Guide](/overview/troubleshooting) for more issues and solutions.
+更多问题和解决方案请见完整的[故障排查指南](/overview/troubleshooting)。

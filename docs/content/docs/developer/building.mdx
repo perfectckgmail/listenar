@@ -1,16 +1,16 @@
 ---
-title: "Building"
-description: "How 豆芽儿·聆章 is built for production"
+title: "构建"
+description: "豆芽儿·聆章的生产构建方式"
 ---
 
-## Overview
+## 概览
 
-豆芽儿·聆章 uses a two-stage build process:
+豆芽儿·聆章采用两阶段构建流程：
 
-1. **Python Server Binary** — PyInstaller bundles the FastAPI backend into a standalone executable
-2. **Tauri Desktop App** — Bundles the React frontend, Rust wrapper, and Python server as a sidecar
+1. **Python 服务端二进制** — PyInstaller 把 FastAPI 后端打包成独立可执行文件
+2. **Tauri 桌面应用** — 把 React 前端、Rust 外壳和 Python 服务端作为 sidecar 一并打包
 
-## Build Commands
+## 构建命令
 
 ```bash
 just build          # Build everything (server + Tauri)
@@ -18,11 +18,11 @@ just build-server   # Build Python server binary only
 just build-tauri    # Build Tauri app only
 ```
 
-## Server Binary Build
+## 服务端二进制构建
 
-### Build Script
+### 构建脚本
 
-`scripts/build-server.sh` orchestrates the build:
+`scripts/build-server.sh` 负责编排整个构建：
 
 ```bash
 # Determine platform (e.g., x86_64-apple-darwin)
@@ -36,19 +36,19 @@ python build_binary.py
 cp dist/listenar-server ../tauri/src-tauri/binaries/listenar-server-${PLATFORM}
 ```
 
-### PyInstaller Configuration
+### PyInstaller 配置
 
-`backend/build_binary.py` contains the PyInstaller configuration:
+`backend/build_binary.py` 中包含 PyInstaller 配置：
 
-**Entry Point:** Uses `server.py` (not `main.py`) for Tauri sidecar support
+**入口点：** 使用 `server.py`（而非 `main.py`）以支持 Tauri sidecar
 
-**Key Options:**
-- `--onefile` — Single executable
-- `--hidden-import` — Explicitly import modules PyInstaller can't detect
-- `--collect-all` — Bundle data files and native libraries for packages like `mlx`, `zipvoice`
-- `--exclude-module` — Strip NVIDIA packages from CPU builds
+**关键选项：**
+- `--onefile` — 单一可执行文件
+- `--hidden-import` — 显式导入 PyInstaller 无法检测到的模块
+- `--collect-all` — 为 `mlx`、`zipvoice` 之类的包打包数据文件与原生库
+- `--exclude-module` — 从 CPU 构建中剔除 NVIDIA 相关包
 
-**Platform-Specific Logic:**
+**平台相关逻辑：**
 
 ```python
 # Apple Silicon — include MLX backend
@@ -68,39 +68,39 @@ else:
         args.extend(["--exclude-module", pkg])
 ```
 
-**Environment Variable:**
+**环境变量：**
 
 ```bash
 export QWEN_TTS_PATH=~/path/to/Qwen3-TTS  # Use local Qwen3-TTS source
 ```
 
-### CUDA Binary
+### CUDA 二进制
 
-The CUDA-enabled server is built separately due to size (~2.43 GB vs ~410 MB CPU version):
+CUDA 版服务端体积较大（约 2.43 GB，而 CPU 版约 410 MB），因此单独构建：
 
 ```bash
 cd backend
 python build_binary.py --cuda
 ```
 
-The resulting binary is too large for GitHub Releases, so it's split into parts for distribution (see Auto-Updater docs for the download mechanism).
+产出的二进制过大，无法直接发布到 GitHub Releases，因此会拆分成多个分卷分发（下载机制见自动更新文档）。
 
-## Tauri App Build
+## Tauri 应用构建
 
-Tauri bundles everything together:
+Tauri 会把所有内容打包在一起：
 
 ```bash
 cd tauri
 bun run tauri build
 ```
 
-**What happens:**
-1. Vite builds the React frontend
-2. Rust compiles the Tauri wrapper
-3. Sidecar binary is copied from `src-tauri/binaries/`
-4. Platform-specific installer created (DMG, MSI, AppImage)
+**构建过程：**
+1. Vite 构建 React 前端
+2. Rust 编译 Tauri 外壳
+3. 从 `src-tauri/binaries/` 复制 sidecar 二进制
+4. 生成对应平台的安装包（DMG、MSI、AppImage）
 
-**Output locations:**
+**产物位置：**
 
 <Files>
   <Folder name="tauri/src-tauri/target/release/bundle" defaultOpen>
@@ -111,9 +111,9 @@ bun run tauri build
   </Folder>
 </Files>
 
-### Sidecar Configuration
+### Sidecar 配置
 
-The server binary is declared as an external binary in `tauri.conf.json`:
+服务端二进制在 `tauri.conf.json` 中声明为外部二进制：
 
 ```json
 {
@@ -125,70 +125,70 @@ The server binary is declared as an external binary in `tauri.conf.json`:
 }
 ```
 
-Tauri looks for `listenar-server-${PLATFORM}` in `src-tauri/binaries/` and bundles it.
+Tauri 会在 `src-tauri/binaries/` 中查找 `listenar-server-${PLATFORM}` 并一并打包。
 
-## GitHub Actions Release
+## GitHub Actions 发布
 
-`.github/workflows/release.yml` automates the full build:
+`.github/workflows/release.yml` 自动化整个构建流程：
 
-### Matrix Strategy
+### 矩阵策略
 
-| Platform | Target | Backend | Notes |
+| 平台 | 目标 | 后端 | 备注 |
 |----------|--------|---------|-------|
-| macos-latest | aarch64-apple-darwin | MLX | Apple Silicon native |
-| macos-15-intel | x86_64-apple-darwin | PyTorch | Intel Macs |
-| windows-latest | x86_64-pc-windows-msvc | PyTorch | Windows with CUDA optional |
+| macos-latest | aarch64-apple-darwin | MLX | Apple Silicon 原生 |
+| macos-15-intel | x86_64-apple-darwin | PyTorch | Intel Mac |
+| windows-latest | x86_64-pc-windows-msvc | PyTorch | Windows，可选 CUDA |
 
-### Build Steps
+### 构建步骤
 
-1. **Setup** — Python, Rust, Bun, dependencies
-2. **Build Server** — `build-server.sh` (Unix) or `build_binary.py` (Windows)
-3. **Build Tauri** — `tauri-action` with signing keys
-4. **Upload** — Release artifacts and `latest.json`
+1. **准备环境** — Python、Rust、Bun、依赖
+2. **构建服务端** — `build-server.sh`（Unix）或 `build_binary.py`（Windows）
+3. **构建 Tauri** — 带签名密钥的 `tauri-action`
+4. **上传** — 发布产物与 `latest.json`
 
-### Code Signing
+### 代码签名
 
-**macOS:**
-- Apple Developer certificate imported from secrets
-- Notarization via App Store Connect API
+**macOS：**
+- 从 secrets 导入 Apple Developer 证书
+- 通过 App Store Connect API 完成公证
 
-**Windows:**
-- Tauri handles signing via `TAURI_SIGNING_PRIVATE_KEY`
+**Windows：**
+- Tauri 通过 `TAURI_SIGNING_PRIVATE_KEY` 处理签名
 
-### CUDA Binary (Separate Job)
+### CUDA 二进制（独立任务）
 
-The `build-cuda-windows` job runs separately:
+`build-cuda-windows` 任务单独运行：
 
-1. Install PyTorch with CUDA 12.8
-2. Build with `build_binary.py --cuda` (produces `--onedir` output)
-3. Package with `scripts/package_cuda.py` into two archives:
-   - `listenar-server-cuda-windows-x86_64.tar.gz` — server core (~945 MB)
-   - `cuda-libs-windows-x86_64-cu128-v1.tar.gz` — NVIDIA runtime libraries (~1.7 GB, cached independently)
-4. Upload archives as release artifacts
+1. 安装带 CUDA 12.8 的 PyTorch
+2. 用 `build_binary.py --cuda` 构建（产出 `--onedir` 输出）
+3. 用 `scripts/package_cuda.py` 打包成两个归档：
+   - `listenar-server-cuda-windows-x86_64.tar.gz` — 服务端核心（约 945 MB）
+   - `cuda-libs-windows-x86_64-cu128-v1.tar.gz` — NVIDIA 运行时库（约 1.7 GB，独立缓存）
+4. 将归档作为发布产物上传
 
-The `build-gpu-linux` matrix job does the same on `ubuntu-latest` for CUDA (cu128) and ROCm (PyTorch rocm7.2 index), producing `listenar-server-{cuda,rocm}-linux-x86_64.tar.gz` and `{cuda,rocm}-libs-linux-x86_64-<version>.tar.gz`.
+`build-gpu-linux` 矩阵任务在 `ubuntu-latest` 上以同样方式产出 CUDA（cu128）与 ROCm（PyTorch rocm7.2 index）版本，生成 `listenar-server-{cuda,rocm}-linux-x86_64.tar.gz` 和 `{cuda,rocm}-libs-linux-x86_64-<version>.tar.gz`。
 
-This binary is downloaded on-demand by users who enable CUDA in settings. The CUDA libs archive is only re-downloaded when the CUDA toolkit version changes, not on every app update.
+该二进制只由在设置中启用 CUDA 的用户按需下载。CUDA 库归档仅在 CUDA toolkit 版本变化时才会重新下载，而不是每次应用更新都下载。
 
-## Troubleshooting
+## 故障排查
 
 <AccordionGroup>
-  <Accordion title="Binary not found in dist/">
-    PyInstaller failed to create the output. Check:
-    - Python venv is activated
-    - All dependencies installed: `pip install -r requirements.txt`
-    - PyInstaller installed: `pip install pyinstaller`
+  <Accordion title="在 dist/ 中找不到二进制">
+    PyInstaller 未能生成输出。检查：
+    - Python venv 已激活
+    - 所有依赖已安装：`pip install -r requirements.txt`
+    - 已安装 PyInstaller：`pip install pyinstaller`
   </Accordion>
 
-  <Accordion title="MLX/Metal libraries missing in bundle">
-    macOS Apple Silicon builds need `--collect-all mlx` to include `.dylib` and `.metallib` files, not just `--collect-data`.
+  <Accordion title="打包产物中缺少 MLX/Metal 库">
+    macOS Apple Silicon 构建需要 `--collect-all mlx` 才能包含 `.dylib` 与 `.metallib` 文件，仅用 `--collect-data` 不够。
   </Accordion>
 
-  <Accordion title="CUDA DLLs bloating CPU build">
-    If building CPU version but CUDA torch is installed locally, the script auto-detects and swaps to CPU torch temporarily, then restores CUDA torch after.
+  <Accordion title="CUDA DLL 拖大了 CPU 构建体积">
+    如果构建 CPU 版本但本地装有 CUDA 版 torch，脚本会自动检测并临时切换为 CPU 版 torch，构建结束后再恢复 CUDA 版 torch。
   </Accordion>
 
-  <Accordion title="Tauri can't find sidecar">
-    Ensure binary exists at `tauri/src-tauri/binaries/listenar-server-${PLATFORM}` before running Tauri build.
+  <Accordion title="Tauri 找不到 sidecar">
+    运行 Tauri 构建前，确保二进制存在于 `tauri/src-tauri/binaries/listenar-server-${PLATFORM}`。
   </Accordion>
 </AccordionGroup>

@@ -1,29 +1,19 @@
 ---
-title: "MCP Server"
-description: "Let Claude Code, Cursor, Cline, or any MCP-aware agent speak in one of your cloned voices — locally, with no cloud."
+title: "MCP 服务器"
+description: "让 Claude Code、Cursor、Cline 或任何支持 MCP 的智能体用你克隆的声音说话——全程本地，不依赖云端。"
 ---
 
-## Overview
+## 概述
 
-豆芽儿·聆章 ships a built-in **Model Context Protocol** server so local AI
-agents can call your 豆芽儿·聆章 install directly: speak text in a voice
-profile, transcribe audio, and list captures or profiles. The server runs
-inside the same process as the rest of 豆芽儿·聆章 and is mounted at `/mcp`
-over Streamable HTTP.
+豆芽儿·聆章内置了一个 **Model Context Protocol** 服务器，让本地 AI 智能体可以直接调用你的豆芽儿·聆章安装：用某个声音档案朗读文本、转录音频、列出捕获或档案。服务器与豆芽儿·聆章的其余部分跑在同一个进程内，通过 Streamable HTTP 挂载在 `/mcp` 上。
 
-Agent asks to speak → 豆芽儿·聆章 plays audio on your speakers → an on-screen
-pill surfaces the voice name for the whole duration so you always see what's
-coming out of your machine.
+智能体请求朗读 → 豆芽儿·聆章在你的扬声器上播放音频 → 屏幕上的胶囊会在整个过程中显示声音名称，这样你始终知道机器正在发出什么声音。
 
 <Callout type="info">
-  MCP shipped in **0.5.0** alongside [Dictation](/overview/dictation) and
-  [Voice Personalities](/overview/voice-personalities). The design goal is
-  "local voice layer for every agent on your machine" — the same app that
-  captures your voice can generate a response in any voice profile you've
-  cloned.
+  MCP 与[听写](/overview/dictation)、[人物设定](/overview/voice-personalities)一同在 **0.5.0** 发布。设计目标是"你机器上每个智能体的本地语音层"——同一个既能采集你声音的应用，也能用你克隆过的任意档案生成回应。
 </Callout>
 
-## Quick install
+## 快速安装
 
 ### Claude Code
 
@@ -34,9 +24,9 @@ claude mcp add listenar \
   --header "X-Listenar-Client-Id: claude-code"
 ```
 
-### Cursor / Windsurf / VS Code MCP / any HTTP MCP client
+### Cursor / Windsurf / VS Code MCP / 任意 HTTP MCP 客户端
 
-Drop this into the client's MCP config (usually `.mcp.json` or a Settings UI):
+把下面的内容放进客户端的 MCP 配置（通常是 `.mcp.json` 或某个设置界面）：
 
 ```json
 {
@@ -49,14 +39,11 @@ Drop this into the client's MCP config (usually `.mcp.json` or a Settings UI):
 }
 ```
 
-Change `cursor` to whatever name you want the binding to show up as in
-豆芽儿·聆章 → Settings → MCP. The value is just an identifier for the
-per-client voice binding — not a secret, not a credential.
+把 `cursor` 换成你希望这个绑定在豆芽儿·聆章 → 设置 → MCP 中显示的名称。这个值只是用于按客户端绑定声音的标识符——不是密钥，也不是凭据。
 
-### Clients that only speak stdio
+### 只支持 stdio 的客户端
 
-A stdio shim binary `listenar-mcp` is bundled with the desktop app. Point
-the client at that binary's absolute path:
+桌面应用自带一个 stdio 垫片二进制 `listenar-mcp`。把客户端指向该二进制的绝对路径：
 
 <Tabs items={["macOS", "Windows", "Linux"]}>
   <Tab value="macOS">
@@ -97,18 +84,16 @@ the client at that binary's absolute path:
   </Tab>
 </Tabs>
 
-The shim waits up to 30 seconds for the 豆芽儿·聆章 backend to come up, then
-proxies JSON-RPC from stdio over Streamable HTTP. 豆芽儿·聆章 must be running
-for the shim to connect.
+垫片最多等待 30 秒让豆芽儿·聆章后端起来，然后把 stdio 上的 JSON-RPC 通过 Streamable HTTP 代理出去。豆芽儿·聆章必须正在运行，垫片才能连上。
 
-## Tools
+## 工具
 
-| Tool | Use |
+| 工具 | 用途 |
 |---|---|
-| `listenar_speak` | Speak text in a voice profile. Returns a `generation_id` to poll. |
-| `listenar_transcribe` | Whisper transcription of base64 audio or an absolute local path. |
-| `listenar_list_captures` | Recent captures with transcripts, paginated. |
-| `listenar_list_profiles` | Available voice profiles (cloned + preset). |
+| `listenar_speak` | 用某个声音档案朗读文本。返回一个可供轮询的 `generation_id`。 |
+| `listenar_transcribe` | 对 base64 音频或本地绝对路径做 Whisper 转录。 |
+| `listenar_list_captures` | 最近的捕获及其转录，带分页。 |
+| `listenar_list_profiles` | 可用的声音档案（克隆 + 预置）。 |
 
 ### `listenar_speak`
 
@@ -122,7 +107,7 @@ listenar_speak({
 })
 ```
 
-Returns:
+返回：
 
 ```json
 {
@@ -134,9 +119,8 @@ Returns:
 }
 ```
 
-- **Plain TTS** — `personality: false` (or omitted + binding default is false). Text is spoken as-is.
-- **Persona mode** — `personality: true` and the profile must have a personality prompt set.
-  The LLM rewrites the text in character before TTS. See [Voice Personalities](/overview/voice-personalities).
+- **纯 TTS**——`personality: false`（或省略且绑定默认为 false）。文本原样朗读。
+- **人设模式**——`personality: true`，且该档案必须设置过人物设定提示词。LLM 会在 TTS 之前入戏改写文本。见[人物设定](/overview/voice-personalities)。
 
 ### `listenar_transcribe`
 
@@ -149,75 +133,57 @@ listenar_transcribe({
 })
 ```
 
-Returns `{ text, duration, language, model }`. 200 MB ceiling on either path.
+返回 `{ text, duration, language, model }`。两条路径都有 200 MB 上限。
 
 ### `listenar_list_captures`
 
-`{ limit?: 20, offset?: 0 }` → `{ captures: [...], total }`. `limit` is
-clamped to `1..=200`.
+`{ limit?: 20, offset?: 0 }` → `{ captures: [...], total }`。`limit` 会被限制在 `1..=200`。
 
 ### `listenar_list_profiles`
 
-No args → `{ profiles: [{ id, name, voice_type, language, has_personality }] }`.
+无参数 → `{ profiles: [{ id, name, voice_type, language, has_personality }] }`。
 
-## Voice resolution
+## 声音解析顺序
 
-Every call to `listenar_speak` (and `POST /speak`) resolves the voice profile
-in this order:
+每次调用 `listenar_speak`（以及 `POST /speak`）都会按以下顺序解析声音档案：
 
 <Steps>
-  <Step title="Explicit `profile` arg">
-    Passed as a name (case-insensitive) or id. If the name/id doesn't match,
-    the call errors — the server doesn't silently fall back.
+  <Step title="显式传入的 `profile` 参数">
+    以名称（不区分大小写）或 id 传入。如果名称/id 对不上，调用会直接报错——服务器不会悄悄回退。
   </Step>
-  <Step title="Per-client binding">
-    Looked up by the `X-Listenar-Client-Id` header. Managed in
-    **豆芽儿·聆章 → Settings → MCP**. Lets you pin Claude Code to Morgan,
-    Cursor to Scarlett, etc.
+  <Step title="按客户端的绑定">
+    通过 `X-Listenar-Client-Id` 请求头查找。在**豆芽儿·聆章 → 设置 → MCP**中管理。可以把 Claude Code 固定到 Morgan、Cursor 固定到 Scarlett，等等。
   </Step>
-  <Step title="Global default">
-    `capture_settings.default_playback_voice_id` — same default voice the
-    Captures tab's "Play as voice" action uses.
+  <Step title="全局默认">
+    `capture_settings.default_playback_voice_id`——与「捕获」标签页中 "Play as voice" 操作所用的默认声音相同。
   </Step>
 </Steps>
 
-If none of the three produce a profile the tool returns a helpful error
-pointing at Settings.
+如果三者都没能给出档案，工具会返回一个指向设置页面的友好错误提示。
 
-## Per-client bindings
+## 按客户端的绑定
 
-豆芽儿·聆章 → Settings → MCP shows one row per `client_id` 豆芽儿·聆章 has heard
-from, plus the config snippets you can copy into each agent. Each row
-carries:
+豆芽儿·聆章 → 设置 → MCP 会为每个它见过的 `client_id` 显示一行，并附上可以复制到各个智能体里的配置片段。每一行包含：
 
-| Field | Purpose |
+| 字段 | 用途 |
 |---|---|
-| `label` | Display name in the Settings UI (e.g. "Claude Code"). |
-| `profile_id` | The voice this client uses when `profile` isn't passed. |
-| `default_engine` | Override the TTS engine for this client. |
-| `default_personality` | When true, `listenar_speak` routes through the profile's personality LLM (rewrite) by default. |
-| `last_seen_at` | Last time the server saw a request from this client. |
+| `label` | 设置界面中的显示名称（例如 "Claude Code"）。 |
+| `profile_id` | 未传入 `profile` 时，这个客户端使用的声音。 |
+| `default_engine` | 为该客户端覆盖 TTS 引擎。 |
+| `default_personality` | 为 true 时，`listenar_speak` 默认会先走一遍该档案的人物设定 LLM（改写）。 |
+| `last_seen_at` | 服务器最后一次收到该客户端请求的时间。 |
 
-`last_seen_at` is stamped automatically by middleware on every `/mcp/*`
-request — useful when you're not sure whether your config took.
+`last_seen_at` 由中间件在每次 `/mcp/*` 请求时自动打上——当你怀疑配置没生效时，它很有用。
 
-## The speaking pill
+## 朗读胶囊
 
-Every agent-initiated speak surfaces the floating pill the same way
-[Dictation](/overview/dictation) does, in a new `Speaking` state showing the
-profile name and an elapsed timer. The pill is intentionally unmissable —
-silent background TTS is a trust hazard, so 豆芽儿·聆章 always shows what's
-being spoken and in what voice.
+每次由智能体发起的朗读都会像[听写](/overview/dictation)那样弹出悬浮胶囊，并进入一个新的 `Speaking`（朗读中）状态，显示档案名称和已用时长。这个胶囊是刻意做得无法忽略的——悄无声息的后台 TTS 是一个信任隐患，所以豆芽儿·聆章总会显示正在朗读什么、用的是哪个声音。
 
-Behind the scenes, the backend broadcasts `speak-start` and `speak-end`
-events on `GET /events/speak`, which `DictateWindow` subscribes to via SSE.
-The pill overrides the capture session when both would render — you can't
-hear two pills at once.
+在幕后，后端会在 `GET /events/speak` 上广播 `speak-start` 和 `speak-end` 事件，`DictateWindow` 通过 SSE 订阅它们。当两者都想渲染时，胶囊会覆盖捕获会话——你不可能同时听到两个胶囊。
 
-## Non-MCP REST surface
+## 非 MCP 的 REST 接口
 
-`POST /speak` is a thin wrapper on the same code path for callers that
-don't speak MCP — shell scripts, ACP, A2A, GitHub Actions, whatever.
+`POST /speak` 是同一条代码路径的轻量封装，供那些不会说 MCP 的调用方使用——shell 脚本、ACP、A2A、GitHub Actions，随便什么都行。
 
 ```bash
 curl -X POST http://127.0.0.1:17493/speak \
@@ -226,18 +192,11 @@ curl -X POST http://127.0.0.1:17493/speak \
   -d '{"text":"Build complete.","profile":"Morgan"}'
 ```
 
-Body fields match the MCP tool: `text`, optional `profile`, `engine`,
-`personality`, `language`. Returns a `GenerationResponse` — the same shape as
-`POST /generate`.
+请求体字段与 MCP 工具一致：`text`、可选的 `profile`、`engine`、`personality`、`language`。返回 `GenerationResponse`——与 `POST /generate` 结构相同。
 
-## OpenAI-compatible API
+## 兼容 OpenAI 的 API
 
-豆芽儿·聆章 also answers OpenAI's text-to-speech API at `POST /v1/audio/speech`
-and `GET /v1/models`, so anything already built against OpenAI TTS (the
-official `openai` SDKs, Open WebUI, Home Assistant, SillyTavern, shell
-scripts) becomes a local, offline TTS by changing only the base URL. 豆芽儿·聆章
-has no API keys: pass any non-empty string, the `Authorization` header is
-ignored.
+豆芽儿·聆章还实现了 OpenAI 的语音合成 API（`POST /v1/audio/speech` 和 `GET /v1/models`），因此任何已经基于 OpenAI TTS 构建的东西（官方 `openai` SDK、Open WebUI、Home Assistant、SillyTavern、shell 脚本）只要改一下 base URL 就能变成一个本地离线的 TTS。豆芽儿·聆章没有 API Key：随便传一个非空字符串即可，`Authorization` 请求头会被忽略。
 
 ```python
 from openai import OpenAI
@@ -260,98 +219,65 @@ curl -X POST http://127.0.0.1:17493/v1/audio/speech \
   --output build.wav
 ```
 
-How the OpenAI fields map onto 豆芽儿·聆章:
+OpenAI 的字段如何映射到豆芽儿·聆章：
 
-| Field | Meaning in 豆芽儿·聆章 |
+| 字段 | 在豆芽儿·聆章中的含义 |
 | --- | --- |
-| `voice` | A voice profile, by name (case-insensitive) or id. Omit it and the [voice resolution](#voice-resolution) chain applies: the `X-Listenar-Client-Id` binding, then the default playback voice. There are no built-in `alloy`/`nova` voices — create a profile (a Kokoro preset profile named "Alloy" works fine). |
-| `model` | A TTS engine (`qwen`, `qwen_custom_voice`, `luxtts`, `chatterbox`, `chatterbox_turbo`, `tada`, `kokoro`) or a model variant such as `qwen-tts-0.6B`. OpenAI's own ids `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts` are accepted as aliases for "the engine configured on the profile", so unchanged client code works. `GET /v1/models` lists every accepted id. The model must already be downloaded (豆芽儿·聆章 → Models). |
-| `input` | The text to speak, up to 10,000 characters, in the profile's language. Long text is chunked at sentence boundaries like the rest of 豆芽儿·聆章. |
-| `response_format` | `wav` (default), `mp3`, `flac`, `opus`, `pcm` (raw 16-bit little-endian mono at 24 kHz, as OpenAI defines it; engines running at another rate are resampled) and `aac` (requires `ffmpeg` on the server's PATH). |
-| `speed` | `0.25`–`4.0`. Applied as a pitch-preserving time stretch after synthesis. |
-| `instructions` | Forwarded as the engine's instruct prompt where supported (Qwen). |
+| `voice` | 一个声音档案，按名称（不区分大小写）或 id 指定。省略它时，[声音解析顺序](#voice-resolution)链会生效：先查 `X-Listenar-Client-Id` 绑定，再查默认播放声音。这里没有内置的 `alloy`/`nova` 声音——请自行创建档案（建一个名为 "Alloy" 的 Kokoro 预置档案完全可行）。 |
+| `model` | 一个 TTS 引擎（`qwen`、`qwen_custom_voice`、`luxtts`、`chatterbox`、`chatterbox_turbo`、`tada`、`kokoro`），或像 `qwen-tts-0.6B` 这样的模型变体。OpenAI 自带的 `tts-1`、`tts-1-hd` 和 `gpt-4o-mini-tts` 会被当作"该档案上配置的引擎"的别名接受，因此客户端代码无需改动即可用。`GET /v1/models` 会列出所有可接受的 id。模型必须已经下载（豆芽儿·聆章 → 模型）。 |
+| `input` | 要朗读的文本，最长 10,000 字符，使用档案的语言。长文本会像豆芽儿·聆章其余部分一样按句子边界分块。 |
+| `response_format` | `wav`（默认）、`mp3`、`flac`、`opus`、`pcm`（按 OpenAI 的定义，24 kHz 下的 16 位小端单声道原始数据；运行在其他采样率的引擎会被重采样）以及 `aac`（要求服务器的 PATH 上有 `ffmpeg`）。 |
+| `speed` | `0.25`–`4.0`。在合成之后以保持音高的时间拉伸方式应用。 |
+| `instructions` | 在引擎支持的情况下（Qwen）作为引擎的朗读指示提示词转发。 |
 
-The profile's effects chain is applied and the output is loudness-normalized,
-exactly as in the app. The response is the finished audio in one body (no
-chunked streaming yet); nothing is written to generation history.
+档案的效果链会被应用，输出也会做响度归一化，与应用内的行为完全一致。响应是一整段完成后的音频（暂不支持分块流式）；不会写入生成历史。
 
-Errors use OpenAI's `{"error": {"message", "type", "param", "code"}}` body,
-so SDK exceptions carry the reason: `voice_not_found`, `voice_required`,
-`model_not_found`, `model_not_downloaded`, `engine_not_compatible`,
-`unsupported_format`. Validation problems come back as `400`, not FastAPI's
-`422`.
+错误使用 OpenAI 的 `{"error": {"message", "type", "param", "code"}}` 结构，因此 SDK 抛出的异常会带上原因：`voice_not_found`、`voice_required`、`model_not_found`、`model_not_downloaded`、`engine_not_compatible`、`unsupported_format`。校验类问题返回 `400`，而不是 FastAPI 的 `422`。
 
 <Callout type="warn">
-  The endpoint shares the rest of the API's trust boundary: no auth,
-  localhost by default. If you expose 豆芽儿·聆章 on a network for a tool like
-  Open WebUI, see [Remote Mode](/overview/remote-mode) and keep it behind a
-  firewall or VPN.
+  该端点与 API 其余部分共享同一个信任边界：没有认证，默认只监听 localhost。如果你要把豆芽儿·聆章暴露到网络上供 Open WebUI 之类的工具使用，请见[远程模式](/overview/remote-mode)，并把它放在防火墙或 VPN 之后。
 </Callout>
 
-## Debugging
+## 调试
 
-Use the MCP Inspector to poke tools directly without plumbing through an
-agent:
+用 MCP Inspector 直接戳工具，不用绕道智能体：
 
 ```
 npx @modelcontextprotocol/inspector http://127.0.0.1:17493/mcp
 ```
 
-Start with `listenar_list_profiles` to confirm wiring, then
-`listenar_speak` for end-to-end — you should hear audio and see the
-generation land in the Captures tab.
+先用 `listenar_list_profiles` 确认连接正常，再用 `listenar_speak` 做端到端验证——你应该能听到音频，并看到这次生成落入「捕获」标签页。
 
 <Callout type="info">
-  If an agent can't reach the server, the first thing to check is that
-  豆芽儿·聆章 is running — the backend only listens while the desktop app is
-  open. The stdio shim surfaces this as a JSON-RPC error on the client
-  side after its 30-second health-wait window elapses.
+  如果智能体连不上服务器，首先要检查的是豆芽儿·聆章是否在运行——只有桌面应用打开时后端才会监听。stdio 垫片会在 30 秒的健康等待窗口结束后，在客户端一侧把这个情况报成 JSON-RPC 错误。
 </Callout>
 
-## Security
+## 安全
 
-- **Localhost only.** The server binds to `127.0.0.1`. If you ever point
-  豆芽儿·聆章 at a non-loopback interface (e.g. remote-mode over a trusted
-  network), add a bearer token — it's on the roadmap but not in 0.5.0.
-- **No auth today.** Any process that can connect to your loopback can
-  call MCP. That's the same trust boundary as the rest of 豆芽儿·聆章's REST
-  API and is appropriate for a single-user local tool.
-- **`audio_path` reads are unrestricted** against the same trust
-  boundary. If you're scripting against a shared host, prefer
-  `audio_base64` so you don't have to think about path sandboxing.
-- **Voice cloning consent applies.** See [Voice Cloning](/overview/voice-cloning#limitations)
-  — an agent being able to call `listenar_speak` in someone's voice
-  doesn't change the ethics of whose voices you clone.
+- **仅限 localhost。** 服务器绑定在 `127.0.0.1`。如果你把豆芽儿·聆章指向了非回环接口（例如通过可信网络使用远程模式），请加上 bearer token——这已在路线图上，但 0.5.0 里还没有。
+- **目前没有认证。** 任何能连到你回环地址的进程都可以调用 MCP。这与豆芽儿·聆章 REST API 其余部分的信任边界相同，对于单用户的本地工具来说是合适的。
+- **`audio_path` 的读取不受限制**，同样受制于这个信任边界。如果你要在共享主机上写脚本，优先用 `audio_base64`，这样就不用考虑路径沙箱的问题。
+- **声音克隆需要授权。** 见[声音克隆](/overview/voice-cloning#limitations)——智能体能够用某个人的声音调用 `listenar_speak`，并不会改变你克隆他人声音时的伦理责任。
 
-## Implementation notes
+## 实现要点
 
-- **Transport:** Streamable HTTP (Nov-2025 MCP spec, post-SSE). Claude
-  Code, Cursor, Windsurf, and VS Code MCP extensions all support it.
-- **Package naming:** the backend package is `backend/mcp_server/`, not
-  `mcp`, to avoid shadowing the PyPI `mcp` package FastMCP imports
-  internally.
-- **Dependencies:** `fastmcp>=3.0,<4.0`, `sse-starlette>=2.0`.
-- **Lifespan:** mounting FastMCP requires the `lifespan=` kwarg on
-  `FastAPI()` — the startup/shutdown event decorators are incompatible
-  with FastMCP's Streamable HTTP session manager. The 豆芽儿·聆章 app.py
-  composes both into one async context manager.
+- **传输方式：** Streamable HTTP（2025 年 11 月的 MCP 规范，取代 SSE）。Claude Code、Cursor、Windsurf 和 VS Code MCP 扩展都支持它。
+- **包命名：** 后端包是 `backend/mcp_server/` 而不是 `mcp`，以免遮蔽 FastMCP 内部导入的 PyPI `mcp` 包。
+- **依赖：** `fastmcp>=3.0,<4.0`、`sse-starlette>=2.0`。
+- **生命周期：** 挂载 FastMCP 要求在 `FastAPI()` 上传入 `lifespan=` kwarg——启动/关闭事件的装饰器与 FastMCP 的 Streamable HTTP 会话管理器不兼容。豆芽儿·聆章的 app.py 把两者组合进同一个异步上下文管理器。
 
-For the full developer-facing tour of the code layout, see
-`backend/mcp_server/README.md` in the repo.
+想完整了解代码布局，请看仓库中的 `backend/mcp_server/README.md`。
 
-## Next steps
+## 下一步
 
 <Cards>
-  <Card title="Voice Personalities" href="/overview/voice-personalities">
-    Persona mode (`personality: true`) for agents that should
-    transform text in-character before speaking.
+  <Card title="人物设定" href="/overview/voice-personalities">
+    人设模式（`personality: true`），适合那些应当先入戏改写文本再朗读的智能体。
   </Card>
-  <Card title="Dictation" href="/overview/dictation">
-    The pill that surfaces agent speech is the same one that surfaces
-    your dictations — one mental model for both directions of the loop.
+  <Card title="听写" href="/overview/dictation">
+    显示智能体朗读的胶囊，和显示你听写的胶囊是同一个——两个方向共用一套心智模型。
   </Card>
-  <Card title="Captures" href="/overview/captures">
-    Every agent-initiated speak lands in the Captures tab with its
-    generated audio — replay, download, repurpose.
+  <Card title="捕获" href="/overview/captures">
+    每次由智能体发起的朗读都会带着生成的音频落入「捕获」标签页——回放、下载、再利用。
   </Card>
 </Cards>

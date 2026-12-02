@@ -1,17 +1,17 @@
 ---
-title: "TTS Generation"
-description: "How text-to-speech generation works across 豆芽儿·聆章's multi-engine backend"
+title: "TTS 生成"
+description: "文本转语音生成在豆芽儿·聆章多引擎后端中的工作原理"
 ---
 
-## Overview
+## 概览
 
-豆芽儿·聆章 ships eight TTS engines — Qwen3-TTS, Qwen CustomVoice, Qwen VoiceDesign, LuxTTS, Chatterbox Multilingual, Chatterbox Turbo, TADA, and Kokoro — behind a single `TTSBackend` Protocol. All of them expose the same async interface so the routes and services don't need per-engine branching.
+豆芽儿·聆章内置八个 TTS 引擎——Qwen3-TTS、Qwen CustomVoice、Qwen VoiceDesign、LuxTTS、Chatterbox Multilingual、Chatterbox Turbo、TADA 和 Kokoro——它们统一暴露在单一的 `TTSBackend` 协议之下。所有引擎都提供相同的异步接口，因此路由和服务层不需要按引擎分支。
 
-This page covers how generation flows through that abstraction. For the step-by-step guide to adding a new engine, see [TTS Engines](/developer/tts-engines).
+本页说明生成流程如何穿过这层抽象。新增引擎的分步指南见 [TTS 引擎](/developer/tts-engines)。
 
-## The `TTSBackend` Protocol
+## `TTSBackend` 协议
 
-Every engine implements the same contract (defined in `backend/backends/__init__.py`):
+每个引擎都实现同一份契约（定义于 `backend/backends/__init__.py`）：
 
 ```python
 @runtime_checkable
@@ -35,9 +35,9 @@ class TTSBackend(Protocol):
     def is_loaded(self) -> bool: ...
 ```
 
-## The `ModelConfig` Registry
+## `ModelConfig` 注册表
 
-Each downloadable model variant is described by a `ModelConfig` dataclass:
+每个可下载的模型变体都由一个 `ModelConfig` 数据类描述：
 
 ```python
 @dataclass
@@ -54,17 +54,17 @@ class ModelConfig:
     languages: list[str] = field(default_factory=lambda: ["en"])
 ```
 
-Registry helpers in `backends/__init__.py` replace what used to be per-engine `if/elif` chains:
+`backends/__init__.py` 中的注册表辅助函数取代了过去按引擎写的 `if/elif` 链：
 
-- `get_all_model_configs()` — every TTS + STT variant
-- `get_tts_model_configs()` — only TTS variants
-- `get_model_config(model_name)` — lookup by name
-- `engine_needs_trim(engine)` — whether output should run through `trim_tts_output()`
-- `engine_retries_runaway(engine)` — whether unstable output should be retried as smaller chunks
-- `load_engine_model(engine, model_size)` — downloads + loads, handles engines with multiple sizes
-- `get_tts_backend_for_engine(engine)` — thread-safe backend factory with double-checked locking
+- `get_all_model_configs()` — 全部 TTS + STT 变体
+- `get_tts_model_configs()` — 仅 TTS 变体
+- `get_model_config(model_name)` — 按名称查找
+- `engine_needs_trim(engine)` — 输出是否需要经过 `trim_tts_output()`
+- `engine_retries_runaway(engine)` — 不稳定输出是否需要拆成更小的块重试
+- `load_engine_model(engine, model_size)` — 下载并加载，处理存在多种尺寸的引擎
+- `get_tts_backend_for_engine(engine)` — 采用双重检查锁定的线程安全后端工厂
 
-The `TTS_ENGINES` dict is the canonical list of shipped engine names:
+`TTS_ENGINES` 字典是随附引擎名称的权威列表：
 
 ```python
 TTS_ENGINES = {
@@ -78,24 +78,24 @@ TTS_ENGINES = {
 }
 ```
 
-## Voice Prompt Patterns
+## 声音提示模式
 
-Each engine chooses how to represent a voice in the prompt dict returned from `create_voice_prompt()`. Three patterns are in use today:
+每个引擎自行决定如何在 `create_voice_prompt()` 返回的提示字典中表示声音。目前在用的是三种模式：
 
-**Pattern A — Pre-computed tensors** (Qwen3-TTS, LuxTTS)
+**模式 A — 预先计算的张量**（Qwen3-TTS、LuxTTS）
 
 ```python
 encoded = model.encode_prompt(audio_path)
 return encoded, False  # (prompt_dict, was_cached)
 ```
 
-**Pattern B — Deferred file paths** (Chatterbox, Chatterbox Turbo, TADA)
+**模式 B — 延迟解析的文件路径**（Chatterbox、Chatterbox Turbo、TADA）
 
 ```python
 return {"ref_audio": audio_path, "ref_text": reference_text}, False
 ```
 
-**Pattern C — Preset voice pointer** (Kokoro, Qwen CustomVoice)
+**模式 C — 预置音色指针**（Kokoro、Qwen CustomVoice）
 
 ```python
 return {
@@ -105,31 +105,31 @@ return {
 }, False
 ```
 
-Pattern C is the shape used for profiles where `voice_type == "preset"` — there's no cloning step; the engine looks up a baked-in voice by ID.
+模式 C 用于 `voice_type == "preset"` 的档案——没有克隆步骤，引擎直接按 ID 查找内置音色。
 
-Engines that cache voice prompts prefix their cache keys to avoid collisions:
+支持缓存声音提示的引擎会给缓存键加上前缀以避免冲突：
 
 ```python
 cache_key = f"{engine}_{hash(audio_path, reference_text)}"
 ```
 
-## Device Selection
+## 设备选择
 
-Engines pick their device through `get_torch_device()` in `backends/base.py`, which layers:
+引擎通过 `backends/base.py` 中的 `get_torch_device()` 选择设备，它按以下顺序逐层判断：
 
-1. `LISTENAR_FORCE_CPU` environment override
-2. CUDA (if compiled and available)
-3. XPU (Intel Arc via IPEX)
-4. MPS (Apple Silicon) — **only for engines that support it**; some (Chatterbox, older Qwen paths) skip MPS and fall back to CPU due to upstream operator gaps
+1. `LISTENAR_FORCE_CPU` 环境变量强制覆盖
+2. CUDA（如果已编译且可用）
+3. XPU（Intel Arc，通过 IPEX）
+4. MPS（Apple Silicon）— **仅对支持它的引擎生效**；某些引擎（Chatterbox、较早的 Qwen 路径）会因上游算子缺失而跳过 MPS 回退到 CPU
 5. CPU
 
-Qwen TTS uses MLX directly on Apple Silicon instead of going through PyTorch — see `mlx_backend.py`.
+Qwen TTS 在 Apple Silicon 上直接使用 MLX 而不走 PyTorch——见 `mlx_backend.py`。
 
-## Generation Flow
+## 生成流程
 
-The request path from frontend to audio file:
+从前端到音频文件的请求链路：
 
-1. **Request** — `POST /generate` with `GenerationRequest`:
+1. **请求** — 携带 `GenerationRequest` 调用 `POST /generate`：
    ```json
    {
      "profile_id": "uuid",
@@ -142,32 +142,32 @@ The request path from frontend to audio file:
      "max_chunk_chars": 800
    }
    ```
-   The `engine` field is validated against the regex `^(qwen|qwen_custom_voice|luxtts|chatterbox|chatterbox_turbo|tada|kokoro)$`.
+   `engine` 字段会针对正则 `^(qwen|qwen_custom_voice|luxtts|chatterbox|chatterbox_turbo|tada|kokoro)$` 做校验。
 
-2. **Route** — `routes/generate.py` validates input and delegates.
+2. **路由** — `routes/generate.py` 校验输入并委派处理。
 
-3. **Service** — `services/generation.py` fetches the profile, resolves the engine backend via `get_tts_backend_for_engine(engine)`, and ensures the model is loaded (downloading it on first use with live progress).
+3. **服务** — `services/generation.py` 获取档案，通过 `get_tts_backend_for_engine(engine)` 解析引擎后端，并确保模型已加载（首次使用时会下载，并展示实时进度）。
 
-4. **Voice prompt** — the service calls `create_voice_prompt()` (or the preset equivalent). For cloned profiles with multiple samples, it calls `combine_voice_prompts()` first to merge reference audio.
+4. **声音提示** — 服务调用 `create_voice_prompt()`（或对应的预置版本）。对于含多个样本的克隆档案，会先调用 `combine_voice_prompts()` 合并参考音频。
 
-5. **Queue** — the request is serialized through `services/task_queue.py` to avoid multiple generations fighting for the GPU.
+5. **队列** — 请求通过 `services/task_queue.py` 串行化，避免多次生成争抢 GPU。
 
-6. **Inference** — the engine's `generate()` returns `(audio_array, sample_rate)`.
+6. **推理** — 引擎的 `generate()` 返回 `(audio_array, sample_rate)`。
 
-7. **Validate and post-process** — engines with `retries_runaway=True` retry unstable output as smaller chunks. If `engine_needs_trim(engine)` is True, `trim_tts_output()` strips trailing silence. Effects chains (if any) are applied per generation version, not the clean version.
+7. **校验与后处理** — `retries_runaway=True` 的引擎会把不稳定的输出拆成更小的块重试。若 `engine_needs_trim(engine)` 为 True，`trim_tts_output()` 会裁掉尾部静音。效果链（如果有）按生成版本应用，而不是作用于干净版本。
 
-8. **Persist** — audio is written to the generations directory, a row is inserted into the `generations` table, and the response includes the generation metadata.
+8. **持久化** — 音频写入生成目录，向 `generations` 表插入一行，响应中包含生成元数据。
 
-## Chunking for Long Text
+## 长文本分块
 
-Text longer than `max_chunk_chars` (default 800, range 100–5000) is split at sentence boundaries, generated in sequence, and crossfaded together. The chunking behavior is engine-agnostic — it lives in the service layer, not in individual backends.
+超过 `max_chunk_chars`（默认 800，取值范围 100–5000）的文本会按句子边界切分、依次生成，再交叉淡化拼接在一起。分块行为与引擎无关——它位于服务层，而不是各个后端中。
 
-## Instruct Mode
+## Instruct 模式
 
-Two engines support natural-language delivery control via the `instruct` kwarg:
+有两个引擎支持通过 `instruct` 关键字参数用自然语言控制演绎方式：
 
-- **Qwen CustomVoice** — `supports_instruct=True`, fully wired to the model's instruct head.
-- **Qwen Base** — silently drops the instruct text (`supports_instruct=False`). The frontend hides the instruct input for Base profiles.
+- **Qwen CustomVoice** — `supports_instruct=True`，完整接入模型的 instruct head。
+- **Qwen Base** — 会静默丢弃 instruct 文本（`supports_instruct=False`）。前端会对 Base 档案隐藏 instruct 输入框。
 
 ```python
 # Good instruct prompts:
@@ -176,11 +176,11 @@ Two engines support natural-language delivery control via the `instruct` kwarg:
 "authoritative, broadcast quality"
 ```
 
-Other engines ignore `instruct` entirely.
+其他引擎完全忽略 `instruct`。
 
-## Memory Management
+## 内存管理
 
-Models are loaded lazily on first use and kept in memory. Switching between model sizes (e.g. Qwen 1.7B ↔ 0.6B) unloads the previous model before loading the new one to avoid OOM:
+模型在首次使用时懒加载并常驻内存。在不同模型尺寸之间切换（例如 Qwen 1.7B ↔ 0.6B）时，会先卸载上一个模型再加载新的，以避免 OOM：
 
 ```python
 def unload_model(self):
@@ -191,16 +191,16 @@ def unload_model(self):
             torch.cuda.empty_cache()
 ```
 
-The model management API (`/models/load`, `/models/unload`) lets users free VRAM manually — see [Model Management](/developer/model-management).
+模型管理 API（`/models/load`、`/models/unload`）允许用户手动释放显存——见[模型管理](/developer/model-management)。
 
-## API Endpoints
+## API 端点
 
-| Method | Endpoint | Description |
+| 方法 | 端点 | 说明 |
 |--------|----------|-------------|
-| POST | `/generate` | Generate speech from text |
-| GET | `/audio/{generation_id}` | Serve generated audio file |
+| POST | `/generate` | 根据文本生成语音 |
+| GET | `/audio/{generation_id}` | 提供已生成的音频文件 |
 
-### Response schema
+### 响应结构
 
 ```json
 {
@@ -218,16 +218,16 @@ The model management API (`/models/load`, `/models/unload`) lets users free VRAM
 }
 ```
 
-## Performance Considerations
+## 性能考量
 
-- **CUDA** is the fastest backend for every PyTorch-based engine. Apple Silicon MLX is competitive with CUDA for Qwen TTS specifically.
-- **Serial queue** — only one generation runs at a time per process; concurrent requests are queued.
-- **Voice prompt caching** saves ~1-2s on repeated generations from the same profile.
-- **Model pinning** — the first load is slow (download + load), subsequent generations reuse the cached model in memory.
+- 对所有基于 PyTorch 的引擎而言，**CUDA** 是最快的后端。Apple Silicon MLX 在 Qwen TTS 上与 CUDA 难分伯仲。
+- **串行队列** — 每个进程同时只跑一次生成；并发请求会被排队。
+- **声音提示缓存**可为同一档案的重复生成节省约 1–2 秒。
+- **模型固定** — 首次加载较慢（下载 + 加载），后续生成复用内存中缓存的模型。
 
-### Per-engine VRAM (approximate, on CUDA)
+### 各引擎显存占用（大致，CUDA 上）
 
-| Engine | VRAM |
+| 引擎 | 显存 |
 |--------|------|
 | Kokoro | ~150 MB |
 | LuxTTS | ~1 GB |
@@ -238,16 +238,16 @@ The model management API (`/models/load`, `/models/unload`) lets users free VRAM
 | TADA 1B | ~4 GB |
 | TADA 3B | ~8 GB |
 
-## Next Steps
+## 下一步
 
 <Cards>
-  <Card title="TTS Engines" href="/developer/tts-engines">
-    Add a new engine — full phased workflow
+  <Card title="TTS 引擎" href="/developer/tts-engines">
+    新增一个引擎——完整的分阶段流程
   </Card>
-  <Card title="Model Management" href="/developer/model-management">
-    Downloading, loading, and unloading models
+  <Card title="模型管理" href="/developer/model-management">
+    模型的下载、加载与卸载
   </Card>
-  <Card title="Voice Profiles" href="/developer/voice-profiles">
-    Cloned vs preset profile schema
+  <Card title="声音档案" href="/developer/voice-profiles">
+    克隆档案与预置档案的表结构对比
   </Card>
 </Cards>

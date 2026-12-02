@@ -1,118 +1,118 @@
 ---
-title: "Voice Cloning"
-description: "Clone any voice from a few seconds of reference audio"
+title: "声音克隆"
+description: "只需几秒参考音频，就能克隆出任何人的声音"
 ---
 
-## Overview
+## 概述
 
-豆芽儿·聆章 can replicate a specific person's voice from a short audio sample — known as **zero-shot voice cloning**. You provide 10-30 seconds of clear speech, the model extracts a voice embedding, and from then on you can generate any text in that voice.
+豆芽儿·聆章可以用一段很短的音频样本复现某个特定的人的声音——这称为**零样本声音克隆**。你提供 10-30 秒清晰的语音，模型会提取出声音嵌入，此后你就能用这个声音朗读任意文本。
 
-Five engines in 0.4 support cloning:
+0.4 中有五个引擎支持克隆：
 
-| Engine                      | Languages | Strengths                                                                  |
+| 引擎 | 语言 | 优势 |
 | --------------------------- | --------- | -------------------------------------------------------------------------- |
-| **Qwen3-TTS** (0.6B / 1.7B) | 10        | High-quality multilingual, supports delivery instructions on the same kwarg |
-| **Chatterbox Multilingual** | 23        | Broadest language coverage — Arabic, Hindi, Swahili, Hebrew, more          |
-| **Chatterbox Turbo**        | English   | Fast 350M model with paralinguistic emotion tags (`[laugh]`, `[sigh]`)     |
-| **LuxTTS**                  | English   | Lightweight (~1 GB VRAM), 48 kHz output, 150x realtime on CPU              |
-| **TADA** (1B / 3B)          | 10        | Speech-language model with 700s+ coherent long-form generation             |
+| **Qwen3-TTS** (0.6B / 1.7B) | 10        | 高质量多语言，支持用同一个 kwarg 传递朗读指示 |
+| **Chatterbox Multilingual** | 23        | 语言覆盖最广——阿拉伯语、印地语、斯瓦希里语、希伯来语等 |
+| **Chatterbox Turbo**        | 英语      | 快速 350M 模型，支持副语言情感标记（`[laugh]`、`[sigh]`） |
+| **LuxTTS**                  | 英语      | 轻量（显存约 1 GB），48 kHz 输出，CPU 上 150 倍实时 |
+| **TADA** (1B / 3B)          | 10        | 语音语言模型，700 秒以上的连贯长文本生成 |
 
 <Callout type="info">
-  Don't want to record audio? Use a curated voice from Kokoro or Qwen CustomVoice instead — see [Preset Voices](/overview/preset-voices).
+  不想录音频？那就用 Kokoro 或 Qwen CustomVoice 提供的精选声音——见[预置声音](/overview/preset-voices)。
 </Callout>
 
-## How It Works
+## 工作原理
 
 <Steps>
-  <Step title="Upload or Record Sample">
-    Provide 10-30 seconds of clear speech from the target voice
+  <Step title="上传或录制样本">
+    提供目标声音 10-30 秒清晰的语音
   </Step>
-  <Step title="Engine Analysis">
-    The selected engine analyzes vocal characteristics, tone, and speaking patterns
+  <Step title="引擎分析">
+    所选引擎分析音色特征、语气和说话习惯
   </Step>
-  <Step title="Voice Profile Created">
-    A voice embedding is generated and stored with your profile
+  <Step title="生成声音档案">
+    生成声音嵌入并随你的档案一起保存
   </Step>
-  <Step title="Generate Speech">
-    Use the profile to generate any text in the cloned voice
+  <Step title="生成语音">
+    用该档案以克隆出的声音朗读任意文本
   </Step>
 </Steps>
 
-## Choosing an Engine for Cloning
+## 如何选择克隆引擎
 
-Different engines suit different use cases. The profile grid greys out unsupported engines so you can switch easily.
+不同引擎适合不同场景。档案网格会把不支持的引擎置灰，方便你随时切换。
 
-| If you want…                                       | Pick                  |
+| 如果你想要……                                       | 选它                  |
 | -------------------------------------------------- | --------------------- |
-| Best overall quality on a few common languages     | **Qwen3-TTS 1.7B**    |
-| Faster generation, slightly lower quality          | **Qwen3-TTS 0.6B**    |
-| Languages outside Qwen's 10 (Arabic, Hindi, etc.)  | **Chatterbox Multilingual** |
-| Expressive English with `[laugh]` `[sigh]` tags    | **Chatterbox Turbo**  |
-| CPU-only or GPU-light setup, English               | **LuxTTS**            |
-| Long-form generation (audiobooks, full chapters)   | **TADA 3B**           |
+| 在几种常用语言上兼顾最佳质量     | **Qwen3-TTS 1.7B**    |
+| 生成更快，质量略差一点          | **Qwen3-TTS 0.6B**    |
+| Qwen 那 10 种语言之外的语言（阿拉伯语、印地语等）  | **Chatterbox Multilingual** |
+| 带 `[laugh]` `[sigh]` 标记的富有表现力的英语    | **Chatterbox Turbo**  |
+| 仅用 CPU 或 GPU 占用很低的方案，英语               | **LuxTTS**            |
+| 长文本生成（有声书、完整章节）   | **TADA 3B**           |
 
-## Best Practices
+## 最佳实践
 
-### Sample Quality
+### 样本质量
 
 <Cards>
-  <Card title="Do">
-    - Use 10-30 seconds of audio
-    - Clear, consistent speaking
-    - Minimal background noise
-    - Natural speaking pace
+  <Card title="要">
+    - 10-30 秒音频
+    - 吐字清晰、语气稳定
+    - 背景噪音尽量少
+    - 自然的口语节奏
   </Card>
-  <Card title="Don't">
-    - Very short clips (< 5 seconds)
-    - Heavy background noise
-    - Music or overlapping voices
-    - Heavily processed audio
+  <Card title="不要">
+    - 太短的片段（少于 5 秒）
+    - 明显的背景噪音
+    - 有音乐或其他人声重叠
+    - 经过大量后期处理的音频
   </Card>
 </Cards>
 
-### Multiple Samples
+### 多个样本
 
-Adding multiple samples from the same speaker can improve quality:
+加入同一说话人的多个样本可以提升质量：
 
-- Different speaking styles (casual, formal)
-- Different emotions (happy, serious)
-- Different recording conditions
+- 不同的说话风格（随意、正式）
+- 不同的情绪（开心、严肃）
+- 不同的录音条件
 
 <Callout type="info">
-  The model will learn a more robust representation from diverse samples. Especially helpful for distinctive voices the model might otherwise smooth over.
+  样本越多样，模型学到的表征越稳健。对于那些特征鲜明、否则容易被模型抹平的嗓音尤其有帮助。
 </Callout>
 
-## Supported Languages by Engine
+## 各引擎支持的语言
 
-- **Qwen3-TTS** — English, Chinese, Japanese, Korean, German, French, Russian, Portuguese, Spanish, Italian (10)
-- **Chatterbox Multilingual** — Arabic, Chinese, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Italian, Japanese, Korean, Malay, Norwegian, Polish, Portuguese, Russian, Spanish, Swahili, Swedish, Turkish (23)
-- **Chatterbox Turbo** — English
-- **LuxTTS** — English
-- **TADA 3B** — 10 multilingual; **TADA 1B** — English
+- **Qwen3-TTS**——英语、中文、日语、韩语、德语、法语、俄语、葡萄牙语、西班牙语、意大利语（10 种）
+- **Chatterbox Multilingual**——阿拉伯语、中文、丹麦语、荷兰语、英语、芬兰语、法语、德语、希腊语、希伯来语、印地语、意大利语、日语、韩语、马来语、挪威语、波兰语、葡萄牙语、俄语、西班牙语、斯瓦希里语、瑞典语、土耳其语（23 种）
+- **Chatterbox Turbo**——英语
+- **LuxTTS**——英语
+- **TADA 3B**——10 种多语言；**TADA 1B**——英语
 
-For complete language tables and engine-specific notes, see the [TTS Engines developer guide](/developer/tts-engines).
+完整的语言表格和引擎专属说明，见 [TTS 引擎开发者指南](/developer/tts-engines)。
 
-## Limitations
+## 局限性
 
 <Callout type="warn">
-  Voice cloning should only be used with consent. Ensure you have permission to clone someone's voice. See the project's [SECURITY.md](https://github.com/perfectckgmail/listenar/blob/main/SECURITY.md) and your local laws on synthetic voice content.
+  声音克隆只能在获得授权的前提下使用。请确保你有权克隆对方的声音。详见项目的 [SECURITY.md](https://github.com/perfectckgmail/listenar/blob/main/SECURITY.md) 以及你所在地区关于合成语音内容的法律法规。
 </Callout>
 
-- Quality depends on sample clarity — noisy samples produce noisy clones
-- Works best with consistent speaking tone within a sample
-- May struggle with extreme accents or speech impediments
-- Background noise reduces quality and can introduce artifacts
+- 质量取决于样本的清晰度——嘈杂的样本会克隆出嘈杂的声音
+- 样本内语气越一致，效果越好
+- 对极重的口音或语音障碍可能力有不逮
+- 背景噪音会拉低质量，还可能带来杂音
 
-## Next Steps
+## 下一步
 
 <Cards>
-  <Card title="Creating Voice Profiles" href="/overview/creating-voice-profiles">
-    Step-by-step guide to creating profiles
+  <Card title="创建声音档案" href="/overview/creating-voice-profiles">
+    创建档案的分步指南
   </Card>
-  <Card title="Preset Voices" href="/overview/preset-voices">
-    Use built-in voices instead of cloning
+  <Card title="预置声音" href="/overview/preset-voices">
+    用内置声音代替克隆
   </Card>
-  <Card title="Generating Speech" href="/overview/generating-speech">
-    Use a profile to generate audio
+  <Card title="生成语音" href="/overview/generating-speech">
+    用档案生成音频
   </Card>
 </Cards>

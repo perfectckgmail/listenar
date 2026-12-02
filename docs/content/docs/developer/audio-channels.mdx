@@ -1,23 +1,23 @@
 ---
-title: "Audio Channels"
-description: "How audio output routing works in 豆芽儿·聆章"
+title: "音频通道"
+description: "豆芽儿·聆章中音频输出路由的工作原理"
 ---
 
-## Overview
+## 概览
 
-Audio channels allow routing voice output to different audio devices. This is useful for multi-output setups where different voices should play through different speakers or applications.
+音频通道允许把声音输出路由到不同的音频设备。这在多输出场景下很有用——例如让不同角色的声音从不同扬声器或应用中播放。
 
-## Architecture
+## 架构
 
-**Channel:** A named audio bus that can be assigned to output devices.
+**通道（Channel）：** 一条命名的音频总线，可以被指派到输出设备。
 
-**Device Mapping:** Links channels to OS audio device identifiers.
+**设备映射（Device Mapping）：** 把通道与操作系统音频设备标识关联起来。
 
-**Profile Mapping:** Links voice profiles to channels (many-to-many).
+**档案映射（Profile Mapping）：** 把声音档案关联到通道（多对多）。
 
-## Data Model
+## 数据模型
 
-### AudioChannel Table
+### audio_channels 表
 
 ```python
 class AudioChannel(Base):
@@ -29,7 +29,7 @@ class AudioChannel(Base):
     created_at = Column(DateTime)
 ```
 
-### ChannelDeviceMapping Table
+### channel_device_mappings 表
 
 ```python
 class ChannelDeviceMapping(Base):
@@ -40,7 +40,7 @@ class ChannelDeviceMapping(Base):
     device_id = Column(String)  # OS device identifier
 ```
 
-### ProfileChannelMapping Table
+### profile_channel_mappings 表
 
 ```python
 class ProfileChannelMapping(Base):
@@ -50,9 +50,9 @@ class ProfileChannelMapping(Base):
     channel_id = Column(String, ForeignKey("audio_channels.id"), primary_key=True)
 ```
 
-## Default Channel
+## 默认通道
 
-A default channel is created on database initialization:
+数据库初始化时会创建一个默认通道：
 
 ```python
 def init_db():
@@ -79,9 +79,9 @@ def init_db():
             db.add(mapping)
 ```
 
-## Core Operations
+## 核心操作
 
-### Creating a Channel
+### 创建通道
 
 ```python
 async def create_channel(
@@ -113,7 +113,7 @@ async def create_channel(
     db.commit()
 ```
 
-### Updating a Channel
+### 更新通道
 
 ```python
 async def update_channel(
@@ -147,7 +147,7 @@ async def update_channel(
     db.commit()
 ```
 
-### Deleting a Channel
+### 删除通道
 
 ```python
 async def delete_channel(channel_id: str, db: Session) -> bool:
@@ -168,9 +168,9 @@ async def delete_channel(channel_id: str, db: Session) -> bool:
     db.commit()
 ```
 
-## Voice Assignment
+## 声音指派
 
-### Assigning Voices to Channel
+### 把声音指派到通道
 
 ```python
 async def set_channel_voices(
@@ -203,7 +203,7 @@ async def set_channel_voices(
     db.commit()
 ```
 
-### Assigning Channels to Voice
+### 把通道指派到声音
 
 ```python
 async def set_profile_channels(
@@ -230,21 +230,21 @@ async def set_profile_channels(
     db.commit()
 ```
 
-## API Endpoints
+## API 端点
 
-| Method | Endpoint | Description |
+| 方法 | 端点 | 说明 |
 |--------|----------|-------------|
-| GET | `/channels` | List all channels |
-| POST | `/channels` | Create a channel |
-| GET | `/channels/{id}` | Get channel by ID |
-| PUT | `/channels/{id}` | Update channel |
-| DELETE | `/channels/{id}` | Delete channel |
-| GET | `/channels/{id}/voices` | Get assigned voices |
-| PUT | `/channels/{id}/voices` | Set assigned voices |
-| GET | `/profiles/{id}/channels` | Get profile's channels |
-| PUT | `/profiles/{id}/channels` | Set profile's channels |
+| GET | `/channels` | 列出所有通道 |
+| POST | `/channels` | 创建一个通道 |
+| GET | `/channels/{id}` | 按 ID 获取通道 |
+| PUT | `/channels/{id}` | 更新通道 |
+| DELETE | `/channels/{id}` | 删除通道 |
+| GET | `/channels/{id}/voices` | 获取已指派的声音 |
+| PUT | `/channels/{id}/voices` | 设置已指派的声音 |
+| GET | `/profiles/{id}/channels` | 获取档案的通道 |
+| PUT | `/profiles/{id}/channels` | 设置档案的通道 |
 
-## Request/Response Schemas
+## 请求/响应结构
 
 ### AudioChannelCreate
 
@@ -275,36 +275,36 @@ async def set_profile_channels(
 }
 ```
 
-## Use Cases
+## 使用场景
 
-### Multi-Output Setup
+### 多输出配置
 
-**Scenario:** Stream with different voice characters
+**场景：** 用不同角色配音进行推流
 
-1. Create "Stream" channel → OBS virtual audio
-2. Create "Monitor" channel → Headphones
-3. Assign "Narrator" profile → Both channels
-4. Assign "Character 1" profile → Stream only
+1. 创建 "Stream"（推流）通道 → OBS 虚拟音频设备
+2. 创建 "Monitor"（监听）通道 → 耳机
+3. 指派 "Narrator"（旁白）档案 → 两条通道
+4. 指派 "Character 1"（角色 1）档案 → 仅推流通道
 
-### Virtual Audio Cables
+### 虚拟音频线缆
 
-Common device IDs for virtual audio:
+虚拟音频常用的设备：
 - VB-Audio Virtual Cable
-- BlackHole (macOS)
-- Soundflower (macOS)
+- BlackHole（macOS）
+- Soundflower（macOS）
 
-## Frontend Integration
+## 前端集成
 
-The frontend needs to:
+前端需要：
 
-1. **Enumerate devices** using Web Audio API or Tauri
-2. **Display channel list** with device assignments
-3. **Allow profile assignment** via drag/drop or dropdown
-4. **Route playback** to correct device based on profile's channel
+1. **枚举设备**，通过 Web Audio API 或 Tauri
+2. **显示通道列表**及其设备指派
+3. **允许档案指派**，通过拖放或下拉选择
+4. **路由播放**，依据档案所属通道送到正确的设备
 
-## Limitations
+## 限制
 
-- Device IDs are OS-specific
-- Hot-plugging may invalidate device IDs
-- Default channel cannot be modified/deleted
-- Frontend handles actual audio routing (backend just stores config)
+- 设备 ID 与操作系统相关
+- 热插拔可能导致设备 ID 失效
+- 默认通道不可修改或删除
+- 实际的音频路由由前端处理（后端只存储配置）

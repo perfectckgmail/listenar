@@ -1,30 +1,30 @@
 ---
-title: "Voice Profiles"
-description: "How voice profile management works in 豆芽儿·聆章"
+title: "声音档案"
+description: "豆芽儿·聆章中声音档案管理的实现原理"
 ---
 
-## Overview
+## 概览
 
-Voice profiles are the unit of "a saved voice" in 豆芽儿·聆章. As of 0.4 they support two flavors backed by the same `profiles` table:
+声音档案是豆芽儿·聆章中「一个已保存的声音」的基本单位。从 0.4 开始，它们支持两种类型，共用同一张 `profiles` 表：
 
-- **Cloned profiles** — store one or more reference audio samples; the cloning engine generates a voice embedding at use time
-- **Preset profiles** — store no audio; just a pointer to an engine-specific pre-built voice (e.g. Kokoro's `am_adam`, Qwen CustomVoice's `Ryan`)
+- **克隆档案** — 存储一条或多条参考音频样本；克隆引擎在使用时生成声音嵌入
+- **预置档案** — 不存储音频，只保存一个指向引擎专属预置音色的指针（例如 Kokoro 的 `am_adam`、Qwen CustomVoice 的 `Ryan`）
 
-The schema also reserves a third type, `designed`, for future text-described voices. Not currently used by any shipped engine.
+表结构中还预留了第三种类型 `designed`，用于将来通过文本描述定义声音。目前没有任何随附引擎使用它。
 
-## Architecture
+## 架构
 
-The voice profile system consists of three main components:
+声音档案系统由三个主要组件构成：
 
-**Database Layer:** SQLite tables store profile metadata, sample references (cloned), and engine + voice ID (preset).
+**数据库层：** SQLite 表保存档案元数据、样本引用（克隆档案）以及引擎与音色 ID（预置档案）。
 
-**File Storage:** Audio samples are stored on disk in a structured directory format. Preset profiles have no on-disk audio.
+**文件存储：** 音频样本以结构化的目录格式存放在磁盘上。预置档案没有磁盘上的音频。
 
-**Profile Module:** `backend/services/profiles.py` provides the business logic for CRUD operations and dispatches to the appropriate engine based on `voice_type`.
+**档案模块：** `backend/services/profiles.py` 提供 CRUD 操作的业务逻辑，并根据 `voice_type` 派发给相应引擎。
 
-## Data Model
+## 数据模型
 
-### VoiceProfile Table
+### VoiceProfile 表
 
 ```python
 class VoiceProfile(Base):
@@ -48,17 +48,17 @@ class VoiceProfile(Base):
     updated_at = Column(DateTime, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))
 ```
 
-The `voice_type` column discriminates the three flavors:
+`voice_type` 列用于区分这三种类型：
 
-| `voice_type` | `preset_engine` | `preset_voice_id` | Samples in `profile_samples` |
+| `voice_type` | `preset_engine` | `preset_voice_id` | `profile_samples` 中的样本 |
 | ------------ | --------------- | ----------------- | ---------------------------- |
-| `cloned`     | NULL            | NULL              | Required (≥1 row)            |
-| `preset`     | engine name     | voice ID string   | None                         |
-| `designed`   | NULL            | NULL              | None (uses `design_prompt`)  |
+| `cloned`     | NULL            | NULL              | 必需（≥1 行）            |
+| `preset`     | 引擎名          | 音色 ID 字符串    | 无                         |
+| `designed`   | NULL            | NULL              | 无（使用 `design_prompt`）  |
 
-The `default_engine` column is set automatically when the profile is created. For preset profiles it's locked to the source engine — switching engines at generation time will skip the profile (and the UI auto-switches back when the user clicks a greyed-out card; see the floating generate box and profile grid).
+`default_engine` 列在档案创建时自动设置。对预置档案，它被锁定为来源引擎——生成时切换引擎会跳过该档案（当用户点击置灰的卡片时，界面会自动切回；参见浮动生成框和档案网格）。
 
-### ProfileSample Table
+### ProfileSample 表
 
 ```python
 class ProfileSample(Base):
@@ -70,11 +70,11 @@ class ProfileSample(Base):
     reference_text = Column(Text, nullable=False)
 ```
 
-Only populated for cloned profiles. Preset and designed profiles have zero rows in this table.
+只有克隆档案会写入这张表。预置档案和 designed 档案在此表中没有任何行。
 
-## File Structure
+## 文件结构
 
-Profiles are stored in the data directory:
+档案存放在数据目录中：
 
 <Files>
   <Folder name="data" defaultOpen>
@@ -87,9 +87,9 @@ Profiles are stored in the data directory:
   </Folder>
 </Files>
 
-## Core Functions
+## 核心功能
 
-### Creating a Profile
+### 创建档案
 
 ```python
 async def create_profile(data: VoiceProfileCreate, db: Session) -> VoiceProfileResponse:
@@ -110,9 +110,9 @@ async def create_profile(data: VoiceProfileCreate, db: Session) -> VoiceProfileR
     return VoiceProfileResponse.model_validate(db_profile)
 ```
 
-### Adding Samples
+### 添加样本
 
-When a sample is added, the audio is validated and copied to the profile directory:
+添加样本时，音频会被校验并复制到档案目录：
 
 ```python
 async def add_profile_sample(
@@ -143,9 +143,9 @@ async def add_profile_sample(
     db.commit()
 ```
 
-### Voice Prompt Creation
+### 声音提示的创建
 
-When generating speech, samples are combined into a voice prompt:
+生成语音时，多个样本会被合并为一个声音提示：
 
 ```python
 async def create_voice_prompt_for_profile(
@@ -174,18 +174,18 @@ async def create_voice_prompt_for_profile(
     return voice_prompt
 ```
 
-## Audio Validation
+## 音频校验
 
-Reference audio is validated before being accepted:
+参考音频在被接受之前会先经过校验：
 
-- **Duration:** 3-30 seconds recommended
-- **Format:** WAV, MP3, FLAC, OGG, M4A supported
-- **Sample Rate:** Engine-specific — the audio utility resamples to whatever the active engine expects (Whisper uses 16 kHz, most TTS engines use 24 kHz, LuxTTS outputs 48 kHz). Resampling happens on the fly; the stored sample retains its original rate.
-- **Channels:** Converted to mono if stereo
+- **时长：** 建议 3–30 秒
+- **格式：** 支持 WAV、MP3、FLAC、OGG、M4A
+- **采样率：** 因引擎而异——音频工具会重采样到当前引擎所需的格式（Whisper 用 16 kHz，多数 TTS 引擎用 24 kHz，LuxTTS 输出 48 kHz）。重采样是即时进行的；存储的样本保留其原始采样率。
+- **声道：** 立体声会被转为单声道
 
-## Export/Import
+## 导出/导入
 
-Profiles can be exported as ZIP archives for sharing:
+档案可以导出为 ZIP 归档以便分享：
 
 <Files>
   <Folder name="profile_export.zip" defaultOpen>
@@ -197,36 +197,36 @@ Profiles can be exported as ZIP archives for sharing:
   </Folder>
 </Files>
 
-## API Endpoints
+## API 端点
 
-| Method | Endpoint | Description |
+| 方法 | 端点 | 说明 |
 |--------|----------|-------------|
-| GET | `/profiles` | List all profiles |
-| POST | `/profiles` | Create a profile |
-| GET | `/profiles/{id}` | Get profile by ID |
-| PUT | `/profiles/{id}` | Update profile |
-| DELETE | `/profiles/{id}` | Delete profile |
-| GET | `/profiles/{id}/samples` | Get profile samples |
-| POST | `/profiles/{id}/samples` | Add sample to profile |
-| PUT | `/profiles/samples/{id}` | Update sample text |
-| DELETE | `/profiles/samples/{id}` | Delete sample |
-| GET | `/profiles/{id}/export` | Export as ZIP |
-| POST | `/profiles/import` | Import from ZIP |
+| GET | `/profiles` | 列出所有档案 |
+| POST | `/profiles` | 创建一个档案 |
+| GET | `/profiles/{id}` | 按 ID 获取档案 |
+| PUT | `/profiles/{id}` | 更新档案 |
+| DELETE | `/profiles/{id}` | 删除档案 |
+| GET | `/profiles/{id}/samples` | 获取档案的样本 |
+| POST | `/profiles/{id}/samples` | 向档案添加样本 |
+| PUT | `/profiles/samples/{id}` | 更新样本文本 |
+| DELETE | `/profiles/samples/{id}` | 删除样本 |
+| GET | `/profiles/{id}/export` | 导出为 ZIP |
+| POST | `/profiles/import` | 从 ZIP 导入 |
 
-## Best Practices
+## 最佳实践
 
-### Sample Quality
+### 样本质量
 
-- Use clean audio with minimal background noise
-- Ensure the reference text exactly matches what is spoken
-- Multiple samples (3-5) improve voice cloning quality
+- 使用背景噪声极少的干净音频
+- 确保参考文本与实际说出的内容完全一致
+- 多个样本（3–5 条）能提升声音克隆质量
 
-### Language Matching
+### 语言匹配
 
-- Set the profile language to match the reference audio
-- Supported languages: en, zh, ja, ko, de, fr, ru, pt, es, it
+- 将档案语言设置为与参考音频一致
+- 支持的语言：en、zh、ja、ko、de、fr、ru、pt、es、it
 
-### Naming Conventions
+### 命名规范
 
-- Use descriptive names that identify the voice
-- Avoid special characters that may cause filesystem issues
+- 使用能体现声音特点的描述性名称
+- 避免使用可能引发文件系统问题的特殊字符

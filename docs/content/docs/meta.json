@@ -1,4 +1,8 @@
 {
-  "title": "豆芽儿·聆章 Documentation",
-  "pages": ["overview", "api-reference", "developer"]
+  "title": "豆芽儿·聆章 文档",
+  "pages": [
+    "overview",
+    "api-reference",
+    "developer"
+  ]
 }

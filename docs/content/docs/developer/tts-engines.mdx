@@ -1,32 +1,32 @@
 ---
-title: "TTS Engines"
-description: "How to add new text-to-speech engines to 豆芽儿·聆章"
+title: "TTS 引擎"
+description: "如何为豆芽儿·聆章新增文本转语音引擎"
 ---
 
-> **For humans:** This doc is optimized for AI agents to implement new TTS engines autonomously. It's structured as a phased workflow with explicit gates and a checklist so an agent can do the full integration — dependency research, backend, frontend, bundling — and hand you a draft release or prod build to test locally. It's also a useful reference if you're doing it yourself.
+> **致人类读者：** 本文档针对让 AI 智能体自主实现新 TTS 引擎做了优化。它采用带明确关卡和检查清单的分阶段流程，智能体可以据此完成全部集成工作——依赖调研、后端、前端、打包——最后交给你一个可在本地测试的预发布版或生产构建。如果你打算自己动手，它同样是一份有用的参考。
 
-Adding an engine touches ~10 files across 4 layers. The backend protocol work is straightforward — the real time sink is dependency hell, upstream library bugs, and PyInstaller bundling.
+新增一个引擎会牵涉 4 个层次中约 10 个文件。后端的协议工作相对直接——真正耗时的是依赖地狱、上游库的缺陷以及 PyInstaller 打包。
 
-**Do not start writing code until you complete Phase 0.** The v0.2.3 release was three patch releases of PyInstaller fixes because dependency research was skipped. Every issue — `inspect.getsource()` failures, missing native data files, metadata lookups, dtype mismatches — was discoverable by reading the model library's source code before integration began.
+**在完成 Phase 0 之前不要开始写代码。** v0.2.3 版本连续发布了三个补丁版来修 PyInstaller 的问题，就是因为跳过了依赖调研。每个问题——`inspect.getsource()` 失败、缺失的原生数据文件、元数据查找、dtype 不匹配——只要在集成开始前读一遍模型库的源码就能发现。
 
-## Architecture Overview
+## 架构概览
 
-The backend is split into layers:
+后端被拆分为若干层：
 
-| Layer | Purpose | Files Touched |
+| 层次 | 用途 | 需要改动的文件 |
 |-------|---------|---------------|
-| `routes/` | Thin HTTP handlers | None (auto-dispatch) |
-| `services/` | Business logic | None (auto-dispatch) |
-| `backends/` | Engine implementations | `your_engine_backend.py` |
-| `utils/` | Shared utilities | As needed |
+| `routes/` | 轻量的 HTTP 处理函数 | 无（自动分发） |
+| `services/` | 业务逻辑 | 无（自动分发） |
+| `backends/` | 引擎实现 | `your_engine_backend.py` |
+| `utils/` | 共享工具 | 按需 |
 
-New engines only need to touch `backends/` and `models.py` on the backend side — the route and service layers use a model config registry that handles dispatch automatically.
+新引擎在后端侧只需改动 `backends/` 和 `models.py`——路由与服务层使用模型配置注册表，会自动完成分发。
 
-## Phase 0: Dependency Research
+## Phase 0：依赖调研
 
-**This phase is mandatory.** Clone the model library and its key dependencies into a temporary directory and inspect them before writing any integration code. The goal is to produce a dependency audit that identifies every PyInstaller-incompatible pattern, every native data file, and every upstream bug you'll need to work around.
+**这一阶段是强制性的。** 在写任何集成代码之前，先把模型库及其关键依赖克隆到临时目录并加以检视。目标是产出一份依赖审计报告，标出每一种与 PyInstaller 不兼容的模式、每一个原生数据文件，以及每一个你需要绕开的上游缺陷。
 
-### 0.1 Clone and Inspect the Model Library
+### 0.1 克隆并检视模型库
 
 ```bash
 # Create a throwaway workspace
@@ -37,24 +37,24 @@ git clone https://github.com/org/model-library.git
 cd model-library
 ```
 
-**Read these files first, in order:**
+**先按顺序阅读以下文件：**
 
-1. **`setup.py` / `setup.cfg` / `pyproject.toml`** — Check pinned dependency versions. If the library pins `torch==2.6.0` or `numpy<1.26`, you'll need `--no-deps` installation and manual sub-dependency listing (this is what happened with `chatterbox-tts`).
+1. **`setup.py` / `setup.cfg` / `pyproject.toml`** — 检查被固定的依赖版本。如果库固定了 `torch==2.6.0` 或 `numpy<1.26`，你就需要使用 `--no-deps` 安装并手动列出子依赖（`chatterbox-tts` 就是这种情况）。
 
-2. **`__init__.py` and the main model class** — Trace the import chain. Look for:
-   - `from_pretrained()` — does it call `huggingface_hub` internally? Does it pass `token=True` (which crashes without a stored HF token)?
-   - `from_local()` — does it exist? You may need manual `snapshot_download()` + `from_local()` to bypass download bugs.
-   - Device handling — does it default to CUDA? Does it support MPS? Many libraries crash on MPS with unsupported operators.
+2. **`__init__.py` 与主模型类** — 梳理导入链路。留意：
+   - `from_pretrained()` — 它内部是否调用 `huggingface_hub`？是否传了 `token=True`（在没有存储 HF token 时会崩溃）？
+   - `from_local()` — 是否存在？你可能需要手动 `snapshot_download()` + `from_local()` 来绕开下载缺陷。
+   - 设备处理 — 是否默认使用 CUDA？是否支持 MPS？很多库在 MPS 上会因为算子不受支持而崩溃。
 
-3. **All `import` statements** — Recursively trace what the library imports. You're looking for:
-   - `inspect.getsource()` anywhere in the chain (search all `.py` files)
-   - `typeguard` / `@typechecked` decorators (these call `inspect.getsource()` at import time)
-   - `importlib.metadata.version()` or `pkg_resources.get_distribution()` (need `--copy-metadata`)
-   - `lazy_loader` (needs `--collect-all` to bundle `.pyi` stubs)
+3. **所有 `import` 语句** — 递归追踪该库导入了什么。你要找的是：
+   - 链路中任何位置出现的 `inspect.getsource()`（搜索所有 `.py` 文件）
+   - `typeguard` / `@typechecked` 装饰器（它们会在导入时调用 `inspect.getsource()`）
+   - `importlib.metadata.version()` 或 `pkg_resources.get_distribution()`（需要 `--copy-metadata`）
+   - `lazy_loader`（需要 `--collect-all` 来打包 `.pyi` 存根）
 
-### 0.2 Scan for PyInstaller-Incompatible Patterns
+### 0.2 扫描与 PyInstaller 不兼容的模式
 
-Run these searches against the cloned library **and** its transitive dependencies:
+对克隆下来的库**及其**传递依赖运行以下搜索：
 
 ```bash
 # inspect.getsource — will crash in frozen binary without --collect-all
@@ -91,7 +91,7 @@ grep -r "torchaudio.load\|torchaudio.save" .
 grep -r "from_pretrained\|tokenizer_name\|AutoTokenizer" . | grep -i "llama\|meta-llama\|gated"
 ```
 
-### 0.3 Install and Trace in a Throwaway Venv
+### 0.3 在一次性 venv 中安装并追踪
 
 ```bash
 # Create isolated venv
@@ -114,9 +114,9 @@ pip show -f model-package  # List all installed files (look for data files)
 pip install model-package 2>&1 | grep -i "no matching distribution"
 ```
 
-### 0.4 Test Model Loading on CPU
+### 0.4 在 CPU 上测试模型加载
 
-Before writing any integration code, verify the model works on CPU in a plain Python script:
+在写任何集成代码之前，先用一个纯 Python 脚本验证模型在 CPU 上能正常工作：
 
 ```python
 import torch
@@ -130,30 +130,30 @@ output = model.generate("Hello world", audio)
 print(f"Output shape: {output.shape}, dtype: {output.dtype}, sample rate: {model.sample_rate}")
 ```
 
-If this crashes, you've found a bug you'll need to monkey-patch. Common ones:
-- `RuntimeError: expected scalar type Float but found Double` → needs float32 cast
-- `RuntimeError: map_location` → needs `torch.load` patch
-- `RuntimeError: Unsupported operator aten::...` → needs MPS skip
+如果这里崩溃，你就发现了一个需要打猴子补丁的缺陷。常见的有：
+- `RuntimeError: expected scalar type Float but found Double` → 需要转成 float32
+- `RuntimeError: map_location` → 需要给 `torch.load` 打补丁
+- `RuntimeError: Unsupported operator aten::...` → 需要跳过 MPS
 
-### 0.5 Produce a Dependency Audit
+### 0.5 产出依赖审计报告
 
-Before proceeding to Phase 1, write down:
+进入 Phase 1 之前，先写清楚：
 
-1. **PyPI vs non-PyPI deps** — which packages need `--find-links`, `git+https://`, or `--no-deps`?
-2. **PyInstaller directives needed** — which packages need `--collect-all`, `--copy-metadata`, `--hidden-import`?
-3. **Runtime data files** — which packages ship data files (YAML, pretrained weights, phoneme tables, shader libraries) that must be bundled?
-4. **Native library paths** — which packages look for data at system paths that won't exist in a frozen binary?
-5. **Monkey-patches needed** — `torch.load` map_location, float64→float32 casts, MPS skip, HF token bypass, etc.
-6. **Sample rate** — what does the engine output? (24kHz, 44.1kHz, 48kHz)
-7. **Model download method** — `from_pretrained()` with library-managed download, or manual `snapshot_download()` + `from_local()`?
+1. **PyPI 与非 PyPI 依赖** — 哪些包需要 `--find-links`、`git+https://` 或 `--no-deps`？
+2. **所需的 PyInstaller 指令** — 哪些包需要 `--collect-all`、`--copy-metadata`、`--hidden-import`？
+3. **运行时数据文件** — 哪些包会附带必须打包的数据文件（YAML、预训练权重、音素表、着色器库）？
+4. **原生库路径** — 哪些包会在冻结构建中不存在的系统路径下查找数据？
+5. **需要打猴子补丁的地方** — `torch.load` 的 map_location、float64→float32 转换、跳过 MPS、绕过 HF token 等。
+6. **采样率** — 引擎输出什么？（24kHz、44.1kHz、48kHz）
+7. **模型下载方式** — 使用由库自行管理的 `from_pretrained()`，还是手动 `snapshot_download()` + `from_local()`？
 
-This audit becomes your implementation plan for Phases 1, 4, and 5.
+这份审计报告就是你在 Phase 1、4、5 的实施计划。
 
-## Phase 1: Backend Implementation
+## Phase 1：后端实现
 
-### 1.1 Create the Backend File
+### 1.1 创建后端文件
 
-Create `backend/backends/<engine>_backend.py` (~200-300 lines) implementing the `TTSBackend` protocol:
+创建 `backend/backends/<engine>_backend.py`（约 200–300 行），实现 `TTSBackend` 协议：
 
 ```python
 class YourBackend:
@@ -168,45 +168,45 @@ class YourBackend:
     def _get_model_path(self, model_size: str) -> str: ...
 ```
 
-**Key decisions per engine:**
+**每个引擎的关键决策：**
 
-| Decision | Options | Examples |
+| 决策 | 可选方案 | 示例 |
 |----------|---------|---------|
-| **Voice prompt storage** | Pre-computed tensors vs deferred file paths | Qwen stores tensor dicts; Chatterbox stores paths |
-| **Caching** | Use voice prompt cache or skip it | LuxTTS caches with prefix; Chatterbox skips caching |
-| **Device selection** | CUDA / MPS / CPU | Chatterbox forces CPU on macOS (MPS bugs) |
-| **Model download** | Library handles it vs manual `snapshot_download` | Turbo uses manual download to bypass `token=True` bug |
-| **Sample rate** | Engine-specific | LuxTTS outputs 48kHz, everything else is 24kHz |
+| **声音提示存储** | 预先计算的张量 vs 延迟解析的文件路径 | Qwen 存张量字典；Chatterbox 存路径 |
+| **缓存** | 使用声音提示缓存还是跳过 | LuxTTS 带前缀缓存；Chatterbox 不缓存 |
+| **设备选择** | CUDA / MPS / CPU | Chatterbox 在 macOS 上强制使用 CPU（MPS 缺陷） |
+| **模型下载** | 由库处理 vs 手动 `snapshot_download` | Turbo 使用手动下载以绕开 `token=True` 缺陷 |
+| **采样率** | 因引擎而异 | LuxTTS 输出 48kHz，其余都是 24kHz |
 
-### 1.2 Voice Prompt Patterns
+### 1.2 声音提示模式
 
-**Pattern A: Pre-computed tensors** (Qwen, LuxTTS)
+**模式 A：预先计算的张量**（Qwen、LuxTTS）
 ```python
 encoded = model.encode_prompt(audio_path)
 return encoded, False  # (prompt_dict, was_cached)
 ```
 
-**Pattern B: Deferred file paths** (Chatterbox, MLX)
+**模式 B：延迟解析的文件路径**（Chatterbox、MLX）
 ```python
 return {"ref_audio": audio_path, "ref_text": reference_text}, False
 ```
 
-**Pattern C: Hybrid** (possible for new engines)
+**模式 C：混合**（新引擎可以实现）
 ```python
 embedding = model.extract_speaker(audio_path)
 return {"embedding": embedding, "ref_audio": audio_path}, False
 ```
 
-If caching, prefix your cache keys:
+如果需要缓存，请给缓存键加上前缀：
 ```python
 cache_key = "yourengine_" + get_cache_key(audio_path, reference_text)
 ```
 
-### 1.3 Register the Engine
+### 1.3 注册引擎
 
-In `backend/backends/__init__.py`:
+在 `backend/backends/__init__.py` 中：
 
-**Add a `ModelConfig` entry:**
+**添加一个 `ModelConfig` 条目：**
 
 ```python
 ModelConfig(
@@ -220,7 +220,7 @@ ModelConfig(
 ),
 ```
 
-**Add to `TTS_ENGINES` dict:**
+**加入 `TTS_ENGINES` 字典：**
 
 ```python
 TTS_ENGINES = {
@@ -229,7 +229,7 @@ TTS_ENGINES = {
 }
 ```
 
-**Add factory branch:**
+**添加工厂分支：**
 
 ```python
 elif engine == "your_engine":
@@ -237,97 +237,97 @@ elif engine == "your_engine":
     backend = YourBackend()
 ```
 
-### 1.4 Update Request Models
+### 1.4 更新请求模型
 
-In `backend/models.py`:
-- Add engine name to `GenerationRequest.engine` regex pattern
-- Add any new language codes to the language regex
+在 `backend/models.py` 中：
+- 把引擎名加入 `GenerationRequest.engine` 的正则模式
+- 把新增的语言代码加入语言正则
 
-## Phase 2: Route and Service Integration
+## Phase 2：路由与服务集成
 
-With the model config registry, route and service layers have **zero per-engine dispatch points**. All endpoints use registry helpers like `get_model_config()`, `load_engine_model()`, `engine_needs_trim()`, `check_model_loaded()`, etc.
+有了模型配置注册表，路由与服务层**没有任何按引擎分支的代码**。所有端点都使用注册表辅助函数，如 `get_model_config()`、`load_engine_model()`、`engine_needs_trim()`、`check_model_loaded()` 等。
 
-**You don't need to touch any route or service files** unless your engine needs custom behavior in the generate pipeline.
+**除非你的引擎在生成链路中需要特殊行为，否则不需要改动任何路由或服务文件。**
 
-### Post-Processing
+### 后处理
 
-If your model produces trailing silence, set `needs_trim=True` on your `ModelConfig`. The generation service applies `trim_tts_output()` automatically.
+如果你的模型会产生尾部静音，把 `needs_trim=True` 设到你的 `ModelConfig` 上。生成服务会自动调用 `trim_tts_output()`。
 
-## Phase 3: Frontend Integration
+## Phase 3：前端集成
 
-### 3.1 TypeScript Types
+### 3.1 TypeScript 类型
 
-In `app/src/lib/api/types.ts`:
-- Add to the `engine` union type on `GenerationRequest`
+在 `app/src/lib/api/types.ts` 中：
+- 把引擎加入 `GenerationRequest` 的 `engine` 联合类型
 
-### 3.2 Language Maps
+### 3.2 语言映射
 
-In `app/src/lib/constants/languages.ts`:
-- Add entry to `ENGINE_LANGUAGES` record
-- Add any new language codes to `ALL_LANGUAGES` if needed
+在 `app/src/lib/constants/languages.ts` 中：
+- 向 `ENGINE_LANGUAGES` 记录添加条目
+- 按需把新增的语言代码加入 `ALL_LANGUAGES`
 
-### 3.3 Engine/Model Selector
+### 3.3 引擎/模型选择器
 
-In `app/src/components/Generation/EngineModelSelector.tsx`:
-- Add entry to `ENGINE_OPTIONS` and `ENGINE_DESCRIPTIONS`
-- Add to `ENGLISH_ONLY_ENGINES` if applicable
+在 `app/src/components/Generation/EngineModelSelector.tsx` 中：
+- 向 `ENGINE_OPTIONS` 与 `ENGINE_DESCRIPTIONS` 添加条目
+- 如适用，加入 `ENGLISH_ONLY_ENGINES`
 
-### 3.4 Form Hook
+### 3.4 表单 Hook
 
-In `app/src/lib/hooks/useGenerationForm.ts`:
-- Add to Zod schema enum for `engine`
-- Add engine-to-model-name mapping
-- Update payload construction for engine-specific fields
+在 `app/src/lib/hooks/useGenerationForm.ts` 中：
+- 把引擎加入 `engine` 的 Zod schema 枚举
+- 添加引擎到模型名的映射
+- 更新负载构造逻辑以处理引擎专属字段
 
-**Watch out for model naming inconsistencies.** The HuggingFace repo name, the model size label, and the API model name don't always follow predictable patterns. For example, TADA's 3B model is named `tada-3b-ml` (not `tada-3b`), because it's a multilingual variant. Always check the actual repo names and build the frontend model name mapping from those, not from assumptions like `{engine}-{size}`.
+**当心模型命名不一致。** HuggingFace 仓库名、模型尺寸标签和 API 模型名并不总是遵循可预期的规律。例如，TADA 的 3B 模型名为 `tada-3b-ml`（而非 `tada-3b`），因为它是一个多语言变体。务必核对真实的仓库名，并据此构建前端模型名映射，而不要依赖 `{engine}-{size}` 这类假设。
 
-### 3.5 Model Management
+### 3.5 模型管理
 
-In `app/src/components/ServerSettings/ModelManagement.tsx`:
-- Add description to `MODEL_DESCRIPTIONS` record
-- Add model name to `voiceModels` filter condition
+在 `app/src/components/ServerSettings/ModelManagement.tsx` 中：
+- 向 `MODEL_DESCRIPTIONS` 记录添加描述
+- 把模型名加入 `voiceModels` 筛选条件
 
-### 3.6 Non-Cloning Engines (Preset Voices)
+### 3.6 非克隆引擎（预置音色）
 
-If your engine uses **pre-built voices** instead of zero-shot cloning from reference audio (e.g. Kokoro), additional integration is needed:
+如果你的引擎使用**预置音色**而不是从参考音频做零样本克隆（例如 Kokoro），则需要额外的集成工作：
 
-**Backend:**
-- In `kokoro_backend.py` (or your engine), define a `VOICES` list of `(voice_id, display_name, gender, language)` tuples
-- `create_voice_prompt()` should return `{"voice_type": "preset", "preset_engine": "<engine>", "preset_voice_id": "<id>"}`
-- `generate()` should read `voice_prompt.get("preset_voice_id")` to select the voice
-- Add a `seed_preset_profiles("<engine>")` call in `backend/routes/models.py` after model download completes
-- The `seed_preset_profiles()` function in `backend/services/profiles.py` creates DB profiles with `voice_type="preset"`
+**后端：**
+- 在 `kokoro_backend.py`（或你的引擎文件）中定义一个 `VOICES` 列表，元素为 `(voice_id, display_name, gender, language)` 元组
+- `create_voice_prompt()` 应返回 `{"voice_type": "preset", "preset_engine": "<engine>", "preset_voice_id": "<id>"}`
+- `generate()` 应读取 `voice_prompt.get("preset_voice_id")` 来选择音色
+- 在模型下载完成后，于 `backend/routes/models.py` 中添加一次 `seed_preset_profiles("<engine>")` 调用
+- `backend/services/profiles.py` 中的 `seed_preset_profiles()` 函数会创建 `voice_type="preset"` 的数据库档案
 
-**Frontend:**
-- The `EngineModelSelector` filters options based on `selectedProfile.voice_type`:
-  - `"cloned"` profiles → only cloning engines shown (Kokoro hidden)
-  - `"preset"` profiles → only the preset's engine shown
-- Profile cards show the engine name as a badge for preset profiles
-- When a preset profile is selected, the engine auto-switches
+**前端：**
+- `EngineModelSelector` 依据 `selectedProfile.voice_type` 筛选选项：
+  - `"cloned"` 档案 → 只显示克隆引擎（隐藏 Kokoro）
+  - `"preset"` 档案 → 只显示该预置音色所属的引擎
+- 档案卡片对预置档案显示引擎名徽标
+- 选中预置档案时，引擎会自动切换
 
-**Profile schema fields for presets:**
-- `voice_type: "preset"` (vs `"cloned"` for traditional profiles)
-- `preset_engine: "<engine>"` — which engine owns this voice
-- `preset_voice_id: "<id>"` — the engine-specific voice identifier
+**预置档案的表结构字段：**
+- `voice_type: "preset"`（传统档案则是 `"cloned"`）
+- `preset_engine: "<engine>"` — 该音色归属的引擎
+- `preset_voice_id: "<id>"` — 引擎专属的音色标识
 
-**For future "designed" voices** (text description instead of audio, e.g. Qwen CustomVoice):
-- Use `voice_type: "designed"` with `design_prompt` field
-- `create_voice_prompt_for_profile()` already returns the design prompt for this type
+**面向未来的 "designed" 音色**（用文本描述代替音频，例如 Qwen CustomVoice）：
+- 使用 `voice_type: "designed"` 并配合 `design_prompt` 字段
+- `create_voice_prompt_for_profile()` 对该类型已经会返回设计提示
 
-## Phase 4: Dependencies
+## Phase 4：依赖
 
-Use the dependency audit from Phase 0 to drive this phase. You should already know what packages are needed, which conflict, and which require special installation.
+用 Phase 0 的依赖审计报告来驱动这一阶段。你应该已经清楚需要哪些包、哪些存在冲突、哪些需要特殊安装方式。
 
-### 4.1 Python Dependencies
+### 4.1 Python 依赖
 
-Add to `backend/requirements.txt`. There are three installation patterns, depending on what Phase 0 revealed:
+添加到 `backend/requirements.txt`。有三种安装方式，取决于 Phase 0 的发现：
 
-**Normal PyPI packages:**
+**普通 PyPI 包：**
 ```
 some-model-package>=1.0.0
 ```
 
-**Pinned dependency conflicts (`--no-deps`)** — If the model package pins old versions of torch/numpy/transformers, install with `--no-deps` and list sub-dependencies manually. This is the pattern used for `chatterbox-tts`:
+**被固定的依赖冲突（`--no-deps`）** — 如果模型包固定了旧版本的 torch/numpy/transformers，就用 `--no-deps` 安装并手动列出子依赖。`chatterbox-tts` 用的就是这种模式：
 ```bash
 # In justfile / CI setup:
 pip install --no-deps chatterbox-tts
@@ -340,9 +340,9 @@ resemble-perth>=0.0.2
 s3tokenizer>=0.1.6
 ```
 
-To identify sub-deps: `pip show chatterbox-tts` → `Requires:` field, then cross-reference against existing `requirements.txt` to avoid duplicates.
+识别子依赖的方法：`pip show chatterbox-tts` → `Requires:` 字段，再与现有的 `requirements.txt` 交叉比对以避免重复。
 
-**Non-PyPI packages** — Some libraries only exist on GitHub or require custom indexes:
+**非 PyPI 包** — 有些库只存在于 GitHub，或需要自定义索引：
 ```
 # Git-only packages (no PyPI release)
 linacodec @ git+https://github.com/ysharma3501/LinaCodec.git
@@ -353,9 +353,9 @@ Zipvoice @ git+https://github.com/ysharma3501/LuxTTS.git
 piper-phonemize>=1.2.0
 ```
 
-### 4.2 Dependency Conflict Resolution
+### 4.2 解决依赖冲突
 
-Check for conflicts with the existing stack before adding anything:
+添加任何东西之前，先检查与现有技术栈的冲突：
 
 ```bash
 # Our current stack pins (approximate):
@@ -369,40 +369,40 @@ pip show model-package | grep Requires
 # Look at setup.py/pyproject.toml for version constraints
 ```
 
-**Known incompatible patterns in the wild:**
-- `torch==2.6.0` — many older packages pin this
-- `numpy<1.26` — conflicts with Python 3.12+
-- `transformers==4.46.3` — many packages pin old transformers
-- `onnxruntime` pinned versions — often conflict with torch
+**生态中已知的不兼容模式：**
+- `torch==2.6.0` — 许多较老的包固定了这个版本
+- `numpy<1.26` — 与 Python 3.12+ 冲突
+- `transformers==4.46.3` — 许多包固定了旧版 transformers
+- 固定版本的 `onnxruntime` — 常与 torch 冲突
 
-### 4.3 Update Installation Scripts
+### 4.3 更新安装脚本
 
-Dependencies must be added in multiple places:
+依赖需要在多个位置添加：
 
-| File | What to add |
+| 文件 | 需要添加什么 |
 |------|------------|
-| `backend/requirements.txt` | Package and version constraint |
-| `justfile` | `--no-deps` install line if needed (in `setup-python` and `setup-python-release` targets) |
-| `.github/workflows/release.yml` | Same `--no-deps` line in CI build steps |
-| `Dockerfile` | Same install commands for Docker builds |
+| `backend/requirements.txt` | 包名与版本约束 |
+| `justfile` | 如需要则添加 `--no-deps` 安装行（在 `setup-python` 和 `setup-python-release` 目标中） |
+| `.github/workflows/release.yml` | 在 CI 构建步骤中添加同样的 `--no-deps` 行 |
+| `Dockerfile` | 为 Docker 构建添加相同的安装命令 |
 
-## Phase 5: PyInstaller Bundling (`build_binary.py`)
+## Phase 5：PyInstaller 打包（`build_binary.py`）
 
-This is where most of the pain lives. **The v0.2.3 release was entirely dedicated to fixing bundling issues** — every new engine that shipped in v0.2.1 (LuxTTS, Chatterbox, Chatterbox Turbo) worked in dev but failed in production builds. Don't skip this phase.
+绝大部分痛苦都在这里。**v0.2.3 版本完全是用来修打包问题的**——v0.2.1 中发布的每个新引擎（LuxTTS、Chatterbox、Chatterbox Turbo）在开发环境都能跑，但在生产构建中全都失败。不要跳过这一阶段。
 
-### 5.1 Register Your Engine in `build_binary.py`
+### 5.1 在 `build_binary.py` 中注册你的引擎
 
-Every new engine needs entries in `backend/build_binary.py`. This file drives PyInstaller and is the single most common source of "works in dev, breaks in prod" bugs. You need to decide which PyInstaller directives your engine's dependencies require:
+每个新引擎都需要在 `backend/build_binary.py` 中有条目。这个文件驱动 PyInstaller，是「开发环境正常、生产环境崩掉」这类缺陷最常见的根源。你需要决定引擎的依赖需要哪些 PyInstaller 指令：
 
-| Directive | What It Does | When You Need It |
+| 指令 | 作用 | 何时需要 |
 |-----------|-------------|-----------------|
-| `--hidden-import <module>` | Includes a module PyInstaller can't detect via static analysis | Dynamic imports, lazy imports, plugin architectures |
-| `--collect-all <package>` | Bundles source `.py` files, data files, AND native libraries | Packages that call `inspect.getsource()` at import time (e.g. `inflect` via `typeguard`'s `@typechecked`), or that ship pretrained model files (e.g. `perth` ships `.pth.tar` + `hparams.yaml`) |
-| `--collect-data <package>` | Bundles only data files (not source or native libs) | Packages with YAML configs, vocab files, etc. |
-| `--collect-submodules <package>` | Bundles all submodules | Packages with deep module trees that PyInstaller misses |
-| `--copy-metadata <package>` | Copies `importlib.metadata` info | Packages that call `importlib.metadata.version()` or `pkg_resources.get_distribution()` at runtime. Already required for: `requests`, `transformers`, `huggingface-hub`, `tokenizers`, `safetensors`, `tqdm` |
+| `--hidden-import <module>` | 打包 PyInstaller 无法通过静态分析检测到的模块 | 动态导入、惰性导入、插件式架构 |
+| `--collect-all <package>` | 打包源码 `.py` 文件、数据文件**以及**原生库 | 在导入时调用 `inspect.getsource()` 的包（例如 `typeguard` 的 `@typechecked` 带出的 `inflect`），或附带预训练模型文件的包（例如 `perth` 附带 `.pth.tar` + `hparams.yaml`） |
+| `--collect-data <package>` | 只打包数据文件（不含源码与原生库） | 带有 YAML 配置、词表等的包 |
+| `--collect-submodules <package>` | 打包全部子模块 | 模块树较深、PyInstaller 会漏掉的包 |
+| `--copy-metadata <package>` | 复制 `importlib.metadata` 信息 | 运行时调用 `importlib.metadata.version()` 或 `pkg_resources.get_distribution()` 的包。已经需要此指令的有：`requests`、`transformers`、`huggingface-hub`、`tokenizers`、`safetensors`、`tqdm` |
 
-**Example: adding hidden imports and collect-all for a new engine:**
+**示例：为新引擎添加 hidden import 与 collect-all：**
 
 ```python
 # In build_binary.py, inside the args list:
@@ -418,25 +418,25 @@ Every new engine needs entries in `backend/build_binary.py`. This file drives Py
 "some_dependency_that_checks_its_own_version",
 ```
 
-### 5.2 Lessons from v0.2.3 — Real Failures and Their Fixes
+### 5.2 v0.2.3 的经验——真实故障及其修复
 
-These are actual production failures from shipping new engines. Every one of these passed `python -m uvicorn` in dev:
+以下都是发布新引擎时实际遇到的生产故障。每一个在开发环境用 `python -m uvicorn` 都是通过的：
 
-| Engine | Failure | Root Cause | Fix |
+| 引擎 | 故障 | 根因 | 修复 |
 |--------|---------|-----------|-----|
-| LuxTTS | `"could not get source code"` on import | `inflect` uses `typeguard`'s `@typechecked` which calls `inspect.getsource()` — needs `.py` source files, not just bytecode | `--collect-all inflect` |
-| LuxTTS | `espeak-ng-data` not found | `piper_phonemize` C library looks for data at `/usr/share/espeak-ng-data/` which doesn't exist in the bundle | `--collect-all piper_phonemize` + set `ESPEAK_DATA_PATH` env var at runtime (see 5.3) |
-| LuxTTS | `inspect.getsource` error in Vocos codec | `linacodec` and `zipvoice` use source introspection | `--collect-all linacodec` + `--collect-all zipvoice` |
-| Chatterbox | `FileNotFoundError` for watermark model | `perth` ships pretrained model files (`hparams.yaml`, `.pth.tar`) that PyInstaller doesn't bundle by default | `--collect-all perth` |
-| All engines | `importlib.metadata` failures | Frozen binary doesn't include package metadata for `huggingface-hub`, `transformers`, etc. | `--copy-metadata` for each affected package |
-| All engines | Download progress bars stuck at 0% | `huggingface_hub` silently disables tqdm progress bars based on logger level in frozen builds — our progress tracker never receives byte updates | Force-enable tqdm's internal counter in `HFProgressTracker` |
-| TADA | `inspect.getsource` error in DAC's `Snake1d` | `@torch.jit.script` calls `inspect.getsource()` which fails without `.py` source files | Wrote a lightweight shim (`dac_shim.py`) reimplementing `Snake1d` without `@torch.jit.script`, registered fake `dac.*` modules in `sys.modules` |
-| All engines | `NameError: name 'obj' is not defined` on macOS | Python 3.12.0 has a [CPython bug](https://github.com/pyinstaller/pyinstaller/issues/7992) that corrupts bytecode when PyInstaller rewrites code objects | Upgrade to Python 3.12.13+ |
-| All engines | `resource_tracker` subprocess crash | `multiprocessing` in frozen binaries needs `freeze_support()` called before anything else | Added to `server.py` entry point |
+| LuxTTS | 导入时报 `"could not get source code"` | `inflect` 使用了 `typeguard` 的 `@typechecked`，会调用 `inspect.getsource()`——需要 `.py` 源文件，而不只是字节码 | `--collect-all inflect` |
+| LuxTTS | 找不到 `espeak-ng-data` | `piper_phonemize` 的 C 库会在 `/usr/share/espeak-ng-data/` 下查找数据，而该路径在打包产物中不存在 | `--collect-all piper_phonemize` + 在运行时设置 `ESPEAK_DATA_PATH` 环境变量（见 5.3） |
+| LuxTTS | Vocos 编解码器报 `inspect.getsource` 错误 | `linacodec` 与 `zipvoice` 使用源码内省 | `--collect-all linacodec` + `--collect-all zipvoice` |
+| Chatterbox | 水印模型报 `FileNotFoundError` | `perth` 附带预训练模型文件（`hparams.yaml`、`.pth.tar`），PyInstaller 默认不会打包 | `--collect-all perth` |
+| 所有引擎 | `importlib.metadata` 失败 | 冻结二进制不包含 `huggingface-hub`、`transformers` 等包的元数据 | 为每个受影响的包加 `--copy-metadata` |
+| 所有引擎 | 下载进度条卡在 0% | `huggingface_hub` 在冻结构建中会根据 logger 级别静默禁用 tqdm 进度条——我们的进度追踪器收不到字节更新 | 在 `HFProgressTracker` 中强制启用 tqdm 的内部计数器 |
+| TADA | DAC 的 `Snake1d` 报 `inspect.getsource` 错误 | `@torch.jit.script` 会调用 `inspect.getsource()`，没有 `.py` 源文件就会失败 | 编写了一个轻量 shim（`dac_shim.py`），不用 `@torch.jit.script` 重新实现 `Snake1d`，并在 `sys.modules` 中注册伪造的 `dac.*` 模块 |
+| 所有引擎 | macOS 上报 `NameError: name 'obj' is not defined` | Python 3.12.0 存在一个 [CPython 缺陷](https://github.com/pyinstaller/pyinstaller/issues/7992)，PyInstaller 重写代码对象时会破坏字节码 | 升级到 Python 3.12.13+ |
+| 所有引擎 | `resource_tracker` 子进程崩溃 | 冻结二进制中的 `multiprocessing` 需要在任何其他操作之前调用 `freeze_support()` | 已添加到 `server.py` 入口点 |
 
-### 5.3 Runtime Frozen-Build Handling (`server.py`)
+### 5.3 运行时的冻结构建处理（`server.py`）
 
-Some fixes can't live in `build_binary.py` — they need runtime detection. The entry point `backend/server.py` handles these before any heavy imports:
+有些修复无法放在 `build_binary.py` 里——它们需要运行时检测。入口点 `backend/server.py` 会在任何重量级导入之前处理这些问题：
 
 ```python
 # 1. freeze_support() — MUST be called before any multiprocessing use
@@ -455,38 +455,38 @@ if not _is_writable(sys.stdout):
     sys.stdout = open(os.devnull, 'w')
 ```
 
-If your engine's dependencies include native libraries that look for data at system paths (like espeak-ng does), you'll need to add a similar `os.environ.setdefault()` block here.
+如果你的引擎依赖中包含会在系统路径下查找数据的原生库（就像 espeak-ng 那样），就需要在这里加上类似的 `os.environ.setdefault()` 代码块。
 
-### 5.4 CUDA vs CPU Build Branching
+### 5.4 CUDA 与 CPU 构建分支
 
-`build_binary.py` produces two different binaries:
+`build_binary.py` 会产出两个不同的二进制：
 
-- **`listenar-server`** (CPU) — excludes all `nvidia.*` packages to avoid bundling ~3 GB of CUDA DLLs
-- **`listenar-server-cuda`** — includes `torch.cuda` and `torch.backends.cudnn`
+- **`listenar-server`**（CPU）— 剔除所有 `nvidia.*` 包，避免打包约 3 GB 的 CUDA DLL
+- **`listenar-server-cuda`** — 包含 `torch.cuda` 与 `torch.backends.cudnn`
 
-On Windows, if the build environment has CUDA torch installed but you're building the CPU binary, the script temporarily swaps to CPU-only torch and restores CUDA torch afterward. This prevents PyInstaller from accidentally bundling CUDA libraries into the CPU build.
+在 Windows 上，如果构建环境装有 CUDA 版 torch 但你要构建 CPU 二进制，脚本会临时切换为纯 CPU 版 torch，构建结束后再恢复 CUDA 版 torch。这能防止 PyInstaller 意外把 CUDA 库打进 CPU 构建。
 
-New engine imports go in the **common section** (not the CUDA or MLX conditional blocks) unless your engine has platform-specific dependencies.
+新引擎的 import 要放在**公共段**（而不是 CUDA 或 MLX 的条件分支里），除非你的引擎有平台专属依赖。
 
-### 5.5 MLX Conditional Inclusion
+### 5.5 MLX 条件包含
 
-Apple Silicon builds conditionally include MLX hidden imports and `--collect-all mlx` / `--collect-all mlx_audio`. If your engine has an MLX-specific backend variant, add its imports inside the `if is_apple_silicon() and not cuda:` block.
+Apple Silicon 构建会条件性地包含 MLX 的 hidden import 以及 `--collect-all mlx` / `--collect-all mlx_audio`。如果你的引擎有 MLX 专属的后端变体，把它的 import 加进 `if is_apple_silicon() and not cuda:` 代码块中。
 
-### 5.6 Testing Frozen Builds
+### 5.6 测试冻结构建
 
-You can't skip this. Models that work in `python -m uvicorn` will break in the PyInstaller binary. The v0.2.3 release required **three patch releases** (v0.2.1 → v0.2.2 → v0.2.3) to get all engines working in production.
+这一步不能跳过。在 `python -m uvicorn` 中能跑的模型，到了 PyInstaller 二进制里会崩。v0.2.3 版本需要**三个补丁版本**（v0.2.1 → v0.2.2 → v0.2.3）才让所有引擎在生产环境中正常工作。
 
-1. Build: `just build`
-2. Launch the binary directly (not via `python -m`)
-3. Test the **full chain**: download → load → generate → progress tracking
-4. Check stderr for the actual error (logs go to stderr for Tauri sidecar capture)
-5. Fix, rebuild, repeat
+1. 构建：`just build`
+2. 直接启动二进制（不要通过 `python -m`）
+3. 测试**完整链路**：下载 → 加载 → 生成 → 进度追踪
+4. 检查 stderr 以获取真正的错误（Tauri sidecar 会捕获日志，日志都写到 stderr）
+5. 修复、重新构建、重复上述步骤
 
-**Common gotcha:** testing only generation with a pre-cached model from your dev install. Always test with a clean model cache to verify downloads work too.
+**常见陷阱：** 只用开发环境里已缓存的模型来测生成。务必使用干净的模型缓存，以验证下载流程同样正常。
 
-## Phase 6: Common Upstream Workarounds
+## Phase 6：常见的上游问题绕过方案
 
-### torch.load device mismatch
+### torch.load 设备不匹配
 ```python
 _original_torch_load = torch.load
 def _patched_torch_load(*args, **kwargs):
@@ -495,7 +495,7 @@ def _patched_torch_load(*args, **kwargs):
 torch.load = _patched_torch_load
 ```
 
-### Float64/Float32 dtype mismatch
+### Float64/Float32 dtype 不匹配
 ```python
 original_fn = SomeClass.some_method
 def patched_fn(self, *args, **kwargs):
@@ -504,15 +504,16 @@ def patched_fn(self, *args, **kwargs):
 SomeClass.some_method = patched_fn
 ```
 
-### HuggingFace token bug
+### HuggingFace token 缺陷
 ```python
 from huggingface_hub import snapshot_download
 local_path = snapshot_download(repo_id=REPO, token=None)
 model = ModelClass.from_local(local_path, device=device)
 ```
 
-### MPS tensor issues
-Skip MPS entirely if operators aren't supported:
+### MPS 张量问题
+
+如果算子不受支持，直接跳过 MPS：
 ```python
 def _get_device(self):
     if torch.cuda.is_available():
@@ -520,11 +521,11 @@ def _get_device(self):
     return "cpu"  # Skip MPS
 ```
 
-### Gated HuggingFace repos as hardcoded config sources
+### 把受限的 HuggingFace 仓库写死为配置来源
 
-Some models hardcode a gated HuggingFace repo as their tokenizer or config source (e.g., TADA hardcodes `"meta-llama/Llama-3.2-1B"` in both its `AlignerConfig` and `TadaConfig`). This silently fails without HF authentication.
+有些模型把受限的 HuggingFace 仓库写死为其 tokenizer 或配置来源（例如 TADA 在 `AlignerConfig` 和 `TadaConfig` 中都写死了 `"meta-llama/Llama-3.2-1B"`）。没有 HF 认证时这会悄无声息地失败。
 
-**Fix:** Download from an ungated mirror and patch the config objects directly:
+**修复：** 从非受限镜像下载，并直接修补配置对象：
 
 ```python
 # Download tokenizer from ungated mirror
@@ -537,11 +538,11 @@ config.tokenizer_name = tokenizer_path
 model = ModelClass.from_pretrained(model_path, config=config)
 ```
 
-**Do NOT monkey-patch `AutoTokenizer.from_pretrained`** — it's a classmethod, and replacing it corrupts the descriptor, which breaks other engines that use different tokenizers (e.g., Qwen uses a Qwen tokenizer via `AutoTokenizer`). Always patch at the config level, not the class method level.
+**不要**给 `AutoTokenizer.from_pretrained` 打猴子补丁——它是一个类方法，替换它会破坏描述符，进而让使用其他 tokenizer 的引擎也失效（例如 Qwen 通过 `AutoTokenizer` 使用 Qwen 的 tokenizer）。始终在配置层修补，而不是在类方法层。
 
-### `torchaudio.load()` requires `torchcodec` in 2.10+
+### `torchaudio.load()` 在 2.10+ 中需要 `torchcodec`
 
-As of `torchaudio>=2.10`, `torchaudio.load()` requires the `torchcodec` package for audio I/O. If your engine or backend code uses `torchaudio.load()`, replace it with `soundfile`:
+从 `torchaudio>=2.10` 起，`torchaudio.load()` 需要 `torchcodec` 包才能进行音频 I/O。如果你的引擎或后端代码使用了 `torchaudio.load()`，请改用 `soundfile`：
 
 ```python
 # Before (breaks without torchcodec):
@@ -555,21 +556,21 @@ data, sr = sf.read("audio.wav", dtype="float32")
 waveform = torch.from_numpy(data).unsqueeze(0)
 ```
 
-Note: `torchaudio.functional.resample()` and other pure-PyTorch math functions work fine without `torchcodec` — only the I/O functions are affected.
+注意：`torchaudio.functional.resample()` 以及其他纯 PyTorch 数学函数在没有 `torchcodec` 时也能正常工作——受影响的只有 I/O 函数。
 
-### `@torch.jit.script` breaks in frozen builds
+### `@torch.jit.script` 在冻结构建中会崩
 
-`torch.jit.script` calls `inspect.getsource()` to parse the decorated function's source code. In a PyInstaller binary, `.py` source files aren't available, so this crashes at import time.
+`torch.jit.script` 会调用 `inspect.getsource()` 来解析被装饰函数的源码。在 PyInstaller 二进制中 `.py` 源文件不可用，因此会在导入时崩溃。
 
-**Fix:** Remove or avoid `@torch.jit.script` decorators. If the decorated function comes from an upstream dependency, write a shim that reimplements the function without the decorator (see "Toxic dependency chains" below).
+**修复：** 移除或避免使用 `@torch.jit.script` 装饰器。如果被装饰的函数来自上游依赖，就写一个 shim，用不含该装饰器的方式重新实现该函数（见下面的「有毒依赖链」）。
 
-### Toxic dependency chains — the shim pattern
+### 有毒依赖链——shim 模式
 
-Sometimes a model library depends on a package with a massive, hostile transitive dependency tree, but only uses a tiny piece of it. When the dependency chain is unbuildable or would pull in dozens of unwanted packages, the right move is to write a lightweight shim.
+有时一个模型库依赖某个拥有庞大且敌意十足的传递依赖树的包，却只用到其中极小的一部分。当依赖链无法构建，或会引入几十个不想要的包时，正确的做法是编写一个轻量的 shim。
 
-**Example:** TADA depends on `descript-audio-codec` (DAC), which pulls in `descript-audiotools` -> `onnx`, `tensorboard`, `protobuf`, `matplotlib`, `pystoi`, etc. The `onnx` package fails to build from source on macOS. But TADA only uses `Snake1d` from DAC — a 7-line PyTorch module.
+**示例：** TADA 依赖 `descript-audio-codec`（DAC），而它会拉入 `descript-audiotools` -> `onnx`、`tensorboard`、`protobuf`、`matplotlib`、`pystoi` 等。`onnx` 包在 macOS 上无法从源码构建。但 TADA 只用到 DAC 中的 `Snake1d`——一个 7 行的 PyTorch 模块。
 
-**Solution:** Create a shim at `backend/utils/dac_shim.py` that registers fake modules in `sys.modules`:
+**解决方案：** 在 `backend/utils/dac_shim.py` 创建一个 shim，在 `sys.modules` 中注册伪造模块：
 
 ```python
 import sys
@@ -599,105 +600,105 @@ for name, mod in [("dac", types.ModuleType("dac")),
     sys.modules[name] = mod
 ```
 
-**Key rules for shims:**
-- Import the shim **before** importing the model library (so it finds the fake modules first)
-- Do NOT use `@torch.jit.script` in the shim (see above)
-- Only reimplement what the model actually uses — check the import chain carefully
+**shim 的关键规则：**
+- 在导入模型库**之前**导入 shim（这样它才能先找到伪造模块）
+- 不要在 shim 中使用 `@torch.jit.script`（见上文）
+- 只重新实现模型真正用到的部分——仔细核对导入链路
 
-## Candidate Engines
+## 候选引擎
 
-The [`docs/PROJECT_STATUS.md`](https://github.com/perfectckgmail/listenar/blob/main/docs/PROJECT_STATUS.md) file is the canonical, living list of candidates under evaluation — including why some have been backlogged (e.g. VoxCPM, which is effectively CUDA-only upstream).
+[`docs/PROJECT_STATUS.md`](https://github.com/perfectckgmail/listenar/blob/main/docs/PROJECT_STATUS.md) 是评估中候选项的权威清单，且持续更新——包括其中一些被列入待办的原因（例如 VoxCPM，上游实际上只支持 CUDA）。
 
-At a glance, current top candidates:
+当前的主要候选项一览：
 
-| Model | Tier | Size | Cross-platform? | Key Features |
+| 模型 | 层级 | 体积 | 跨平台？ | 关键特性 |
 |-------|------|------|-----------------|--------------|
-| **MOSS-TTS-Nano** | 1 | 0.1 B | Yes (CPU realtime) | 48 kHz stereo, Apache 2.0, released 2026-04-13 |
-| **Voxtral TTS** | 2 | 4 B | Likely | `mistralai/Voxtral-4B-TTS-2603` — presets + cloning |
-| **VibeVoice** | 2 | ~500 M | Yes | Podcast-style multi-speaker dialogue |
-| **Dia2** | 3 | TBD | TBD | Successor to the original Dia |
-| **Fish Audio S2 Pro** | 3 | Medium | Yes | Word-level control via inline text |
+| **MOSS-TTS-Nano** | 1 | 0.1 B | 是（CPU 实时） | 48 kHz 立体声，Apache 2.0，2026-04-13 发布 |
+| **Voxtral TTS** | 2 | 4 B | 可能支持 | `mistralai/Voxtral-4B-TTS-2603` — 预置音色 + 克隆 |
+| **VibeVoice** | 2 | ~500 M | 是 | 播客风格的多说话人对话 |
+| **Dia2** | 3 | 待定 | 待定 | 原版 Dia 的继任者 |
+| **Fish Audio S2 Pro** | 3 | 中等 | 是 | 通过内联文本实现词级控制 |
 
-**Backlogged:**
+**已列入待办：**
 
-- **VoxCPM** (2B, Apache 2.0) — CUDA ≥12 required upstream; MPS broken in issues #232/#248; CPU path rejected by maintainers (#256). Keep watching for a PR that relaxes the device requirement.
+- **VoxCPM**（2B，Apache 2.0）— 上游要求 CUDA ≥12；issue #232/#248 中 MPS 不可用；维护者否决了 CPU 路径（#256）。继续关注放宽设备要求的 PR。
 
-Update `PROJECT_STATUS.md` when you pick one up or mark one as shipped/backlogged.
+开始做某个引擎或把它标记为已发布/待办时，记得更新 `PROJECT_STATUS.md`。
 
-## Implementation Checklist
+## 实施检查清单
 
-Use this as a gate between phases. Do not proceed to the next phase until every item in the current phase is checked.
+把它当作阶段之间的关卡。当前阶段的每一项都勾选完成之前，不要进入下一阶段。
 
-### Phase 0: Dependency Research
-- [ ] Cloned model library source into a temp directory
-- [ ] Read `setup.py` / `pyproject.toml` — noted pinned dependency versions
-- [ ] Traced all imports from the model class through to leaf dependencies
-- [ ] Searched for `inspect.getsource`, `@typechecked`, `typeguard` in the full dependency tree
-- [ ] Searched for `importlib.metadata`, `pkg_resources.get_distribution` in the dependency tree
-- [ ] Searched for `Path(__file__).parent`, `os.path.dirname(__file__)`, hardcoded system paths
-- [ ] Searched for `torch.load` calls missing `map_location`
-- [ ] Searched for `torch.from_numpy` without `.float()` cast
-- [ ] Searched for `token=True` or `token=os.getenv("HF_TOKEN")` in HuggingFace calls
-- [ ] Searched for `@torch.jit.script` / `torch.jit.script` (crashes in frozen builds)
-- [ ] Searched for `torchaudio.load` / `torchaudio.save` (requires `torchcodec` in 2.10+)
-- [ ] Searched for hardcoded gated HuggingFace repo names (e.g., `meta-llama/*`)
-- [ ] Evaluated whether any dependency is used minimally enough to shim instead of install
-- [ ] Tested model loading and generation on CPU in a throwaway venv
-- [ ] Tested with a clean HuggingFace cache (no pre-downloaded models)
-- [ ] Produced a written dependency audit documenting all findings
+### Phase 0：依赖调研
+- [ ] 把模型库源码克隆到了临时目录
+- [ ] 阅读了 `setup.py` / `pyproject.toml`——记下了被固定的依赖版本
+- [ ] 从模型类一路追踪到叶子依赖的所有 import
+- [ ] 在完整依赖树中搜索了 `inspect.getsource`、`@typechecked`、`typeguard`
+- [ ] 在依赖树中搜索了 `importlib.metadata`、`pkg_resources.get_distribution`
+- [ ] 搜索了 `Path(__file__).parent`、`os.path.dirname(__file__)`、写死的系统路径
+- [ ] 搜索了缺少 `map_location` 的 `torch.load` 调用
+- [ ] 搜索了没有 `.float()` 转换的 `torch.from_numpy`
+- [ ] 在 HuggingFace 调用中搜索了 `token=True` 或 `token=os.getenv("HF_TOKEN")`
+- [ ] 搜索了 `@torch.jit.script` / `torch.jit.script`（在冻结构建中会崩）
+- [ ] 搜索了 `torchaudio.load` / `torchaudio.save`（2.10+ 中需要 `torchcodec`）
+- [ ] 搜索了写死的受限 HuggingFace 仓库名（例如 `meta-llama/*`）
+- [ ] 评估了是否有依赖使用量足够小，可以用 shim 代替安装
+- [ ] 在一次性 venv 中测试了模型加载与生成（CPU 上）
+- [ ] 使用干净的 HuggingFace 缓存测试过（没有预下载的模型）
+- [ ] 产出了一份记录全部发现的书面试依赖审计报告
 
-### Phase 1: Backend Implementation
-- [ ] Created `backend/backends/<engine>_backend.py` implementing `TTSBackend` protocol
-- [ ] Chose voice prompt pattern (pre-computed tensors vs deferred file paths)
-- [ ] Implemented all monkey-patches identified in Phase 0
-- [ ] Used `get_torch_device()` from `backends/base.py` for device selection
-- [ ] Used `model_load_progress()` from `backends/base.py` for download/load tracking
-- [ ] Tested: model downloads correctly
-- [ ] Tested: model loads on CPU
-- [ ] Tested: generation produces valid audio
-- [ ] Tested: voice cloning from reference audio works
-- [ ] Registered `ModelConfig` in `backends/__init__.py`
-- [ ] Added to `TTS_ENGINES` dict
-- [ ] Added factory branch in `get_tts_backend_for_engine()`
-- [ ] Updated engine regex in `backend/models.py`
+### Phase 1：后端实现
+- [ ] 创建了实现 `TTSBackend` 协议的 `backend/backends/<engine>_backend.py`
+- [ ] 选定了声音提示模式（预先计算的张量 vs 延迟解析的文件路径）
+- [ ] 实现了 Phase 0 中发现的所有猴子补丁
+- [ ] 使用 `backends/base.py` 中的 `get_torch_device()` 进行设备选择
+- [ ] 使用 `backends/base.py` 中的 `model_load_progress()` 做下载/加载追踪
+- [ ] 测试：模型能正确下载
+- [ ] 测试：模型能在 CPU 上加载
+- [ ] 测试：生成能产出有效音频
+- [ ] 测试：从参考音频克隆声音可正常工作
+- [ ] 在 `backends/__init__.py` 中注册了 `ModelConfig`
+- [ ] 加入了 `TTS_ENGINES` 字典
+- [ ] 在 `get_tts_backend_for_engine()` 中添加了工厂分支
+- [ ] 更新了 `backend/models.py` 中的引擎正则
 
-### Phase 2–3: Route, Service, and Frontend
-- [ ] Confirmed zero changes needed in routes/services (or documented why custom behavior is needed)
-- [ ] Added engine to TypeScript union type in `app/src/lib/api/types.ts`
-- [ ] Added language map entry in `app/src/lib/constants/languages.ts`
-- [ ] Added to `ENGINE_OPTIONS` and `ENGINE_DESCRIPTIONS` in `EngineModelSelector.tsx`
-- [ ] Added to Zod schema and model-name mapping in `useGenerationForm.ts`
-- [ ] Added description in `ModelManagement.tsx`
+### Phase 2–3：路由、服务与前端
+- [ ] 确认路由/服务无需任何改动（或已记录为何需要自定义行为）
+- [ ] 在 `app/src/lib/api/types.ts` 中把引擎加入了 TypeScript 联合类型
+- [ ] 在 `app/src/lib/constants/languages.ts` 中添加了语言映射条目
+- [ ] 在 `EngineModelSelector.tsx` 中加入了 `ENGINE_OPTIONS` 与 `ENGINE_DESCRIPTIONS`
+- [ ] 在 `useGenerationForm.ts` 中加入了 Zod schema 与模型名映射
+- [ ] 在 `ModelManagement.tsx` 中添加了描述
 
-### Phase 4: Dependencies
-- [ ] Added packages to `backend/requirements.txt`
-- [ ] If `--no-deps` needed: listed sub-dependencies explicitly
-- [ ] If git-only packages: added `@ git+https://...` entries
-- [ ] If custom index needed: added `--find-links` line
-- [ ] Updated `justfile` setup targets
-- [ ] Updated `.github/workflows/release.yml` build steps
-- [ ] Updated `Dockerfile` if applicable
-- [ ] Verified `pip install` succeeds in a clean venv with existing requirements
+### Phase 4：依赖
+- [ ] 把包添加到了 `backend/requirements.txt`
+- [ ] 如需 `--no-deps`：显式列出了子依赖
+- [ ] 如为 git-only 包：添加了 `@ git+https://...` 条目
+- [ ] 如需自定义索引：添加了 `--find-links` 行
+- [ ] 更新了 `justfile` 的 setup 目标
+- [ ] 更新了 `.github/workflows/release.yml` 的构建步骤
+- [ ] 如适用，更新了 `Dockerfile`
+- [ ] 验证了 `pip install` 在装有现有依赖的干净 venv 中能成功
 
-### Phase 5: PyInstaller Bundling
-- [ ] Added `--hidden-import` entries in `build_binary.py` for:
+### Phase 5：PyInstaller 打包
+- [ ] 在 `build_binary.py` 中为以下项添加了 `--hidden-import`：
   - [ ] `backend.backends.<engine>_backend`
-  - [ ] The model package and its key submodules
-- [ ] Added `--collect-all` for any packages that:
-  - [ ] Use `inspect.getsource()` / `@typechecked`
-  - [ ] Ship pretrained model data files (`.pth.tar`, `.yaml`, etc.)
-  - [ ] Ship native data files (phoneme tables, shader libraries, etc.)
-- [ ] Added `--copy-metadata` for any packages that use `importlib.metadata`
-- [ ] If engine has native data paths: added `os.environ.setdefault()` in `server.py`
-- [ ] Built frozen binary with `just build`
-- [ ] Tested in frozen binary with **clean model cache** (not pre-cached from dev):
-  - [ ] Model download works with real-time progress
-  - [ ] Model loading works
-  - [ ] Generation produces valid audio
-  - [ ] No errors in stderr logs
+  - [ ] 模型包及其关键子模块
+- [ ] 为满足以下条件的包添加了 `--collect-all`：
+  - [ ] 使用 `inspect.getsource()` / `@typechecked`
+  - [ ] 附带预训练模型数据文件（`.pth.tar`、`.yaml` 等）
+  - [ ] 附带原生数据文件（音素表、着色器库等）
+- [ ] 为使用 `importlib.metadata` 的包添加了 `--copy-metadata`
+- [ ] 如引擎有原生数据路径：在 `server.py` 中添加了 `os.environ.setdefault()`
+- [ ] 用 `just build` 构建了冻结二进制
+- [ ] 在冻结二进制中用**干净的模型缓存**测试过（不是开发环境预缓存的）：
+  - [ ] 模型下载正常并有实时进度
+  - [ ] 模型加载正常
+  - [ ] 生成能产出有效音频
+  - [ ] stderr 日志中没有错误
 
-### Phase 6: Final Verification
-- [ ] Engine works in dev mode (`just dev`)
-- [ ] Engine works in frozen binary (`just build` → run binary directly)
-- [ ] Tested on target platform (macOS for MLX, Windows/Linux for CUDA)
-- [ ] No regressions in existing engines
+### Phase 6：最终验证
+- [ ] 引擎在开发模式（`just dev`）下正常工作
+- [ ] 引擎在冻结二进制中正常工作（`just build` → 直接运行二进制）
+- [ ] 在目标平台上测试过（macOS 对应 MLX，Windows/Linux 对应 CUDA）
+- [ ] 现有引擎没有回归

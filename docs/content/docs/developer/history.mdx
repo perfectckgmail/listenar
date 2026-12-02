@@ -1,15 +1,15 @@
 ---
-title: "Generation History"
-description: "How generation history tracking works in 豆芽儿·聆章"
+title: "生成历史"
+description: "豆芽儿·聆章中生成历史追踪的工作原理"
 ---
 
-## Overview
+## 概览
 
-The history module tracks all generated audio, providing a searchable record of past generations. Each generation stores the text, settings, and a reference to the audio file.
+历史模块记录所有生成的音频，提供可检索的历史生成记录。每次生成都会保存文本、设置以及音频文件的引用。
 
-## Data Model
+## 数据模型
 
-### Generation Table
+### generations 表
 
 ```python
 class Generation(Base):
@@ -31,11 +31,11 @@ class Generation(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 ```
 
-Each generation can also have multiple **generation versions** — processed variants with different effects chains applied. The original (`clean`) version plus any number of processed versions live in a separate `generation_versions` table. See [Effects Pipeline](/developer/effects-pipeline).
+每次生成还可以有多个**生成版本**——应用了不同效果链的处理变体。原始（`clean`）版本以及任意数量的处理版本都存放在独立的 `generation_versions` 表中。见[效果处理链](/developer/effects-pipeline)。
 
-## File Storage
+## 文件存储
 
-Generated audio is stored in:
+生成的音频存放在：
 
 <Files>
   <Folder name="data" defaultOpen>
@@ -45,11 +45,11 @@ Generated audio is stored in:
   </Folder>
 </Files>
 
-## Core Functions
+## 核心功能
 
-### Creating a Generation Record
+### 创建生成记录
 
-After TTS generates audio, a history entry is created:
+TTS 生成音频之后，会创建一条历史记录：
 
 ```python
 async def create_generation(
@@ -80,9 +80,9 @@ async def create_generation(
     return GenerationResponse.model_validate(db_generation)
 ```
 
-### Listing Generations
+### 列出生成记录
 
-Supports filtering and pagination:
+支持筛选与分页：
 
 ```python
 async def list_generations(
@@ -113,9 +113,9 @@ async def list_generations(
     return HistoryListResponse(items=results, total=total)
 ```
 
-### Getting Statistics
+### 获取统计数据
 
-Aggregate statistics for the dashboard:
+用于仪表盘的聚合统计：
 
 ```python
 async def get_generation_stats(db: Session) -> dict:
@@ -136,9 +136,9 @@ async def get_generation_stats(db: Session) -> dict:
     }
 ```
 
-## Deletion
+## 删除
 
-Deleting a generation removes both the database record and audio file:
+删除一次生成会同时移除数据库记录和音频文件：
 
 ```python
 async def delete_generation(generation_id: str, db: Session) -> bool:
@@ -158,9 +158,9 @@ async def delete_generation(generation_id: str, db: Session) -> bool:
     return True
 ```
 
-### Cascade Delete
+### 级联删除
 
-When deleting a profile, all its generations are also deleted:
+删除一个档案时，其所有生成记录也会被删除：
 
 ```python
 async def delete_generations_by_profile(profile_id: str, db: Session) -> int:
@@ -174,11 +174,11 @@ async def delete_generations_by_profile(profile_id: str, db: Session) -> int:
     return len(generations)
 ```
 
-## Export/Import
+## 导出/导入
 
-### Exporting a Generation
+### 导出一条生成记录
 
-Generations can be exported as ZIP archives:
+生成记录可以导出为 ZIP 归档：
 
 <Files>
   <Folder name="generation_export.zip" defaultOpen>
@@ -187,42 +187,42 @@ Generations can be exported as ZIP archives:
   </Folder>
 </Files>
 
-### Importing a Generation
+### 导入一条生成记录
 
-The import process:
+导入流程：
 
-1. Extract ZIP archive
-2. Validate metadata and audio
-3. Create new generation ID
-4. Copy audio to generations directory
-5. Create database record
+1. 解压 ZIP 归档
+2. 校验元数据与音频
+3. 创建新的生成 ID
+4. 将音频复制到 generations 目录
+5. 创建数据库记录
 
-## API Endpoints
+## API 端点
 
-| Method | Endpoint | Description |
+| 方法 | 端点 | 说明 |
 |--------|----------|-------------|
-| GET | `/history` | List generations with filters |
-| GET | `/history/stats` | Get aggregate statistics |
-| GET | `/history/{id}` | Get generation by ID |
-| DELETE | `/history/{id}` | Delete generation |
-| GET | `/history/{id}/export` | Export as ZIP |
-| GET | `/history/{id}/export-audio` | Export audio only (`?format=wav\|mp3`; mp3 needs ffmpeg, else 503) |
-| POST | `/history/import` | Import from ZIP |
+| GET | `/history` | 按筛选条件列出生成记录 |
+| GET | `/history/stats` | 获取聚合统计 |
+| GET | `/history/{id}` | 按 ID 获取生成记录 |
+| DELETE | `/history/{id}` | 删除生成记录 |
+| GET | `/history/{id}/export` | 导出为 ZIP |
+| GET | `/history/{id}/export-audio` | 仅导出音频（`?format=wav\|mp3`；mp3 需要 ffmpeg，否则返回 503） |
+| POST | `/history/import` | 从 ZIP 导入 |
 
-### Query Parameters
+### 查询参数
 
 ```
 GET /history?profile_id=uuid&search=hello&limit=50&offset=0
 ```
 
-| Parameter | Type | Default | Description |
+| 参数 | 类型 | 默认值 | 说明 |
 |-----------|------|---------|-------------|
-| `profile_id` | string | null | Filter by profile |
-| `search` | string | null | Search in text |
-| `limit` | int | 50 | Results per page |
-| `offset` | int | 0 | Pagination offset |
+| `profile_id` | string | null | 按档案筛选 |
+| `search` | string | null | 在文本中搜索 |
+| `limit` | int | 50 | 每页结果数 |
+| `offset` | int | 0 | 分页偏移量 |
 
-### Response Schema
+### 响应结构
 
 ```json
 {
@@ -249,27 +249,27 @@ GET /history?profile_id=uuid&search=hello&limit=50&offset=0
 }
 ```
 
-## Usage in Stories
+## 在故事中的使用
 
-Generations can be added to stories for multi-voice narratives. The story system references generations by ID:
+生成记录可以被加入故事，用于多角色叙事。故事系统通过 ID 引用生成记录：
 
 ```python
 class StoryItem(Base):
     generation_id = Column(String, ForeignKey("generations.id"))
 ```
 
-This allows the same generation to be reused across multiple stories without duplicating audio files.
+这样同一条生成记录可以在多个故事中复用，而不必重复存储音频文件。
 
-## Storage Considerations
+## 存储考量
 
-### Disk Usage
+### 磁盘占用
 
-Each generation creates a WAV file. For a 10-second clip at 24kHz:
-- ~480KB per file (mono, 16-bit)
+每次生成都会创建一个 WAV 文件。对于 24kHz 下的 10 秒片段：
+- 每个文件约 480KB（单声道，16-bit）
 
-### Cleanup Strategy
+### 清理策略
 
-Consider implementing:
-- Automatic cleanup of old generations
-- Storage quota per profile
-- Compression for archival
+可以考虑实现：
+- 自动清理较早的生成记录
+- 每个档案的存储配额
+- 归档时压缩

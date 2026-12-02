@@ -1,29 +1,29 @@
 ---
-title: "Remote Mode"
-description: "Connect to a GPU server for faster generation"
+title: "远程模式"
+description: "连接到 GPU 服务器以加快生成速度"
 ---
 
-## Overview
+## 概述
 
-Remote Mode allows you to run the 豆芽儿·聆章 backend on a separate machine (like a GPU server) while using the desktop app on your local machine.
+远程模式让你把豆芽儿·聆章后端跑在另一台机器上（比如 GPU 服务器），同时在本机使用桌面应用。
 
-## Use Cases
+## 使用场景
 
-- **No local GPU** - Use a cloud GPU or remote workstation
-- **Faster generation** - Leverage powerful remote hardware
-- **Shared infrastructure** - Multiple users connect to one server
-- **Laptop workflows** - Keep your laptop cool and battery-efficient
+- **本机没有 GPU**——使用云端 GPU 或远程工作站
+- **生成更快**——利用强悍的远程硬件
+- **共享基础设施**——多用户连到同一台服务器
+- **笔记本工作流**——让笔记本保持凉爽、省电
 
-## Architecture
+## 架构
 
-In Remote Mode, the 豆芽儿·聆章 desktop app (running on your local machine) communicates with the backend server (running on a remote machine) via HTTP. The local app provides only the user interface, while the remote server handles all the heavy processing including the TTS models, API endpoints, and audio generation.
+在远程模式下，运行在本机的豆芽儿·聆章桌面应用通过 HTTP 与运行在远程机器上的后端服务器通信。本地应用只提供用户界面，所有繁重处理——包括 TTS 模型、API 端点和音频生成——都由远程服务器承担。
 
-## Setting Up Remote Mode
+## 配置远程模式
 
-### On the Server
+### 在服务器上
 
 <Steps>
-  <Step title="Install Dependencies">
+  <Step title="安装依赖">
     ```bash
     # Clone the repo
     git clone https://github.com/perfectckgmail/listenar.git
@@ -40,21 +40,21 @@ In Remote Mode, the 豆芽儿·聆章 desktop app (running on your local machine
     pip install git+https://github.com/QwenLM/Qwen3-TTS.git
     ```
 
-    Or just run `just setup` from the repo root, which handles all of this.
+    或者直接在仓库根目录运行 `just setup`，它会把上面这些都处理好。
   </Step>
 
-  <Step title="Start the Server">
+  <Step title="启动服务器">
     ```bash
     # Allow external connections
     uvicorn main:app --host 0.0.0.0 --port 17493
     ```
 
     <Callout type="warn">
-      This exposes the server to your network. Use a firewall or VPN for security.
+      这会把服务器暴露到你的网络。请使用防火墙或 VPN 来保证安全。
     </Callout>
   </Step>
 
-  <Step title="Open Firewall">
+  <Step title="开放防火墙端口">
     ```bash
     # Ubuntu/Debian
     sudo ufw allow 17493
@@ -64,31 +64,31 @@ In Remote Mode, the 豆芽儿·聆章 desktop app (running on your local machine
   </Step>
 </Steps>
 
-### On the Client
+### 在客户端上
 
 <Steps>
-  <Step title="Open Settings">
-    In 豆芽儿·聆章, go to **Settings → Server**
+  <Step title="打开设置">
+    在豆芽儿·聆章中前往 **设置 → 服务器**（Settings → Server）
   </Step>
 
-  <Step title="Enable Remote Mode">
-    Toggle **Use Remote Server**
+  <Step title="启用远程模式">
+    打开 **"Use Remote Server"（使用远程服务器）** 开关
   </Step>
 
-  <Step title="Enter Server URL">
+  <Step title="填入服务器地址">
     ```
     http://<server-ip>:17493
     ```
 
-    Replace `<server-ip>` with your server's IP address
+    把 `<server-ip>` 替换成你服务器的 IP 地址
   </Step>
 
-  <Step title="Test Connection">
-    Click **Test Connection** to verify
+  <Step title="测试连接">
+    点击 **"Test Connection"（测试连接）** 进行验证
   </Step>
 </Steps>
 
-## Cloud Deployment
+## 云端部署
 
 ### AWS EC2
 
@@ -114,33 +114,33 @@ In Remote Mode, the 豆芽儿·聆章 desktop app (running on your local machine
 # Expose port 17493
 ```
 
-## Security Considerations
+## 安全注意事项
 
 <Callout type="warn">
-  The API currently has no authentication. Only use on trusted networks or with a VPN.
+  API 目前没有认证。只在可信网络上使用，或配合 VPN。
 </Callout>
 
-**Best Practices:**
-- Use a VPN (WireGuard, Tailscale) instead of exposing to the internet
-- Run behind a reverse proxy with authentication (nginx + basic auth)
-- Use HTTPS with SSL certificates
-- Firewall rules to limit access to specific IPs
+**最佳实践：**
+- 使用 VPN（WireGuard、Tailscale），而不是直接暴露到互联网
+- 部署在带认证的反向代理之后（nginx + 基本认证）
+- 使用带 SSL 证书的 HTTPS
+- 用防火墙规则把访问限制到特定 IP
 
-## Performance
+## 性能
 
-Expected performance on various GPUs:
+在不同 GPU 上的预期性能：
 
-| GPU | Generation Speed |
+| GPU | 生成速度 |
 |-----|------------------|
-| RTX 4090 | ~2-3s per 10 words |
-| RTX 3090 | ~3-4s per 10 words |
-| RTX 3060 | ~5-7s per 10 words |
-| CPU (12-core) | ~20-30s per 10 words |
+| RTX 4090 | 每 10 个词约 2-3s |
+| RTX 3090 | 每 10 个词约 3-4s |
+| RTX 3060 | 每 10 个词约 5-7s |
+| CPU（12 核） | 每 10 个词约 20-30s |
 
 <Callout type="info">
-  A GPU with 8GB+ VRAM is recommended for best performance.
+  推荐使用显存 8GB 以上的 GPU 以获得最佳性能。
 </Callout>
 
-## Troubleshooting
+## 排查问题
 
-See the [Troubleshooting Guide](/overview/troubleshooting) for common issues.
+常见问题请见[排查指南](/overview/troubleshooting)。

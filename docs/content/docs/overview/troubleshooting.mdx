@@ -1,55 +1,55 @@
 ---
-title: "Troubleshooting"
-description: "Common issues and solutions for 豆芽儿·聆章"
+title: "排查问题"
+description: "豆芽儿·聆章 的常见问题与解决方案"
 ---
 
-This guide covers common issues you might encounter when using or developing 豆芽儿·聆章, along with solutions.
+本指南涵盖使用或开发豆芽儿·聆章时可能遇到的常见问题，以及相应的解决方案。
 
-## Installation Issues
+## 安装问题
 
-### macOS: "App is damaged and can't be opened"
+### macOS："App is damaged and can't be opened"
 
-This occurs because the app isn't signed with an Apple Developer certificate.
+出现这种情况是因为应用没有用 Apple Developer 证书签名。
 
-**Solution:**
+**解决方案：**
 ```bash
 # Remove the quarantine attribute
 xattr -cr /Applications/豆芽儿·聆章.app
 ```
 
-### Windows: SmartScreen Warning
+### Windows：SmartScreen 警告
 
-Windows SmartScreen may warn that the app is unrecognized.
+Windows SmartScreen 可能会提示应用无法识别。
 
-**Solution:**
-- Click "More info"
-- Click "Run anyway"
+**解决方案：**
+- 点击 "More info"（更多信息）
+- 点击 "Run anyway"（仍要运行）
 
 <Callout type="info">
-  This is expected for unsigned applications. We're working on code signing for future releases.
+  对于未签名的应用来说这是预期现象。我们正在为后续版本做代码签名。
 </Callout>
 
-### Linux: AppImage Won't Run
+### Linux：AppImage 无法运行
 
-**Solution:**
+**解决方案：**
 ```bash
 chmod +x listenar-*.AppImage
 ./listenar-*.AppImage
 ```
 
-## Server Issues
+## 服务器问题
 
-### Backend Server Won't Start
+### 后端服务器无法启动
 
-**Symptoms:**
-- Red status indicator in bottom-left corner
-- "Failed to connect to server" error
+**症状：**
+- 左下角状态指示器变红
+- 出现 "Failed to connect to server" 错误
 
-**Solutions:**
+**解决方案：**
 
 <AccordionGroup>
-  <Accordion title="Port Already in Use">
-    Check if port 17493 is already in use:
+  <Accordion title="端口已被占用">
+    检查端口 17493 是否已被占用：
 
     ```bash
     # macOS/Linux
@@ -59,7 +59,7 @@ chmod +x listenar-*.AppImage
     powershell -Command "Get-NetTCPConnection -LocalPort 17493 -State Listen"
     ```
 
-    Kill the process using the port:
+    结束占用该端口的进程：
     ```bash
     # macOS/Linux
     kill -9 <PID>
@@ -69,8 +69,8 @@ chmod +x listenar-*.AppImage
     ```
   </Accordion>
 
-  <Accordion title="Permission Issues">
-    The server binary might not have execute permissions:
+  <Accordion title="权限问题">
+    服务器二进制文件可能没有执行权限：
 
     ```bash
     # macOS/Linux
@@ -78,240 +78,237 @@ chmod +x listenar-*.AppImage
     ```
   </Accordion>
 
-  <Accordion title="Check Logs">
-    View server logs for errors:
+  <Accordion title="查看日志">
+    查看服务器日志以定位错误：
 
-    **macOS:**
+    **macOS：**
     ```bash
     tail -f ~/Library/Application\ Support/sh.douyaer.lingzhang/logs/server.log
     ```
 
-    **Windows:**
+    **Windows：**
     ```bash
     type %APPDATA%\sh.douyaer.lingzhang\logs\server.log
     ```
   </Accordion>
 </AccordionGroup>
 
-### `flash-attn is not installed` Warning in Server Logs
+### 服务器日志中的 `flash-attn is not installed` 警告
 
-**Symptoms:**
+**症状：**
 ```
 Warning: flash-attn is not installed. Will only run the manual PyTorch version.
 Please install flash-attn for faster inference.
 ```
 
-**This is harmless.** The warning is emitted by our transformer-based engines (Chatterbox / Qwen) on every startup. FlashAttention is an optional acceleration library — when it's not present, PyTorch's built-in scaled-dot-product attention (SDPA) runs instead, which is near-FA2 throughput on modern GPUs. Generation works normally.
+**这无害。** 我们基于 transformer 的引擎（Chatterbox / Qwen）每次启动都会输出这条警告。FlashAttention 是一个可选的加速库——没有它时会改用 PyTorch 内置的缩放点积注意力（SDPA），在现代 GPU 上其吞吐量已接近 FA2。生成可以正常工作。
 
-**Why it shows up on every platform:**
-- **Windows:** `flash-attn` has no official Windows support. The upstream project (Dao-AILab/flash-attention) still only says it *might* work, and source builds typically fail on recent CUDA/MSVC combinations.
-- **macOS (Apple Silicon):** FlashAttention is CUDA-only and doesn't apply here at all. MLX has its own optimized attention kernels.
-- **Linux:** It's not pinned in our requirements because installing it is fragile and version-sensitive; users who want it install it themselves.
+**为什么每个平台都会出现：**
+- **Windows：** `flash-attn` 没有官方 Windows 支持。上游项目（Dao-AILab/flash-attention）至今也只说它*可能*能用，而在近期的 CUDA/MSVC 组合下从源码构建通常会失败。
+- **macOS（Apple Silicon）：** FlashAttention 仅支持 CUDA，在这里根本不适用。MLX 有自己优化过的注意力内核。
+- **Linux：** 我们没有在依赖中固定它，因为安装起来脆弱且对版本敏感；想要的用户可以自行安装。
 
-**Solutions (all optional):**
+**解决方案（全部可选）：**
 
 <AccordionGroup>
-  <Accordion title="Ignore it (recommended)">
-    PyTorch SDPA is what actually runs the model, and on Ampere/Ada/Hopper GPUs it's within a few percent of FA2 for our workloads. You won't notice a meaningful speed difference.
+  <Accordion title="忽略它（推荐）">
+    真正跑模型的就是 PyTorch SDPA，在 Ampere/Ada/Hopper GPU 上，就我们的工作负载而言它与 FA2 的差距只有几个百分点。你不会感觉到有意义的性能差异。
   </Accordion>
 
-  <Accordion title="Install flash-attn on Linux">
+  <Accordion title="在 Linux 上安装 flash-attn">
     ```bash
     pip install flash-attn --no-build-isolation
     ```
 
-    Requires a matching CUDA toolkit. Build can take 20+ minutes.
+    需要版本匹配的 CUDA 工具包。构建可能需要 20 分钟以上。
   </Accordion>
 
-  <Accordion title="Install flash-attn on Windows (community wheels)">
-    Official builds don't exist, but community maintainers publish prebuilt wheels:
+  <Accordion title="在 Windows 上安装 flash-attn（社区 wheel）">
+    官方构建并不存在，但社区维护者发布了预编译的 wheel：
 
     - [kingbri1/flash-attention releases](https://github.com/kingbri1/flash-attention/releases)
     - [bdashore3/flash-attention releases](https://github.com/bdashore3/flash-attention/releases)
 
-    Pick the wheel matching your exact CUDA + PyTorch + Python combination. Example:
+    挑选与你的 CUDA + PyTorch + Python 组合完全匹配的 wheel。例如：
 
     ```bash
     pip install https://github.com/kingbri1/flash-attention/releases/download/v2.8.3/flash_attn-2.8.3+cu128torch2.8.0cxx11abiFALSE-cp312-cp312-win_amd64.whl
     ```
 
-    Alternatively, run 豆芽儿·聆章's backend inside WSL2 and use the standard Linux wheels.
+    你也可以在 WSL2 中运行豆芽儿·聆章的后端，然后使用标准的 Linux wheel。
   </Accordion>
 </AccordionGroup>
 
-### Connection Timeout
+### 连接超时
 
-**Symptoms:**
-- Long loading times
-- "Connection timeout" errors
+**症状：**
+- 加载时间很长
+- 出现 "Connection timeout" 错误
 
-**Solution:**
-- Restart the app
-- Check your firewall settings
-- Ensure localhost is accessible
+**解决方案：**
+- 重启应用
+- 检查你的防火墙设置
+- 确保 localhost 可以访问
 
-## Generation Issues
+## 生成问题
 
-### First Generation is Very Slow
+### 首次生成非常慢
 
-**Symptoms:**
-- First generation takes 2-5 minutes
-- Progress indicator stuck at "Loading model..."
+**症状：**
+- 首次生成需要 2-5 分钟
+- 进度指示器停在 "Loading model..."
 
-**Explanation:**
-This is expected behavior. The first generation downloads the selected TTS engine's model and initializes it. Sizes range from 350 MB (Kokoro) to 8 GB (TADA 3B).
+**说明：**
+这是预期行为。首次生成会下载所选 TTS 引擎的模型并完成初始化。体积从 350 MB（Kokoro）到 8 GB（TADA 3B）不等。
 
-**Solution:**
-- Wait for the initial download to complete (progress is shown in Settings → Models)
-- Subsequent generations reuse the cached model and are much faster
-- Check your internet connection
-- For low-bandwidth setups, start with Kokoro (~350 MB) or LuxTTS (~300 MB)
+**解决方案：**
+- 等待初始下载完成（进度显示在设置 → 模型中）
+- 之后的生成会复用缓存的模型，快得多
+- 检查你的网络连接
+- 如果带宽有限，可以先用 Kokoro（约 350 MB）或 LuxTTS（约 300 MB）
 
-### Poor Voice Quality
+### 声音质量不佳
 
-**Symptoms:**
-- Robotic or unnatural voice
-- Missing emotion or prosody
-- Pronunciation errors
+**症状：**
+- 声音机械或听起来不自然
+- 缺少情感或韵律
+- 发音错误
 
-**Solutions:**
+**解决方案：**
 
 <Steps>
-  <Step title="Improve Voice Samples">
-    - Use 10-30 seconds of clear audio
-    - Avoid background noise
-    - Ensure consistent speaking tone
-    - Add multiple samples from the same speaker
+  <Step title="改进声音样本">
+    - 使用 10-30 秒清晰的音频
+    - 避免背景噪音
+    - 保证说话语气一致
+    - 加入同一说话人的多个样本
   </Step>
 
-  <Step title="Match Speaking Style">
-    The generated voice will mimic the tone and style of your samples. If your sample is monotone, the generation will be too.
+  <Step title="匹配说话风格">
+    生成的声音会模仿你样本中的语气和风格。如果样本语调单调，生成结果也会一样。
   </Step>
 
-  <Step title="Adjust Text Formatting">
-    - Use proper punctuation
-    - Add commas for natural pauses
-    - Capitalize proper nouns
+  <Step title="调整文本排版">
+    - 使用正确的标点
+    - 用逗号制造自然停顿
+    - 专有名词首字母大写
   </Step>
 </Steps>
 
-### Generation Fails with "Out of Memory"
+### 生成时报 "Out of Memory"
 
-**Symptoms:**
-- Generation crashes
-- "CUDA out of memory" or "RuntimeError: out of memory"
+**症状：**
+- 生成崩溃
+- 出现 "CUDA out of memory" 或 "RuntimeError: out of memory"
 
-**Solutions:**
+**解决方案：**
 
 <AccordionGroup>
-  <Accordion title="Free GPU Memory">
-    Close other GPU-intensive applications:
-    - Games
-    - Video editors
-    - Multiple browser tabs with WebGL
+  <Accordion title="释放显存">
+    关闭其他占用 GPU 较多的应用：
+    - 游戏
+    - 视频编辑器
+    - 开了 WebGL 的多个浏览器标签页
 
-    Then restart 豆芽儿·聆章.
+    然后重启豆芽儿·聆章。
   </Accordion>
 
-  <Accordion title="Use CPU Mode">
-    If your GPU doesn't have enough VRAM (need 6GB+), use CPU mode:
+  <Accordion title="使用 CPU 模式">
+    如果你的显存不够（需要 6GB 以上），请使用 CPU 模式：
 
-    Settings → Generation → Use CPU instead of GPU
+    设置 → 生成 → 使用 CPU 代替 GPU
 
     <Callout type="warn">
-      CPU generation is 5-10x slower but uses system RAM instead of VRAM.
+      CPU 生成慢 5-10 倍，但用的是系统内存而不是显存。
     </Callout>
   </Accordion>
 
-  <Accordion title="Reduce Batch Size">
-    For long text, split it into smaller chunks instead of generating all at once.
+  <Accordion title="减小批量大小">
+    对于长文本，把它拆成较小的块，而不是一次性全部生成。
   </Accordion>
 </AccordionGroup>
 
-### MLX "Failed to load the default metallib" (Apple Silicon)
+### MLX "Failed to load the default metallib"（Apple Silicon）
 
-**Symptoms:**
-- Generation fails with "library not found" or "metallib" errors
-- Server logs reference missing Metal shader libraries
+**症状：**
+- 生成时出现 "library not found" 或 "metallib" 错误
+- 服务器日志提到缺少 Metal 着色器库
 
-**Solutions:**
+**解决方案：**
 
 <AccordionGroup>
-  <Accordion title="Rebuild the Server Binary">
+  <Accordion title="重新构建服务器二进制">
     ```bash
     just build-server
     ```
 
-    The build script bundles MLX Metal shader libraries on Apple Silicon automatically.
+    构建脚本会在 Apple Silicon 上自动打包 MLX Metal 着色器库。
   </Accordion>
 
-  <Accordion title="Reinstall MLX Dependencies">
+  <Accordion title="重装 MLX 依赖">
     ```bash
     pip install -r backend/requirements-mlx.txt
     ```
   </Accordion>
 
-  <Accordion title="Verify Backend Detection">
-    Check Settings → Server Status. Should show **Backend: MLX** on Apple Silicon. If it shows **Backend: PYTORCH**, MLX isn't installed correctly.
+  <Accordion title="验证后端检测">
+    查看设置 → 服务器状态。在 Apple Silicon 上应显示 **Backend: MLX**。如果显示 **Backend: PYTORCH**，说明 MLX 没有正确安装。
   </Accordion>
 </AccordionGroup>
 
-## Audio Issues
+## 音频问题
 
-### No Audio Playback
+### 没有音频播放
 
-**Symptoms:**
-- Generated audio won't play
-- Playback button doesn't respond
+**症状：**
+- 生成的音频无法播放
+- 播放按钮没有反应
 
-**Solutions:**
-- Check system audio settings
-- Ensure audio output device is connected
-- Try exporting and playing in a media player
+**解决方案：**
+- 检查系统音频设置
+- 确认音频输出设备已连接
+- 试着导出后在媒体播放器中播放
 
-### Crackling or Distorted Audio
+### 音频爆音或失真
 
-**Symptoms:**
-- Audio has static or distortion
-- Clipping sounds
+**症状：**
+- 音频中有杂音或失真
+- 出现削波
 
-**Solutions:**
-- Check if your input samples have distortion
-- Reduce playback volume
-- Re-generate with cleaner voice samples
+**解决方案：**
+- 检查你的输入样本是否本身就有失真
+- 降低播放音量
+- 用更干净的声音样本重新生成
 
-## Development Issues
+## 开发问题
 
-### Backend Won't Start in Dev Mode
+### 开发模式下后端无法启动
 
-**Symptoms:**
-- `just dev-backend` or `just dev` fails
-- Import errors or module not found
+**症状：**
+- `just dev-backend` 或 `just dev` 失败
+- 导入错误或找不到模块
 
-**Solutions:**
+**解决方案：**
 
 <AccordionGroup>
-  <Accordion title="Python Version">
-    Ensure Python 3.12:
+  <Accordion title="Python 版本">
+    确保使用 Python 3.12：
 
     ```bash
     python3.12 --version  # macOS/Linux
     py -3.12 --version    # Windows
     ```
 
-    豆芽儿·聆章 pins its venv to Python 3.12 because some dependencies have no 3.13
-    release yet. `just setup` recreates a venv that was built on the wrong version,
-    so re-running it is usually the fix.
+    豆芽儿·聆章把 venv 固定在 Python 3.12，因为部分依赖还没有 3.13 的发行版。如果 venv 是在错误的版本上创建的，`just setup` 会重建它，所以重跑一次通常就能解决。
 
-    If `just setup` can't find a usable 3.12, install one: `uv python install 3.12`
-    works anywhere; `brew install python@3.12` on macOS; `sudo apt install
-    python3.12 python3.12-venv` on Debian/Ubuntu; or on Windows install from
+    如果 `just setup` 找不到可用的 3.12，可以这样安装：`uv python install 3.12` 在任何平台都可用；macOS 上用 `brew install python@3.12`；Debian/Ubuntu 上用 `sudo apt install
+    python3.12 python3.12-venv`；或者在 Windows 上从
     [python.org](https://python.org) / `winget install -e --id Python.Python.3.12`
-    and use the `py -3.12` launcher.
+    安装，并使用 `py -3.12` 启动器。
   </Accordion>
 
-  <Accordion title="Virtual Environment">
-    Ensure venv is activated:
+  <Accordion title="虚拟环境">
+    确保 venv 已激活：
 
     ```bash
     # macOS/Linux
@@ -321,17 +318,17 @@ This is expected behavior. The first generation downloads the selected TTS engin
     backend\venv\Scripts\activate
     ```
 
-    You should see `(venv)` in your prompt.
+    你应该能在提示符中看到 `(venv)`。
   </Accordion>
 
-  <Accordion title="Dependencies">
-    Reinstall dependencies — easiest via `just`:
+  <Accordion title="依赖">
+    重装依赖——用 `just` 最省事：
 
     ```bash
     just setup
     ```
 
-    Or manually:
+    或者手动执行：
 
     ```bash
     cd backend
@@ -343,13 +340,13 @@ This is expected behavior. The first generation downloads the selected TTS engin
   </Accordion>
 </AccordionGroup>
 
-### Tauri Build Fails
+### Tauri 构建失败
 
-**Symptoms:**
-- `bun run tauri build` fails
-- Rust compilation errors
+**症状：**
+- `bun run tauri build` 失败
+- Rust 编译错误
 
-**Solutions:**
+**解决方案：**
 
 ```bash
 # Clean build artifacts
@@ -364,28 +361,28 @@ cd ../..
 bun run tauri build
 ```
 
-### OpenAPI Client Generation Fails
+### OpenAPI 客户端生成失败
 
-**Symptoms:**
-- `./scripts/generate-api.sh` fails
-- "Failed to fetch schema" error
+**症状：**
+- `./scripts/generate-api.sh` 失败
+- 出现 "Failed to fetch schema" 错误
 
-**Solutions:**
+**解决方案：**
 
 <Steps>
-  <Step title="Ensure Backend is Running">
+  <Step title="确认后端正在运行">
     ```bash
     curl http://localhost:17493/openapi.json
     ```
 
-    Should return JSON. If not, start the backend.
+    应该返回 JSON。如果没有，请启动后端。
   </Step>
 
-  <Step title="Check Port">
-    Ensure nothing else is using port 17493
+  <Step title="检查端口">
+    确保没有其他程序占用端口 17493
   </Step>
 
-  <Step title="Regenerate Manually">
+  <Step title="手动重新生成">
     ```bash
     cd backend
     source venv/bin/activate
@@ -397,33 +394,32 @@ bun run tauri build
   </Step>
 </Steps>
 
-## Database Issues
+## 数据库问题
 
-### "Database is locked" Error
+### "Database is locked" 错误
 
-**Symptoms:**
-- Profile or generation operations fail
-- SQLite lock errors
+**症状：**
+- 档案或生成相关操作失败
+- SQLite 锁错误
 
-**Solutions:**
-- Close all 豆芽儿·聆章 instances
-- Delete the lock file:
+**解决方案：**
+- 关闭所有豆芽儿·聆章实例
+- 删除锁文件：
   ```bash
   # macOS
   rm ~/Library/Application\ Support/sh.douyaer.lingzhang/data/listenar.db-shm
   rm ~/Library/Application\ Support/sh.douyaer.lingzhang/data/listenar.db-wal
   ```
 
-### Corrupted Database
+### 数据库损坏
 
-**Symptoms:**
-- App crashes on launch
-- Data missing or corrupted
+**症状：**
+- 应用启动即崩溃
+- 数据丢失或损坏
 
-**Solutions:**
-
+**解决方案：**
 <Callout type="warn">
-  This will delete all your voice profiles and generation history. Export important profiles first if possible.
+  这会删除你所有的声音档案和生成历史。如果可能，请先导出重要档案。
 </Callout>
 
 ```bash
@@ -434,37 +430,37 @@ rm ~/Library/Application\ Support/sh.douyaer.lingzhang/data/listenar.db*
 del %APPDATA%\sh.douyaer.lingzhang\data\listenar.db*
 ```
 
-The wildcard also removes the `listenar.db-wal` and `listenar.db-shm` sidecar files that SQLite keeps next to the database in WAL mode, so the reset starts completely clean.
+通配符同样会删掉 SQLite 在 WAL 模式下放在数据库旁边的 `listenar.db-wal` 和 `listenar.db-shm` 辅助文件，因此重置会彻底干净。
 
-Restart the app to create a fresh database.
+重启应用即可创建一个全新的数据库。
 
-## Model Issues
+## 模型问题
 
-### Model Download Fails
+### 模型下载失败
 
-**Symptoms:**
-- "Failed to download model" error
-- Stuck at "Downloading..."
+**症状：**
+- 出现 "Failed to download model" 错误
+- 卡在 "Downloading..."
 
-**Solutions:**
-- Check your internet connection
-- Check HuggingFace Hub status
-- Try using a VPN if HuggingFace is blocked in your region
-- Manually download via the HuggingFace CLI and place in the cache directory:
+**解决方案：**
+- 检查你的网络连接
+- 查看 HuggingFace Hub 状态
+- 如果 HuggingFace 在你所在地区被封，试试用 VPN
+- 通过 HuggingFace CLI 手动下载并放进缓存目录：
 
   ```bash
   pip install huggingface_hub
   huggingface-cli download Qwen/Qwen3-TTS-12Hz-1.7B-Base
   ```
 
-### Wrong Model Version
+### 模型版本不对
 
-**Symptoms:**
-- Generation quality suddenly degraded
-- Different voice output
+**症状：**
+- 生成质量突然下降
+- 声音输出和以前不同
 
-**Solutions:**
-Clear the model cache and re-download. Replace the `Qwen*` glob with the engine org prefix for other engines (`ResembleAI*` for Chatterbox, `HumeAI*` for TADA, `hexgrad*` for Kokoro, etc.) or use `DELETE /models/{name}` via the API.
+**解决方案：**
+清空模型缓存并重新下载。把 `Qwen*` 通配符换成其他引擎的组织前缀（Chatterbox 用 `ResembleAI*`、TADA 用 `HumeAI*`、Kokoro 用 `hexgrad*` 等），或者通过 API 调用 `DELETE /models/{name}`。
 
 ```bash
 # macOS / Linux
@@ -474,93 +470,93 @@ rm -rf ~/.cache/huggingface/hub/models--Qwen*
 rmdir /s %USERPROFILE%\.cache\huggingface\hub\models--Qwen*
 ```
 
-## Performance Issues
+## 性能问题
 
-### Slow Generation on GPU
+### GPU 上生成缓慢
 
-**Symptoms:**
-- Generation slower than expected
-- GPU not being utilized
+**症状：**
+- 生成速度比预期慢
+- GPU 没有被充分利用
 
-**Solutions:**
+**解决方案：**
 
 <AccordionGroup>
-  <Accordion title="Verify CUDA Installation">
+  <Accordion title="确认 CUDA 安装">
     ```bash
     nvidia-smi
     ```
 
-    Should show your GPU. If not, install CUDA drivers.
+    应该能看到你的 GPU。如果没有，请安装 CUDA 驱动。
   </Accordion>
 
-  <Accordion title="Check GPU Selection">
-    If you have multiple GPUs, ensure 豆芽儿·聆章 is using the right one.
+  <Accordion title="检查 GPU 选择">
+    如果你有多块 GPU，请确认豆芽儿·聆章用的是正确的那一块。
 
-    Settings → Generation → GPU Device
+    设置 → 生成 → GPU 设备
   </Accordion>
 
-  <Accordion title="Update GPU Drivers">
-    Outdated drivers can cause performance issues. Update to the latest NVIDIA drivers.
+  <Accordion title="更新 GPU 驱动">
+    过时的驱动会导致性能问题。更新到最新的 NVIDIA 驱动。
   </Accordion>
 
-  <Accordion title="Apple Silicon: Confirm MLX Backend">
-    Check Settings → Server Status. Should show **Backend: MLX** on Apple Silicon — MLX is 4–5× faster than PyTorch here. If it shows **Backend: PYTORCH**, reinstall MLX:
+  <Accordion title="Apple Silicon：确认 MLX 后端">
+    查看设置 → 服务器状态。在 Apple Silicon 上应显示 **Backend: MLX**——在这里 MLX 比 PyTorch 快 4–5 倍。如果显示 **Backend: PYTORCH**，请重装 MLX：
 
     ```bash
     pip install -r backend/requirements-mlx.txt
     ```
 
-    GPU availability should read "Metal (Apple Silicon via MLX)".
+    GPU 可用性应显示为 "Metal (Apple Silicon via MLX)"。
   </Accordion>
 </AccordionGroup>
 
-### High Memory Usage
+### 内存占用过高
 
-**Symptoms:**
-- App uses excessive RAM
-- System becomes sluggish
+**症状：**
+- 应用占用过多内存
+- 系统变得迟缓
 
-**Solutions:**
-- Close unused voice profiles
-- Clear generation history
-- Restart the app periodically
+**解决方案：**
+- 关闭用不到的声音档案
+- 清空生成历史
+- 定期重启应用
 
-## Update Issues
+## 更新问题
 
 ### "Update Check Failed"
 
-**Solutions:**
-- Confirm your internet connection — updates are fetched from GitHub releases.
-- Ensure `github.com` is accessible and not blocked by a firewall or proxy.
-- As a fallback, download the latest release from GitHub and install manually.
+**解决方案：**
+- 确认你的网络连接——更新是从 GitHub releases 获取的。
+- 确保 `github.com` 可以访问，且没有被防火墙或代理拦截。
+- 作为替代方案，可以直接从 GitHub 下载最新版本并手动安装。
 
-### "Invalid Signature" Error
+### "Invalid Signature" 错误
 
-**Solutions:**
-- Re-download the installer — the signature may have been corrupted in transit.
-- Verify the `.sig` file matches the installer; if it doesn't, file an issue.
+**解决方案：**
+- 重新下载安装包——签名可能在传输过程中损坏。
+- 校验 `.sig` 文件与安装包是否匹配；如果不匹配，请提交 issue。
 
-## Remote Mode Issues
+## 远程模式问题
 
-### Can't Connect to Remote Server
+### 连不上远程服务器
 
-**Symptoms:**
-- "Connection refused" error
-- Remote server not found
+**症状：**
+- 出现 "Connection refused" 错误
+- 找不到远程服务器
 
-**Solutions:**
+**解决方案：**
 
 <Steps>
-  <Step title="Check Server Status">
-    Ensure the remote server is running:
+  <Step title="检查服务器状态">
+    确保远程服务器正在运行：
 
     ```bash
     curl http://<server-ip>:17493/health
     ```
   </Step>
 
-  <Step title="Check Firewall">
-    Ensure port 17493 is open on the remote server:
+  <Step title="检查防火墙">
+    确保远程服务器上的端口 17493 已开放：
 
     ```bash
     # Allow port on Ubuntu/Debian
@@ -568,28 +564,28 @@ rmdir /s %USERPROFILE%\.cache\huggingface\hub\models--Qwen*
     ```
   </Step>
 
-  <Step title="Verify Network">
-    - Ensure both machines are on the same network (for local servers)
-    - Use IP address instead of hostname
-    - Try pinging the server: `ping <server-ip>`
+  <Step title="验证网络">
+    - 确保两台机器在同一个网络中（对于本地服务器）
+    - 使用 IP 地址而不是主机名
+    - 试着 ping 服务器：`ping <server-ip>`
   </Step>
 </Steps>
 
-## Still Having Issues?
+## 问题还没解决？
 
-If you're still experiencing problems:
+如果你仍然遇到问题：
 
-1. **Check GitHub Issues:** [github.com/perfectckgmail/listenar/issues](https://github.com/perfectckgmail/listenar/issues)
-2. **Open a New Issue:** Provide:
-   - Operating system and version
-   - 豆芽儿·聆章 version
-   - Steps to reproduce
-   - Error messages or logs
-3. **Join Discord:** [discord.gg/listenar](https://discord.gg/listenar) (coming soon)
+1. **查看 GitHub Issues：** [github.com/perfectckgmail/listenar/issues](https://github.com/perfectckgmail/listenar/issues)
+2. **提交新 Issue：** 请提供：
+   - 操作系统及版本
+   - 豆芽儿·聆章版本
+   - 复现步骤
+   - 错误信息或日志
+3. **加入 Discord：** [discord.gg/listenar](https://discord.gg/listenar)（即将推出）
 
-## Diagnostic Information
+## 诊断信息
 
-When reporting issues, include this information:
+反馈问题时请附上以下信息：
 
 ```bash
 # 豆芽儿·聆章 version

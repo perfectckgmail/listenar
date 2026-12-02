@@ -1,20 +1,20 @@
 ---
-title: "Transcription"
-description: "How Whisper-based audio transcription works in 豆芽儿·聆章"
+title: "语音转写"
+description: "豆芽儿·聆章中基于 Whisper 的音频转写原理"
 ---
 
-## Overview
+## 概览
 
-豆芽儿·聆章 uses OpenAI's Whisper for automatic speech recognition (ASR). Transcription powers two flows:
+豆芽儿·聆章使用 OpenAI 的 Whisper 做自动语音识别（ASR）。转写支撑两条流程：
 
-1. **Reference-text auto-fill** — when a user records or uploads a voice sample, the backend transcribes it and populates the `reference_text` field so cloning can use it.
-2. **On-demand transcription** — a user-facing `/transcribe` endpoint for arbitrary audio.
+1. **参考文本自动填充** — 用户录制或上传声音样本时，后端会转写该音频并填入 `reference_text` 字段，供克隆使用。
+2. **按需转写** — 面向用户的 `/transcribe` 端点，可处理任意音频。
 
-On Apple Silicon, the transcription path runs through **MLX-Whisper** (from `mlx-audio`) for ~8× faster inference than PyTorch. Everywhere else it runs through PyTorch's `transformers` Whisper.
+在 Apple Silicon 上，转写链路走 **MLX-Whisper**（来自 `mlx-audio`），推理速度比 PyTorch 快约 8 倍。其他平台则使用 PyTorch 的 `transformers` Whisper。
 
-## Architecture
+## 架构
 
-Transcription is wired through the same backend abstraction as TTS. The `STTBackend` protocol lives in `backend/backends/__init__.py`:
+转写与 TTS 共用同一套后端抽象。`STTBackend` 协议位于 `backend/backends/__init__.py`：
 
 ```python
 @runtime_checkable
@@ -30,70 +30,70 @@ class STTBackend(Protocol):
     def is_loaded(self) -> bool: ...
 ```
 
-Two implementations ship today:
+目前随附提供两个实现：
 
-- **`MLXSTTBackend`** (`backends/mlx_backend.py`) — uses `mlx_audio.stt.load()`. Default on Apple Silicon.
-- **`PyTorchSTTBackend`** (`backends/pytorch_backend.py`) — uses `transformers.WhisperForConditionalGeneration`. Default everywhere else.
+- **`MLXSTTBackend`**（`backends/mlx_backend.py`）— 使用 `mlx_audio.stt.load()`。Apple Silicon 上的默认选择。
+- **`PyTorchSTTBackend`**（`backends/pytorch_backend.py`）— 使用 `transformers.WhisperForConditionalGeneration`。其他平台的默认选择。
 
-`get_stt_backend()` picks the right one based on `get_backend_type()`. `backend/services/transcribe.py` is a thin wrapper that delegates to the backend.
+`get_stt_backend()` 依据 `get_backend_type()` 选择合适的后端。`backend/services/transcribe.py` 是一个薄封装，负责把调用委派给后端。
 
-## Model Sizes
+## 模型尺寸
 
-Five Whisper variants are registered in `ModelConfig`:
+五个 Whisper 变体已注册到 `ModelConfig`：
 
-| Model | HuggingFace Repo | Size | Notes |
+| 模型 | HuggingFace 仓库 | 体积 | 备注 |
 |-------|------------------|------|-------|
-| **Base** | `openai/whisper-base` | ~300 MB | Default; fast, decent quality |
-| **Small** | `openai/whisper-small` | ~500 MB | Better quality, still fast |
-| **Medium** | `openai/whisper-medium` | ~1.5 GB | High quality |
-| **Large** | `openai/whisper-large-v3` | ~3 GB | Best quality, slow on CPU |
-| **Turbo** | `openai/whisper-large-v3-turbo` | ~1.5 GB | Large-tier quality, ~5× faster than Large |
+| **Base** | `openai/whisper-base` | ~300 MB | 默认；速度快，质量尚可 |
+| **Small** | `openai/whisper-small` | ~500 MB | 质量更好，速度依然快 |
+| **Medium** | `openai/whisper-medium` | ~1.5 GB | 高质量 |
+| **Large** | `openai/whisper-large-v3` | ~3 GB | 质量最佳，CPU 上较慢 |
+| **Turbo** | `openai/whisper-large-v3-turbo` | ~1.5 GB | Large 级质量，比 Large 快约 5 倍 |
 
-The `tiny` model is **not** exposed — the quality gap to `base` wasn't worth the download.
+`tiny` 模型**没有**对外暴露——它与 `base` 的质量差距不值得那份下载量。
 
-`Turbo` + MLX-Whisper on Apple Silicon dropped user-facing transcription latency from ~20s to ~2-3s in v0.1.10.
+在 Apple Silicon 上，`Turbo` + MLX-Whisper 在 v0.1.10 中把用户侧转写延迟从约 20 秒降到了约 2–3 秒。
 
-## Language Hints
+## 语言提示
 
-Whisper can auto-detect language, but providing a hint improves accuracy on short clips:
+Whisper 可以自动检测语言，但提供提示能提升短片段的准确率：
 
 ```python
 text = await backend.transcribe(audio_path, language="en")
 ```
 
-Accepted language codes are the standard Whisper set (99+ languages). The frontend typically passes the profile's language if available, or lets Whisper detect otherwise.
+可接受的语言代码是 Whisper 的标准语言集（99 种以上）。前端通常在可用时传入档案的语言，否则交由 Whisper 检测。
 
-## Model Loading
+## 模型加载
 
-Both backends are lazy: the model is loaded on first use and cached in memory. Switching sizes unloads the previous model.
+两个后端都是懒加载：模型在首次使用时加载并缓存在内存中。切换尺寸会卸载上一个模型。
 
-On MLX, the model is loaded via `mlx_audio.stt.load(hf_repo)`. On PyTorch, via:
+在 MLX 上，模型通过 `mlx_audio.stt.load(hf_repo)` 加载。在 PyTorch 上则通过：
 
 ```python
 WhisperProcessor.from_pretrained(hf_repo)
 WhisperForConditionalGeneration.from_pretrained(hf_repo).to(device)
 ```
 
-Both load paths use `model_load_progress()` from `backends/base.py` so the frontend sees live download progress on the first use.
+两条加载路径都使用 `backends/base.py` 中的 `model_load_progress()`，因此前端在首次使用时能看到实时的下载进度。
 
-## Audio Preprocessing
+## 音频预处理
 
-Whisper expects mono 16 kHz audio. The audio utility in `backend/utils/audio.py` handles resampling and format conversion transparently:
+Whisper 期望单声道 16 kHz 音频。`backend/utils/audio.py` 中的音频工具会透明地完成重采样与格式转换：
 
-- **Formats:** WAV, MP3, FLAC, OGG, M4A (via soundfile / librosa)
-- **Target:** mono, 16 kHz, float32
+- **格式：** WAV、MP3、FLAC、OGG、M4A（通过 soundfile / librosa）
+- **目标：** 单声道、16 kHz、float32
 
-Files longer than Whisper's 30-second window are handled by the underlying library's chunking logic — no explicit splitting in 豆芽儿·聆章 code.
+超过 Whisper 30 秒窗口的文件由底层库的分块逻辑处理——豆芽儿·聆章代码中不需要显式切分。
 
-## API Endpoints
+## API 端点
 
-| Method | Endpoint | Description |
+| 方法 | 端点 | 说明 |
 |--------|----------|-------------|
-| POST | `/transcribe` | Transcribe an uploaded audio file |
+| POST | `/transcribe` | 转写一个已上传的音频文件 |
 
-### Request
+### 请求
 
-Multipart form data:
+multipart 表单数据：
 
 ```
 POST /transcribe
@@ -104,7 +104,7 @@ language: en         # optional
 model_size: base     # optional (default: "base")
 ```
 
-### Response
+### 响应
 
 ```json
 {
@@ -113,48 +113,48 @@ model_size: base     # optional (default: "base")
 }
 ```
 
-## Use Cases
+## 使用场景
 
-### Reference Text for Voice Cloning
+### 声音克隆所需的参考文本
 
-Adding a voice sample triggers transcription automatically:
+添加声音样本会自动触发转写：
 
-1. User uploads or records audio.
-2. The backend writes the audio file and calls `/transcribe` internally (or the frontend calls it separately).
-3. The returned text becomes `reference_text` on the new `profile_samples` row.
-4. Cloning engines that need reference text (Chatterbox, TADA, etc.) read it from there.
+1. 用户上传或录制音频。
+2. 后端写入音频文件并在内部调用 `/transcribe`（或由前端单独调用）。
+3. 返回的文本成为新 `profile_samples` 行的 `reference_text`。
+4. 需要参考文本的克隆引擎（Chatterbox、TADA 等）会从那里读取。
 
-### Quality Tips
+### 质量建议
 
-- Provide a language hint for short clips (under 5 seconds) — auto-detection is unreliable on little audio.
-- Use Turbo or Large for noisy audio — Base can hallucinate on hard inputs.
-- Prefer clean audio; transcription errors become reference-text errors, which become cloning errors.
+- 短片段（5 秒以内）请提供语言提示——音频太少时自动检测并不可靠。
+- 嘈杂音频请用 Turbo 或 Large——Base 在复杂输入上可能产生幻觉内容。
+- 尽量使用干净音频；转写错误会变成参考文本错误，再变成克隆错误。
 
-## Memory Management
+## 内存管理
 
-`unload_model()` drops the model reference and clears the CUDA cache if applicable. `/models/unload` wires this up for manual control.
+`unload_model()` 会丢弃模型引用，并在适用时清空 CUDA 缓存。`/models/unload` 接通了这一机制，便于手动控制。
 
-A singleton per backend is returned by `get_stt_backend()` — multiple callers share one Whisper instance.
+`get_stt_backend()` 每个后端返回一个单例——多个调用方共享同一个 Whisper 实例。
 
-## Error Handling
+## 错误处理
 
-| Error | Cause | Solution |
+| 错误 | 原因 | 解决方案 |
 |-------|-------|----------|
-| Model not found | First run + network failure | Retry; check connectivity |
-| OOM on load | Large model on low-VRAM GPU | Switch to Small or Turbo |
-| Empty result | No speech in audio | Confirm input has voice; check trim |
-| Wrong language | Auto-detect misfired | Pass `language` hint |
+| 找不到模型 | 首次运行 + 网络故障 | 重试；检查网络连通性 |
+| 加载时 OOM | 大模型跑在低显存 GPU 上 | 换用 Small 或 Turbo |
+| 结果为空 | 音频中没有语音 | 确认输入包含人声；检查裁剪 |
+| 语言判断错误 | 自动检测误判 | 传入 `language` 提示 |
 
-## Next Steps
+## 下一步
 
 <Cards>
-  <Card title="Model Management" href="/developer/model-management">
-    Download / load / unload any model
+  <Card title="模型管理" href="/developer/model-management">
+    下载 / 加载 / 卸载任意模型
   </Card>
-  <Card title="Voice Profiles" href="/developer/voice-profiles">
-    How reference text is stored alongside samples
+  <Card title="声音档案" href="/developer/voice-profiles">
+    参考文本如何与样本一起存储
   </Card>
-  <Card title="GPU Acceleration" href="/overview/gpu-acceleration">
-    Platform-specific acceleration including MLX-Whisper
+  <Card title="GPU 加速" href="/overview/gpu-acceleration">
+    包含 MLX-Whisper 在内的平台专属加速方案
   </Card>
 </Cards>

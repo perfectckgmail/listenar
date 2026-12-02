@@ -1,30 +1,30 @@
 ---
-title: "Architecture"
-description: "Understanding 豆芽儿·聆章's technical architecture"
+title: "架构"
+description: "理解豆芽儿·聆章的技术架构"
 ---
 
-## System Overview
+## 系统概览
 
-豆芽儿·聆章 uses a client-server architecture with a React frontend and Python backend. The desktop app is built with Tauri and contains two main layers:
+豆芽儿·聆章采用客户端—服务器架构，由 React 前端与 Python 后端组成。桌面应用基于 Tauri 构建，包含两个主要层次：
 
-**Frontend Layer:** A React application that handles the UI components, state management with Zustand, and data fetching with React Query (TanStack Query).
+**前端层：** 一个 React 应用，负责 UI 组件、基于 Zustand 的状态管理，以及基于 React Query（TanStack Query）的数据获取。
 
-**Backend Layer:** A Python FastAPI server that hosts the REST API, runs a pluggable registry of TTS and STT engines, manages the SQLite database, and handles audio processing.
+**后端层：** 一个 Python FastAPI 服务，承载 REST API、运行可插拔的 TTS 与 STT 引擎注册表、管理 SQLite 数据库，并处理音频处理。
 
-These two layers communicate via HTTP on `localhost:17493`, with the frontend making API requests to the backend. In production the backend is compiled with PyInstaller and launched as a Tauri sidecar; in development it's run manually via `uvicorn`.
+这两层通过 `localhost:17493` 上的 HTTP 通信，前端向后端发起 API 请求。生产环境中后端由 PyInstaller 编译并作为 Tauri sidecar 启动；开发环境中则通过 `uvicorn` 手动运行。
 
-## Frontend Architecture
+## 前端架构
 
-### Tech Stack
+### 技术栈
 
-- **Framework**: React 18 with TypeScript
-- **State Management**: Zustand stores
-- **Data Fetching**: React Query (TanStack Query)
-- **Styling**: Tailwind CSS
-- **Audio**: WaveSurfer.js
-- **Desktop**: Tauri (Rust)
+- **框架**：React 18 + TypeScript
+- **状态管理**：Zustand store
+- **数据获取**：React Query（TanStack Query）
+- **样式**：Tailwind CSS
+- **音频**：WaveSurfer.js
+- **桌面端**：Tauri（Rust）
 
-### Component Structure
+### 组件结构
 
 <Files>
   <Folder name="app/src" defaultOpen>
@@ -44,18 +44,18 @@ These two layers communicate via HTTP on `localhost:17493`, with the frontend ma
   </Folder>
 </Files>
 
-## Backend Architecture
+## 后端架构
 
-### Tech Stack
+### 技术栈
 
-- **Framework**: FastAPI (Python 3.12)
-- **TTS Engines**: Qwen3-TTS, Qwen CustomVoice, LuxTTS, Chatterbox, Chatterbox Turbo, TADA, Kokoro
-- **Transcription**: Whisper (PyTorch or MLX-Whisper)
-- **Inference Backends**: MLX (Apple Silicon), PyTorch (CUDA / ROCm / XPU / DirectML / CPU)
-- **Database**: SQLite via SQLAlchemy
-- **Audio**: librosa, soundfile, Pedalboard
+- **框架**：FastAPI（Python 3.12）
+- **TTS 引擎**：Qwen3-TTS、Qwen CustomVoice、LuxTTS、Chatterbox、Chatterbox Turbo、TADA、Kokoro
+- **语音转写**：Whisper（PyTorch 或 MLX-Whisper）
+- **推理后端**：MLX（Apple Silicon）、PyTorch（CUDA / ROCm / XPU / DirectML / CPU）
+- **数据库**：通过 SQLAlchemy 访问的 SQLite
+- **音频**：librosa、soundfile、Pedalboard
 
-### Layout
+### 目录布局
 
 <Files>
   <Folder name="backend" defaultOpen>
@@ -101,75 +101,75 @@ These two layers communicate via HTTP on `localhost:17493`, with the frontend ma
   </Folder>
 </Files>
 
-### Request Flow
+### 请求流转
 
-An HTTP request enters a **route handler**, which validates input and delegates to a **service** function. The service calls into the appropriate **engine backend** via the registry, which runs the actual inference. Audio post-processing runs through **utils** (trim, resample, effects).
+一个 HTTP 请求进入**路由处理函数**，由它校验输入并委派给**服务**函数。服务通过注册表调用对应的**引擎后端**，实际推理在此执行。音频后处理走 **utils**（裁剪、重采样、效果处理）。
 
-Route handlers are intentionally thin — they validate input, delegate to a service function, and format the response. All business logic lives in `services/`.
+路由处理函数有意保持轻薄——只负责校验输入、委派给服务函数并格式化响应。所有业务逻辑都放在 `services/` 中。
 
-### Multi-Engine Registry
+### 多引擎注册表
 
-The backend is designed so that adding a new TTS engine only requires touching the `backends/` directory and the central registry. There is no per-engine branching in routes or services.
+后端的设计目标是：新增一个 TTS 引擎时只需改动 `backends/` 目录和中央注册表。路由和服务层中不存在按引擎分支的逻辑。
 
-- **`TTSBackend` Protocol** (`backends/__init__.py`) — defines the contract every engine implements: `load_model`, `create_voice_prompt`, `combine_voice_prompts`, `generate`, `unload_model`, `is_loaded`, `_get_model_path`.
-- **`ModelConfig` dataclass** — central metadata record for each model variant: `model_name`, `display_name`, `engine`, `hf_repo_id`, `size_mb`, `needs_trim`, `languages`, `supports_instruct`, etc.
-- **`TTS_ENGINES` dict** — maps engine name (`"qwen"`, `"kokoro"`, etc.) to display name.
-- **`get_tts_backend_for_engine(engine)`** — thread-safe factory that lazily instantiates and caches the backend for an engine using double-checked locking.
+- **`TTSBackend` 协议**（`backends/__init__.py`）——定义每个引擎都要实现的契约：`load_model`、`create_voice_prompt`、`combine_voice_prompts`、`generate`、`unload_model`、`is_loaded`、`_get_model_path`。
+- **`ModelConfig` 数据类**——每个模型变体的中央元数据记录：`model_name`、`display_name`、`engine`、`hf_repo_id`、`size_mb`、`needs_trim`、`languages`、`supports_instruct` 等。
+- **`TTS_ENGINES` 字典**——把引擎名（`"qwen"`、`"kokoro"` 等）映射到显示名称。
+- **`get_tts_backend_for_engine(engine)`**——线程安全的工厂函数，使用双重检查锁定，按需实例化并缓存对应引擎的后端。
 
-Shipped engines:
+随附提供的引擎：
 
-| Engine key | Display name | Profile type |
+| 引擎标识 | 显示名称 | 档案类型 |
 |------------|--------------|--------------|
-| `qwen` | Qwen TTS | Cloned |
-| `qwen_custom_voice` | Qwen CustomVoice | Preset |
-| `luxtts` | LuxTTS | Cloned |
-| `chatterbox` | Chatterbox TTS | Cloned |
-| `chatterbox_turbo` | Chatterbox Turbo | Cloned |
-| `tada` | TADA | Cloned |
-| `kokoro` | Kokoro | Preset |
+| `qwen` | Qwen TTS | 克隆 |
+| `qwen_custom_voice` | Qwen CustomVoice | 预置 |
+| `luxtts` | LuxTTS | 克隆 |
+| `chatterbox` | Chatterbox TTS | 克隆 |
+| `chatterbox_turbo` | Chatterbox Turbo | 克隆 |
+| `tada` | TADA | 克隆 |
+| `kokoro` | Kokoro | 预置 |
 
-See [TTS Engines](/developer/tts-engines) for the full contract and integration phases, and [PROJECT_STATUS.md](https://github.com/perfectckgmail/listenar/blob/main/docs/PROJECT_STATUS.md) for candidates under evaluation.
+完整契约和接入阶段见 [TTS 引擎](/developer/tts-engines)，正在评估中的候选项见 [PROJECT_STATUS.md](https://github.com/perfectckgmail/listenar/blob/main/docs/PROJECT_STATUS.md)。
 
-### Key Modules
+### 关键模块
 
-- **`app.py`** — FastAPI app factory, CORS, lifecycle events
-- **`main.py`** — Entry point (imports app, runs uvicorn)
-- **`server.py`** — Tauri sidecar launcher, parent-pid watchdog, frozen-build environment setup
-- **`services/generation.py`** — Single function handling all generation modes (generate, retry, regenerate)
-- **`services/task_queue.py`** — Serial generation queue for GPU inference
-- **`backends/__init__.py`** — Protocol definitions, `ModelConfig` registry, and engine factory
-- **`backends/base.py`** — Shared utilities across all engine implementations (device selection, progress tracking, output trimming)
+- **`app.py`** — FastAPI 应用工厂、CORS、生命周期事件
+- **`main.py`** — 入口（导入 app 并运行 uvicorn）
+- **`server.py`** — Tauri sidecar 启动器、父进程 PID 看门狗、冻结构建环境准备
+- **`services/generation.py`** — 用单个函数处理所有生成模式（generate、retry、regenerate）
+- **`services/task_queue.py`** — 面向 GPU 推理的串行生成队列
+- **`backends/__init__.py`** — 协议定义、`ModelConfig` 注册表与引擎工厂
+- **`backends/base.py`** — 各引擎实现共用的工具（设备选择、进度跟踪、输出裁剪）
 
-### Inference Backend Selection
+### 推理后端选择
 
-The server detects the best inference backend at startup and uses it for all engines that support it:
+服务在启动时检测最优推理后端，并将其用于所有支持该后端的引擎：
 
-| Platform | Backend | Acceleration |
+| 平台 | 后端 | 加速方式 |
 |----------|---------|--------------|
-| macOS (Apple Silicon) | MLX | Metal / Neural Engine |
-| Windows / Linux (NVIDIA) | PyTorch | CUDA (cu128) |
-| Linux (AMD) | PyTorch | ROCm |
-| Windows / Linux (Intel Arc) | PyTorch | XPU (IPEX) |
-| Windows (other GPU) | PyTorch | DirectML |
-| Any | PyTorch | CPU fallback |
+| macOS（Apple Silicon） | MLX | Metal / Neural Engine |
+| Windows / Linux（NVIDIA） | PyTorch | CUDA（cu128） |
+| Linux（AMD） | PyTorch | ROCm |
+| Windows / Linux（Intel Arc） | PyTorch | XPU（IPEX） |
+| Windows（其他 GPU） | PyTorch | DirectML |
+| 任意平台 | PyTorch | CPU 回退 |
 
-See [GPU Acceleration](/overview/gpu-acceleration) for platform-specific notes and manual overrides.
+平台差异说明与手动覆盖方式见 [GPU 加速](/overview/gpu-acceleration)。
 
-### Data Model
+### 数据模型
 
-Core tables (see `backend/database/models.py`):
+核心表（见 `backend/database/models.py`）：
 
-- **`profiles`** — Voice profiles with `voice_type` discriminator (`cloned` | `preset` | `designed`), `preset_engine`, `preset_voice_id`, and `default_engine`.
-- **`profile_samples`** — Reference audio clips + transcripts for cloned profiles. Empty for preset profiles.
-- **`generations`** — Generated audio with text, engine, model, language, seed, and duration.
-- **`generation_versions`** — Processed variants of a generation with different effects chains applied.
-- **`audio_channels`** + **`channel_device_mappings`** + **`profile_channel_mappings`** — Multi-output routing.
+- **`profiles`** — 声音档案，带 `voice_type` 判别字段（`cloned` | `preset` | `designed`）、`preset_engine`、`preset_voice_id` 和 `default_engine`。
+- **`profile_samples`** — 克隆档案的参考音频片段及对应文本。预置档案此表为空。
+- **`generations`** — 生成的音频，含文本、引擎、模型、语言、随机种子和时长。
+- **`generation_versions`** — 对同一次生成应用不同效果链后得到的处理版本。
+- **`audio_channels`** + **`channel_device_mappings`** + **`profile_channel_mappings`** — 多输出路由。
 
-See [Voice Profiles](/developer/voice-profiles) and [Effects Pipeline](/developer/effects-pipeline) for details.
+详见 [声音档案](/developer/voice-profiles) 与 [效果处理链](/developer/effects-pipeline)。
 
-## Desktop App (Tauri)
+## 桌面应用（Tauri）
 
-### Rust Backend
+### Rust 后端
 
 <Files>
   <Folder name="tauri/src-tauri" defaultOpen>
@@ -180,17 +180,17 @@ See [Voice Profiles](/developer/voice-profiles) and [Effects Pipeline](/develope
   </Folder>
 </Files>
 
-### Responsibilities
+### 职责
 
-- Launch Python backend as sidecar process
-- Native file dialogs
-- System tray integration
-- Auto-updates (Tauri updater + custom CUDA backend swap)
-- Parent-PID watchdog so the backend exits if the app crashes
+- 以 sidecar 进程方式启动 Python 后端
+- 原生文件对话框
+- 系统托盘集成
+- 自动更新（Tauri updater + 自定义 CUDA 后端替换）
+- 父进程 PID 看门狗，应用崩溃时后端随之退出
 
-## Build Process
+## 构建流程
 
-### Development
+### 开发环境
 
 ```bash
 just dev              # Starts backend + Tauri app
@@ -199,7 +199,7 @@ just dev-backend      # Backend only
 just dev-frontend     # Tauri app only (backend must be running)
 ```
 
-### Production
+### 生产环境
 
 ```bash
 just build            # CPU server binary + Tauri installer
@@ -208,79 +208,79 @@ just build-server     # Server binary only
 just build-tauri      # Tauri app only
 ```
 
-See [Building](/developer/building) for what PyInstaller does and how the CUDA binary is split and packaged separately.
+PyInstaller 具体做了什么、CUDA 二进制如何拆分并单独打包，见 [构建](/developer/building)。
 
-## Data Flow
+## 数据流转
 
-### Generation Flow
+### 生成流程
 
-1. **User Input** — text entered in a React component, engine + profile selected
-2. **State Update** — Zustand generation form store records the request
-3. **API Request** — React Query mutation hits `POST /generate`
-4. **Route** — `routes/generate.py` validates input, dispatches to `services/generation.py`
-5. **Voice Prompt** — the service creates or retrieves a cached voice prompt via the engine's backend
-6. **Queue** — `services/task_queue.py` serializes generation to avoid GPU contention
-7. **Inference** — the engine backend runs `generate()` and returns audio + sample rate
-8. **Post-process** — optional trim (for engines that need it), effects chain applied per generation version
-9. **Storage** — audio written to the generations directory, metadata saved to SQLite
-10. **Response** — backend returns the generation record; frontend updates React Query cache and plays audio
+1. **用户输入** — 在 React 组件中输入文本，选择引擎与档案
+2. **状态更新** — Zustand 的生成表单 store 记录该请求
+3. **API 请求** — React Query 的 mutation 调用 `POST /generate`
+4. **路由** — `routes/generate.py` 校验输入并派发给 `services/generation.py`
+5. **声音提示** — 服务通过引擎后端创建或取出缓存的声音提示
+6. **队列** — `services/task_queue.py` 串行化生成任务，避免 GPU 争抢
+7. **推理** — 引擎后端运行 `generate()`，返回音频与采样率
+8. **后处理** — 按需裁剪（针对需要裁剪的引擎），并按生成版本应用效果链
+9. **存储** — 音频写入生成目录，元数据保存到 SQLite
+10. **响应** — 后端返回生成记录；前端更新 React Query 缓存并播放音频
 
-## Performance Considerations
+## 性能考量
 
-### Frontend
+### 前端
 
-- **Code splitting** — lazy-load routes
-- **Memoization** — `React.memo` for heavy components
-- **Virtual scrolling** — for large lists
-- **Debouncing** — search and input handling
+- **代码分割** — 按路由懒加载
+- **记忆化** — 重型组件使用 `React.memo`
+- **虚拟滚动** — 用于长列表
+- **防抖** — 搜索与输入处理
 
-### Backend
+### 后端
 
-- **Async I/O** — all I/O is async; inference runs in `asyncio.to_thread`
-- **Serial task queue** — avoids multiple engines fighting for the GPU
-- **Voice prompt caching** — engine-specific, keyed by audio hash + reference text
-- **Model pinning** — only one model per engine loaded at a time; switching unloads the previous one
-- **Per-engine backend cache** — engines are only instantiated once per process
+- **异步 I/O** — 所有 I/O 都是异步的；推理在 `asyncio.to_thread` 中运行
+- **串行任务队列** — 避免多个引擎争抢 GPU
+- **声音提示缓存** — 按引擎区分，以音频哈希 + 参考文本作为键
+- **模型固定** — 每个引擎同时只加载一个模型；切换时会卸载上一个
+- **按引擎的后端缓存** — 引擎在每个进程中只实例化一次
 
-## Security
+## 安全
 
-### Current
+### 当前状态
 
-- Local-only by default (bound to `127.0.0.1:17493`)
-- No authentication (localhost trust)
-- File system sandboxing via Tauri
+- 默认仅限本地（绑定 `127.0.0.1:17493`）
+- 无鉴权（信任 localhost）
+- 通过 Tauri 实现文件系统沙箱
 
-### Planned
+### 计划中
 
-- API key authentication for remote mode
-- User accounts
-- Rate limiting
-- HTTPS support
+- 远程模式下的 API key 鉴权
+- 用户账号
+- 速率限制
+- HTTPS 支持
 
-## Deployment Modes
+## 部署模式
 
-### Local Mode
+### 本地模式
 
-- Backend runs as sidecar
-- All data stays on device
-- No network required
+- 后端以 sidecar 形式运行
+- 所有数据都留在本机
+- 无需网络
 
-### Remote Mode
+### 远程模式
 
-- Backend on a separate machine (Docker or bare host)
-- Frontend (desktop or web) connects over HTTP
-- See [Remote Mode](/overview/remote-mode) and [Docker](/overview/docker)
+- 后端运行在独立机器上（Docker 或裸机）
+- 前端（桌面端或 Web）通过 HTTP 连接
+- 见 [远程模式](/overview/remote-mode) 与 [Docker](/overview/docker)
 
-## Next Steps
+## 下一步
 
 <Cards>
-  <Card title="Development Setup" href="/developer/setup">
-    Set up your dev environment
+  <Card title="开发环境搭建" href="/developer/setup">
+    搭建你的开发环境
   </Card>
-  <Card title="TTS Engines" href="/developer/tts-engines">
-    How to add a new engine
+  <Card title="TTS 引擎" href="/developer/tts-engines">
+    如何新增一个引擎
   </Card>
-  <Card title="Contributing" href="/developer/contributing">
-    Contribute to 豆芽儿·聆章
+  <Card title="参与贡献" href="/developer/contributing">
+    为豆芽儿·聆章贡献代码
   </Card>
 </Cards>

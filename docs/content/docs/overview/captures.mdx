@@ -1,189 +1,141 @@
 ---
-title: "Captures"
-description: "The paired audio + transcript archive — every dictation, recording, and uploaded audio file shows up here, replayable and retranscribable."
+title: "捕获"
+description: "「音频 + 转录」配对归档——每次听写、录音和上传的音频文件都会出现在这里，可回放、可重新转录。"
 ---
 
-## Overview
+## 概述
 
-A **capture** is an audio clip paired with its transcript. The Captures tab
-is where every dictation, manual recording, and uploaded audio file lands,
-with the original audio kept alongside the text so you can replay, re-run
-transcription with a different model, refine the transcript, or send the
-content somewhere else — including generating it back as speech in any of
-your voice profiles.
+一条**捕获**就是一段音频片段配上它的转录文本。「捕获」标签页是所有听写、手动录音和上传音频文件的落脚处，原始音频会和文字放在一起，你可以回放、换模型重新转录、精修转录，或者把内容发到别处——包括用你的任意一个声音档案把它重新生成成语音。
 
 <Callout type="info">
-  The Captures tab shipped in **0.5.0**, alongside global dictation and the
-  per-profile personality modes. If you've used earlier versions, note that
-  the Audio tab moved into **Settings → Audio Channels** to make room for
-  this one.
+  「捕获」标签页与全局听写、各档案的人物设定模式一同在 **0.5.0** 发布。如果你用过更早的版本，请注意：原来的「音频」标签页已经挪到了**设置 → 音频通道**，为它腾出位置。
 </Callout>
 
-## Where captures come from
+## 捕获的来源
 
-| Source | How it shows up | Badge |
+| 来源 | 出现方式 | 徽标 |
 |---|---|---|
-| **Dictation** | Triggered by the global hotkey (see [Dictation](/overview/dictation)). Auto-refined by default. | `dictation` |
-| **In-app recording** | Recorded directly in the Captures tab using the built-in mic. | `recording` |
-| **File upload** | Any audio file dropped into the Captures tab — `.wav`, `.mp3`, `.m4a`, `.webm`, `.opus`, `.flac`. | `file` |
+| **听写** | 由全局快捷键触发（见[听写](/overview/dictation)）。默认自动精修。 | `听写` |
+| **应用内录音** | 使用内置麦克风直接在「捕获」标签页中录制。 | `录制` |
+| **文件上传** | 拖入「捕获」标签页的任意音频文件——`.wav`、`.mp3`、`.m4a`、`.webm`、`.opus`、`.flac`。 | `文件` |
 
-All three paths share the same backend pipeline, the same model picker, and
-the same refinement flags. The source badge is there so you can visually
-scan a long list.
+三条路径共用同一套后端流水线、同一个模型选择器和同一组精修开关。来源徽标只是为了方便你在长长的列表里一眼扫过去。
 
-## List view
+## 列表视图
 
-The main Captures view is a chronological list. Each row shows:
+「捕获」的主视图是一个按时间排列的列表。每一行显示：
 
-- The transcript (raw or refined — the refined version wins if present)
-- Duration + timestamp
-- Source badge
-- A play button for the original audio
-- A meatballs menu with per-row actions
+- 转录文本（原始或精修后的——有精修版就以精修版为准）
+- 时长 + 时间戳
+- 来源徽标
+- 一个播放原始音频的按钮
+- 一个带每行操作的「三点」菜单
 
-Filtering and search are a Tier-2 ask — ping if you need them.
+筛选和搜索属于 Tier-2 需求——有需要请告诉我们。
 
-## Detail view
+## 详情视图
 
-Clicking into a capture opens the detail view:
+点进一条捕获会打开详情视图：
 
-- **Waveform player** for the original audio
-- **Transcript editor** — click in and edit. Changes save on blur.
-- **Refined vs. raw toggle** if refinement ran on this capture
-- **Per-capture action bar** — retranscribe, refine, play as voice, delete
-- **Settings snapshot** — STT model used, refinement flags at the time
-  this capture was processed, and the voice model if any was played
+- 原始音频的**波形播放器**
+- **转录编辑器**——点进去直接编辑。失焦即保存。
+- 如果这条捕获跑过精修，会显示**精修版 / 原始版**切换
+- **每条捕获的操作栏**——重新转录、精修、按声音播放、删除
+- **设置快照**——当时使用的 STT 模型、处理这条捕获时的精修开关，以及（如果播放过）所用的声音模型
 
-## Retranscribe
+## 重新转录
 
-Runs the capture's original audio through a different Whisper model without
-re-uploading or re-refining anything. Useful when:
+用另一个 Whisper 模型重新处理这条捕获的原始音频，无需重新上传，也无需重新精修其他内容。以下场景很有用：
 
-- The default model mis-heard something and you want to try a larger model
-- You used Base for a noisy clip and want to rerun with Turbo
-- A non-English clip needs an explicit language hint
+- 默认模型听错了，你想换个更大的模型试试
+- 你用 Base 处理了一段嘈杂的音频，想改用 Turbo 重跑
+- 非英语片段需要显式指定语言
 
-**Settings → Captures → Transcription** controls the default model and
-language lock for new captures. Retranscribe uses those defaults unless you
-override them per capture.
+**设置 → 捕获 → 转录**控制新捕获的默认模型和语言锁定。除非你针对单条捕获做了覆盖，重新转录会沿用这些默认值。
 
-## Refine
+## 精修
 
-Runs the raw transcript through the local LLM to produce a cleaned-up
-version. The flags on the capture are snapshotted when refinement first
-runs, so you can re-refine later with different flags without losing the raw
-transcript:
+把原始转录交给本地 LLM 处理，产出清理过的版本。捕获上的各项开关在首次精修时会被快照下来，因此你之后可以用不同的开关再次精修，而不会丢失原始转录：
 
-| Flag | Effect |
+| 开关 | 效果 |
 |---|---|
-| **Smart cleanup** | Remove fillers (`um`, `uh`, `like`), tidy punctuation and capitalization. |
-| **Remove self-corrections** | Keep the final version when the speaker backtracks ("actually, no, on Tuesday"). |
-| **Preserve technical terms** | Leave identifiers (`handleSubmit`, `npm install`) untouched. |
+| **智能清理** | 去掉填充词（`um`、`uh`、`like`），整理标点和大小写。 |
+| **去除自我纠正** | 说话人改口时保留最终版本（"actually, no, on Tuesday"）。 |
+| **保留技术术语** | 不动标识符（`handleSubmit`、`npm install`）。 |
 
-See the Refinement section of [Dictation](/overview/dictation#refinement) for
-how 豆芽儿·聆章 strips Whisper loop hallucinations *before* the LLM sees the
-transcript — a capture can be re-refined any number of times without
-re-introducing "thanks for watching thanks for watching" echoes.
+关于豆芽儿·聆章如何在 LLM 看到转录*之前*剥离 Whisper 循环幻觉，见[听写](/overview/dictation#refinement)中的精修一节——一条捕获可以精修任意多次，而不会再次出现「thanks for watching thanks for watching」这样的复读。
 
-The refinement model picker (three bundled Qwen3 sizes) lives in
-**Settings → Captures → Refinement**.
+精修模型选择器（三种内置 Qwen3 规格）位于**设置 → 捕获 → 精修**。
 
-## Play as voice
+## 按声音播放
 
-This is the capability no one else in the dictation category ships: take any
-capture and play it back as speech in any of your voice profiles. One
-dropdown over every profile, one click, and the capture's text runs through
-`/generate` with the selected voice.
+这是听写这个品类里别人都没有的能力：把任意一条捕获用你的任意一个声音档案回放成语音。一个覆盖所有档案的下拉框，一次点击，捕获的文本就会带着所选声音走一遍 `/generate`。
 
-Use cases:
+适用场景：
 
-- Hear your own dictation back in a cloned voice of someone you like
-- Send a message you dictated as an audio reply in a specific character
-- Quickly prototype a line for a story without retyping
+- 用某个你喜欢的克隆声音回放自己刚听写的内容
+- 把听写好的消息以某个角色的音频回复发出去
+- 不重新打字，快速给故事试一句台词
 
-Playback uses whatever engine the selected profile is bound to — the same
-rules as the Generate tab. There's no LLM in this path; the transcript goes
-through unchanged. If you want the agent-style "transform the content before
-speaking" flow, that's what the
-[personality modes](/overview/voice-personalities) do — and the same
-primitive is exposed to MCP-aware agents via the
-[MCP Server](/overview/mcp-server) so Claude Code, Cursor, or Cline can speak
-in one of your voices on their own.
+回放会使用所选档案绑定的引擎——规则和「生成」标签页完全一致。这条路径上没有 LLM；转录文本原样送进 TTS。如果你想要智能体那种「说话前先改写内容」的流程，那是[人物设定模式](/overview/voice-personalities)干的事——同一个原语也通过 [MCP 服务器](/overview/mcp-server)开放给支持 MCP 的智能体，让 Claude Code、Cursor 或 Cline 自行用你的某个声音说话。
 
 <Callout type="info">
-  The default voice for the Captures tab's Play-as action is set in
-  **Settings → Captures → Playback → Default voice**. You can still override
-  it per capture.
+  「捕获」标签页中「播放为」操作所用的默认声音，在**设置 → 捕获 → 播放 → 默认声音**中设置。你仍然可以针对单条捕获临时覆盖它。
 </Callout>
 
-## Send-to menu
+## 发送到菜单
 
-Each capture has a Send-to menu for moving its content into other parts of
-豆芽儿·聆章:
+每条捕获都有一个「发送到」菜单，可以把它的内容送到豆芽儿·聆章的其他部分：
 
-- **Copy transcript** — to clipboard
-- **Use as voice sample…** — promote this capture to a sample on a voice
-  profile of your choice. Opens a profile picker (with "+ New voice" for
-  cold starts) and a reference-text confirm dialog, because cloning needs
-  the `reference_text` to match the audio verbatim. Edit as needed and
-  save — the capture stays in the Captures tab untouched; the sample is a
-  copy, not a move.
+- **复制转录文本**——复制到剪贴板
+- **用作声音样本……**——把这条捕获提升为某个声音档案上的样本。会打开一个档案选择器（冷启动时带「+ 新建声音」）和一个参考文本确认对话框，因为克隆需要 `reference_text` 与音频逐字一致。按需编辑后保存——捕获仍原样留在「捕获」标签页里；样本是副本，不是移动。
 
-## Storage
+## 存储
 
-The original audio is kept alongside the transcript in your 豆芽儿·聆章 data
-directory. **Settings → Captures → Storage** shows the captures folder and can
-open it directly in your file manager.
+原始音频会和转录文本一起保存在你的豆芽儿·聆章数据目录中。**设置 → 捕获 → 存储**会显示捕获文件夹，并可直接在文件管理器中打开。
 
-Every capture's audio file and metadata row can be re-processed (retranscribe,
-refine, Play-as) as long as the audio file still exists.
+只要音频文件还在，每条捕获的音频文件和元数据行都可以重新处理（重新转录、精修、播放为）。
 
-## Short-recording guard
+## 短录音保护
 
-Audio clips under **300 ms** are short-circuited client-side and never
-uploaded. This prevents a fumbled chord tap from landing an empty capture.
-The threshold is tuned to filter accidents without cutting off intentional
-short dictations.
+短于 **300 毫秒** 的音频片段会在客户端直接短路，根本不会上传。这可以避免手滑误按组合键时留下一条空捕获。这个阈值经过调校，既能滤掉意外，又不会截断有意为之的短听写。
 
-## Keyboard shortcuts
+## 键盘快捷键
 
-Inside the Captures tab:
+在「捕获」标签页内：
 
-| Keys | Action |
+| 按键 | 操作 |
 |---|---|
-| `Space` | Play / pause the selected capture |
-| `↑` / `↓` | Previous / next capture in the list |
-| `Enter` | Open the selected capture in detail view |
-| `⌘ / Ctrl` + `C` (in detail view) | Copy the transcript |
+| `Space` | 播放 / 暂停选中的捕获 |
+| `↑` / `↓` | 在列表中切换上下一条 |
+| `Enter` | 在详情视图中打开选中的捕获 |
+| `⌘ / Ctrl` + `C`（详情视图中） | 复制转录文本 |
 
-## API surface
+## API 接口
 
-The Captures tab is backed by a small set of REST endpoints:
+「捕获」标签页背后是一小组 REST 端点：
 
-| Method | Endpoint | Use |
+| 方法 | 端点 | 用途 |
 |---|---|---|
-| `POST` | `/captures` | Upload audio + start the pipeline (STT, optional refinement, archival). |
-| `GET` | `/captures` | List captures. |
-| `GET` | `/captures/{id}` | Fetch one capture. |
-| `POST` | `/captures/{id}/retranscribe` | Rerun STT with a chosen model. |
-| `POST` | `/captures/{id}/refine` | Rerun refinement with chosen flags. |
-| `POST` | `/profiles/{id}/samples/from-capture/{capture_id}` | Promote a capture to a voice profile sample. |
+| `POST` | `/captures` | 上传音频并启动流水线（STT、可选精修、归档）。 |
+| `GET` | `/captures` | 列出捕获。 |
+| `GET` | `/captures/{id}` | 获取单条捕获。 |
+| `POST` | `/captures/{id}/retranscribe` | 用选定模型重跑 STT。 |
+| `POST` | `/captures/{id}/refine` | 按选定开关重跑精修。 |
+| `POST` | `/profiles/{id}/samples/from-capture/{capture_id}` | 把捕获提升为声音档案的样本。 |
 
-These endpoints are stable and usable from your own scripts — see
-[Remote Mode](/overview/remote-mode) for running 豆芽儿·聆章 as a server the rest
-of your machine can talk to.
+这些端点很稳定，可以直接用在你自己的脚本里——把豆芽儿·聆章当作一台服务器供机器上的其他程序调用，见[远程模式](/overview/remote-mode)。
 
-## Next steps
+## 下一步
 
 <Cards>
-  <Card title="Dictation" href="/overview/dictation">
-    The global hotkey flow that feeds most captures.
+  <Card title="听写" href="/overview/dictation">
+    为大多数捕获提供素材的全局快捷键流程。
   </Card>
-  <Card title="Voice Personalities" href="/overview/voice-personalities">
-    Per-profile compose button and persona rewrite toggle for captures you
-    want to transform, not just transcribe.
+  <Card title="人物设定" href="/overview/voice-personalities">
+    每个档案都有撰写按钮和入戏改写开关，适合那些你想改造而不只是转录的内容。
   </Card>
-  <Card title="Creating Voice Profiles" href="/overview/creating-voice-profiles">
-    Promote a capture into a voice sample on a profile.
+  <Card title="创建声音档案" href="/overview/creating-voice-profiles">
+    把一条捕获提升为档案上的声音样本。
   </Card>
 </Cards>

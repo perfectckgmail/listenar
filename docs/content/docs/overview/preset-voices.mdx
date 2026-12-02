@@ -1,73 +1,73 @@
 ---
-title: "Preset Voices"
-description: "Use built-in, ready-made voices without recording audio samples"
+title: "预置声音"
+description: "直接使用内置的现成声音，无需录制音频样本"
 ---
 
-## Overview
+## 概述
 
-Some 豆芽儿·聆章 engines ship with a curated set of pre-built voices. Instead of cloning from your own audio sample, you pick a voice from a fixed catalog and the model speaks in that voice. No recording, no upload, no per-voice training required.
+豆芽儿·聆章的部分引擎自带一组精选的预置声音。你不必从自己的音频样本克隆，直接从固定目录里挑一个声音，模型就用那个声音说话。无需录音，无需上传，无需逐个训练。
 
-Two engines in 0.4 ship preset voices:
+0.4 中有两个引擎提供预置声音：
 
-| Engine                | Voices                  | Languages | Strengths                                               |
+| 引擎                | 声音数                  | 语言 | 优势                                               |
 | --------------------- | ----------------------- | --------- | ------------------------------------------------------- |
-| **Kokoro 82M**        | 50                      | 9         | Tiny model, CPU-friendly, lowest VRAM of any engine     |
-| **Qwen CustomVoice**  | 9 (premium curated)     | 4         | Natural-language style control over tone, emotion, pace |
+| **Kokoro 82M**        | 50                      | 9         | 体积小巧，CPU 友好，所有引擎中显存占用最低     |
+| **Qwen CustomVoice**  | 9（精选优质）     | 4         | 用自然语言控制语气、情感和节奏 |
 
 <Callout type="info">
-  Looking for cloning a specific person's voice instead? See [Voice Cloning](/overview/voice-cloning).
+  你想克隆的是某个特定人物的声音吗？请看[声音克隆](/overview/voice-cloning)。
 </Callout>
 
-## When to Use Preset Voices
+## 什么时候用预置声音
 
 <Cards>
-  <Card title="No reference audio">
-    You don't have (or don't want to provide) a recording of the target voice
+  <Card title="没有参考音频">
+    你没有（或不想提供）目标声音的录音
   </Card>
-  <Card title="Production reliability">
-    Curated voices have predictable quality across any text input
+  <Card title="生产可靠性">
+    精选声音在任何文本输入下都有稳定可预期的质量
   </Card>
-  <Card title="Speed">
-    Skip the audio cleanup, sample preparation, and quality iteration loop
+  <Card title="速度">
+    跳过音频清理、样本准备和反复调质量的过程
   </Card>
-  <Card title="Lightweight setup">
-    Kokoro runs at CPU realtime with ~150 MB on disk — no GPU needed
+  <Card title="轻量部署">
+    Kokoro 在 CPU 上实时运行，磁盘占用约 150 MB——不需要 GPU
   </Card>
 </Cards>
 
-## Creating a Preset-Voice Profile
+## 创建预置声音档案
 
 <Steps>
-  <Step title="Open Profiles → New Profile">
-    Same entry point as cloning profiles
+  <Step title="打开声音档案 → 新建档案">
+    与克隆档案的入口相同
   </Step>
-  <Step title="Choose the engine">
-    Select **Kokoro** or **Qwen CustomVoice** from the engine dropdown
+  <Step title="选择引擎">
+    在引擎下拉框中选择 **Kokoro** 或 **Qwen CustomVoice**
   </Step>
-  <Step title="Pick a preset voice">
-    The voice catalog for the chosen engine appears — preview each by clicking it
+  <Step title="挑选一个预置声音">
+    所选引擎的声音目录会显示出来——点击即可试听
   </Step>
-  <Step title="Name and save">
-    Give the profile a name. No audio sample needed — just save
+  <Step title="命名并保存">
+    给档案起个名字。无需音频样本——直接保存即可
   </Step>
-  <Step title="Generate">
-    Use the profile like any other in the floating generate box or the Generate page
+  <Step title="生成">
+    像使用其他任何档案一样，在悬浮生成框或「生成」页面中使用它
   </Step>
 </Steps>
 
 <Callout type="info">
-  Preset profiles are locked to their source engine — switching engines won't work since the voice exists only for that model. The profile grid greys out preset profiles when you switch to a different engine, and clicking one auto-switches the engine back to the right one.
+  预置档案与来源引擎绑定——切换引擎是行不通的，因为这个声音只存在于该模型中。切换到其他引擎时，档案网格会把预置档案置灰；点击其中灰色的档案会自动把引擎切回正确的那个。
 </Callout>
 
-## Kokoro 82M — 50 Voices Across 9 Languages
+## Kokoro 82M——50 个声音，覆盖 9 种语言
 
-Kokoro is the smallest engine in 豆芽儿·聆章 at 82M parameters. It runs at CPU realtime with negligible VRAM, making it the best option for lightweight local inference. Voices are pre-built style vectors trained into the model — there's no concept of cloning here.
+Kokoro 是豆芽儿·聆章中最小的引擎，只有 82M 参数。它在 CPU 上实时运行，显存占用几乎可以忽略，是轻量本地推理的最佳选择。它的声音是训练进模型的预置风格向量——这里根本没有克隆这回事。
 
-**Repository:** [`hexgrad/Kokoro-82M`](https://huggingface.co/hexgrad/Kokoro-82M) · Apache 2.0 licensed
+**仓库：** [`hexgrad/Kokoro-82M`](https://huggingface.co/hexgrad/Kokoro-82M) · Apache 2.0 许可
 
-### American English
+### 美式英语
 
-| Female  | Male    |
+| 女声   | 男声    |
 | ------- | ------- |
 | Alloy   | Adam    |
 | Aoede   | Echo    |
@@ -81,70 +81,70 @@ Kokoro is the smallest engine in 豆芽儿·聆章 at 82M parameters. It runs at
 | Sarah   |         |
 | Sky     |         |
 
-### British English
+### 英式英语
 
-| Female   | Male   |
+| 女声   | 男声   |
 | -------- | ------ |
 | Alice    | Daniel |
 | Emma     | Fable  |
 | Isabella | George |
 | Lily     | Lewis  |
 
-### Other Languages
+### 其他语言
 
-| Language          | Voices                                      |
+| 语言          | 声音                                      |
 | ----------------- | ------------------------------------------- |
-| Spanish (`es`)    | Dora (f), Alex (m), Santa (m)               |
-| French (`fr`)     | Siwis (f)                                   |
-| Hindi (`hi`)      | Alpha (f), Beta (f), Omega (m), Psi (m)     |
-| Italian (`it`)    | Sara (f), Nicola (m)                        |
-| Japanese (`ja`)   | Alpha (f), Gongitsune (f), Nezumi (f), Tebukuro (f), Kumo (m) |
-| Portuguese (`pt`) | Dora (f), Alex (m), Santa (m)               |
-| Chinese (`zh`)    | Xiaobei (f), Xiaoni (f), Xiaoxiao (f), Xiaoyi (f) |
+| 西班牙语 (`es`)    | Dora (f), Alex (m), Santa (m)               |
+| 法语 (`fr`)     | Siwis (f)                                   |
+| 印地语 (`hi`)      | Alpha (f), Beta (f), Omega (m), Psi (m)     |
+| 意大利语 (`it`)    | Sara (f), Nicola (m)                        |
+| 日语 (`ja`)   | Alpha (f), Gongitsune (f), Nezumi (f), Tebukuro (f), Kumo (m) |
+| 葡萄牙语 (`pt`) | Dora (f), Alex (m), Santa (m)               |
+| 中文 (`zh`)    | Xiaobei (f), Xiaoni (f), Xiaoxiao (f), Xiaoyi (f) |
 
-### Kokoro at a Glance
+### Kokoro 速览
 
-| Property        | Value                                        |
+| 属性        | 取值                                        |
 | --------------- | -------------------------------------------- |
-| Parameters      | 82M                                          |
-| Sample rate     | 24 kHz                                       |
-| VRAM            | ~150 MB (negligible on CPU)                  |
-| Speed           | Realtime on CPU, faster on GPU               |
-| Instruct        | Not supported (preset voice carries the style) |
-| License         | Apache 2.0                                   |
+| 参数量      | 82M                                          |
+| 采样率     | 24 kHz                                       |
+| 显存            | 约 150 MB（CPU 上几乎可忽略）                  |
+| 速度           | CPU 上实时，GPU 上更快               |
+| 朗读指示        | 不支持（预置声音自带风格） |
+| 许可         | Apache 2.0                                   |
 
-## Qwen CustomVoice — 9 Premium Voices with Instruct Control
+## Qwen CustomVoice——9 个优质声音，支持朗读指示控制
 
-Qwen CustomVoice ships with 9 curated speakers and supports **natural-language style control** — you tell the model how to deliver the line ("speak slowly with warmth", "authoritative and clear") and it adapts tone, emotion, and pace.
+Qwen CustomVoice 内置 9 个精选说话人，并支持**自然语言风格控制**——你告诉模型该怎么念这句话（"缓慢而温暖地说"、"威严而清晰"），它就会相应调整语气、情感和节奏。
 
-Two model sizes:
-- **1.7B** — full quality, recommended default
-- **0.6B** — lighter, faster, lower-end hardware
+两种模型规格：
+- **1.7B**——完整质量，推荐作为默认
+- **0.6B**——更轻更快，适合低端硬件
 
-**Repository:** [`Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice`](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) (and 0.6B variant) · by Alibaba
+**仓库：** [`Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice`](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice)（以及 0.6B 版本）· 出自 Alibaba
 
-### Voice Catalog
+### 声音目录
 
-| Speaker   | Gender | Language | Description                                                  |
+| 说话人   | 性别 | 语言 | 描述                                                  |
 | --------- | ------ | -------- | ------------------------------------------------------------ |
-| Vivian    | female | Chinese  | Bright, slightly edgy young female voice                     |
-| Serena    | female | Chinese  | Warm, gentle young female voice                              |
-| Uncle Fu  | male   | Chinese  | Seasoned male voice with a low, mellow timbre                |
-| Dylan     | male   | Chinese  | Youthful Beijing male voice with a clear, natural timbre     |
-| Eric      | male   | Chinese  | Lively Chengdu male voice with a slightly husky brightness   |
-| Ryan      | male   | English  | Dynamic male voice with strong rhythmic drive (default)      |
-| Aiden     | male   | English  | Sunny American male voice with a clear midrange              |
-| Ono Anna  | female | Japanese | Playful Japanese female voice with a light, nimble timbre    |
-| Sohee     | female | Korean   | Warm Korean female voice with rich emotion                   |
+| Vivian    | 女 | 中文  | 明亮、略带锐感的年轻女声                     |
+| Serena    | 女 | 中文  | 温暖柔和的年轻女声                              |
+| Uncle Fu  | 男 | 中文  | 沧桑低沉、醇厚的男声                |
+| Dylan     | 男 | 中文  | 少年感较强的北京男声，音色清晰自然     |
+| Eric      | 男 | 中文  | 活泼的成都男声，略带沙哑的明亮感   |
+| Ryan      | 男 | 英语  | 节奏感强烈的动感男声（默认）      |
+| Aiden     | 男 | 英语  | 阳光的美式男声，中频清晰              |
+| Ono Anna  | 女 | 日语 | 俏皮的日语女声，音色轻盈灵巧    |
+| Sohee     | 女 | 韩语   | 温暖、情感丰富的韩语女声                   |
 
-### Using Instruct Mode
+### 使用朗读指示模式
 
-In the floating generate box, switch to a Qwen CustomVoice profile and click the **delivery instructions** toggle (slider icon, left of the generate button). A second textarea appears below the main text:
+在悬浮生成框中，切换到一个 Qwen CustomVoice 档案，然后点击**朗读指示**开关（滑块图标，位于生成按钮左侧）。主文本框下方会出现第二个文本域：
 
-- Main text → what you want the voice to say
-- Instruct text → how you want it delivered
+- 主文本 → 你想让这个声音说什么
+- 指示文本 → 你希望它怎么念
 
-Examples of effective instruct prompts:
+有效的指示提示词示例：
 
 ```
 Speak slowly with emphasis, like reading bedtime stories
@@ -154,49 +154,49 @@ Whisper, intimate and close
 Excited and energetic, like sports commentary
 ```
 
-The full Generate page also surfaces the instruct field as a separate input.
+完整的「生成」页面还会把指示字段单独作为一个输入框呈现出来。
 
-### Qwen CustomVoice at a Glance
+### Qwen CustomVoice 速览
 
-| Property        | Value                                              |
+| 属性        | 取值                                              |
 | --------------- | -------------------------------------------------- |
-| Parameters      | 1.7B / 0.6B                                        |
-| Languages       | Chinese, English, Japanese, Korean (10 supported)  |
-| Voices          | 9 curated preset speakers                          |
-| VRAM            | ~3.5 GB (1.7B), ~1.2 GB (0.6B)                     |
-| Instruct        | Yes — natural-language style control               |
-| Cloning         | No — paired Base Qwen3-TTS engine handles cloning  |
+| 参数量      | 1.7B / 0.6B                                        |
+| 语言       | 中文、英语、日语、韩语（支持 10 种）  |
+| 声音数          | 9 个精选预置说话人                          |
+| 显存            | 约 3.5 GB（1.7B）、约 1.2 GB（0.6B）                     |
+| 朗读指示        | 支持——自然语言风格控制               |
+| 克隆         | 不支持——由配套的 Base 版 Qwen3-TTS 引擎负责克隆  |
 
-## Cloning vs Preset — Quick Decision
+## 克隆与预置——快速决策
 
-| You want…                                          | Use                                       |
+| 你想要……                                          | 用什么                                       |
 | -------------------------------------------------- | ----------------------------------------- |
-| To replicate a specific person's voice             | [Voice Cloning](/overview/voice-cloning)  |
-| Production-ready voices with no audio prep         | Kokoro or Qwen CustomVoice                |
-| The smallest possible footprint (CPU-only)         | Kokoro                                    |
-| Fine control over delivery (tone, pace, emotion)   | Qwen CustomVoice                          |
-| The broadest language coverage                     | [Voice Cloning](/overview/voice-cloning) via Chatterbox Multilingual (23 langs) |
+| 复现某个特定人物的声音             | [声音克隆](/overview/voice-cloning)  |
+| 开箱即用的生产级声音，无需准备音频         | Kokoro 或 Qwen CustomVoice                |
+| 尽可能小的资源占用（仅 CPU）         | Kokoro                                    |
+| 精细控制朗读方式（语气、节奏、情感）   | Qwen CustomVoice                          |
+| 最广的语言覆盖                     | 通过 Chatterbox Multilingual（23 种语言）使用[声音克隆](/overview/voice-cloning) |
 
-## Limitations
+## 局限性
 
 <Callout type="warn">
-  Preset voices are fixed — you can't fine-tune or modify the underlying voice. If you want a specific voice that isn't in the catalog, use a cloning engine and provide a reference sample.
+  预置声音是固定的——你无法微调或修改底层声音。如果你想用目录里没有的特定声音，请改用克隆引擎并提供一份参考样本。
 </Callout>
 
-- Preset voices can't be exported to use in other 豆芽儿·聆章 installations as audio (only as profile metadata pointing to the same engine + voice ID)
-- The Kokoro voice catalog is set by the upstream model — new voices appear only when hexgrad publishes new model releases
-- Qwen CustomVoice's 9 speakers are part of the model checkpoint — same constraint
+- 预置声音无法以音频形式导出到其他豆芽儿·聆章安装中（只能导出为指向同一引擎 + 声音 ID 的档案元数据）
+- Kokoro 的声音目录由上游模型决定——只有 hexgrad 发布新模型版本时才会新增声音
+- Qwen CustomVoice 的 9 个说话人属于模型 checkpoint 的一部分——受同样的限制
 
-## Next Steps
+## 下一步
 
 <Cards>
-  <Card title="Voice Cloning" href="/overview/voice-cloning">
-    Clone a specific voice from your own audio
+  <Card title="声音克隆" href="/overview/voice-cloning">
+    用你自己的音频克隆出特定的声音
   </Card>
-  <Card title="Generate Speech" href="/overview/generating-speech">
-    Use a profile to generate audio
+  <Card title="生成语音" href="/overview/generating-speech">
+    用档案生成音频
   </Card>
-  <Card title="Build Stories" href="/overview/building-stories">
-    Compose multi-voice narratives
+  <Card title="制作故事" href="/overview/building-stories">
+    创作多角色叙事
   </Card>
 </Cards>

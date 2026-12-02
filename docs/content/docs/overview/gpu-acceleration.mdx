@@ -1,117 +1,117 @@
 ---
-title: "GPU Acceleration"
-description: "How 豆芽儿·聆章 uses your GPU — auto-detection, manual setup, troubleshooting"
+title: "GPU 加速"
+description: "豆芽儿·聆章 如何使用你的 GPU——自动检测、手动配置、问题排查"
 ---
 
-## Overview
+## 概述
 
-豆芽儿·聆章 auto-detects available accelerators on first launch and picks the fastest backend it can use. For most people this just works — open the app and you're already on the right backend.
+豆芽儿·聆章会在首次启动时自动检测可用的加速器，并挑选它能用的最快后端。对大多数人来说这开箱即用——打开应用，你已经在正确的后端上了。
 
-This page is for the cases where it doesn't:
+本页面向那些不顺利的情况：
 
-- You have a GPU but 豆芽儿·聆章 is running on CPU
-- You upgraded GPUs (especially to RTX 50-series / Blackwell) and generation broke
-- You want to switch backends manually (e.g. force MLX over PyTorch on Apple Silicon)
-- You see `[UNSUPPORTED - see logs]` next to your GPU in Settings
+- 你有 GPU，但豆芽儿·聆章跑在 CPU 上
+- 你升级了显卡（尤其是升级到 RTX 50 系列 / Blackwell），生成却坏了
+- 你想手动切换后端（例如在 Apple Silicon 上强制使用 MLX 而不是 PyTorch）
+- 你在设置里看到 GPU 旁边写着 `[UNSUPPORTED - see logs]`
 
-## Backend Matrix
+## 后端对照表
 
-| Platform                    | Auto-selected backend     | Notes                                                |
+| 平台 | 自动选择的后端 | 说明 |
 | --------------------------- | ------------------------- | ---------------------------------------------------- |
-| **macOS Apple Silicon**     | MLX (Metal)               | 4-5x faster than PyTorch via Apple Neural Engine     |
-| **macOS Intel**             | PyTorch CPU               | No GPU acceleration available; PyTorch ≥ 2.2 only    |
-| **Windows + NVIDIA**        | PyTorch CUDA (cu128)      | Auto-downloads the CUDA backend binary on first use  |
-| **Windows + Intel Arc**     | PyTorch XPU (IPEX)        | New in 0.4 — works with Arc A-series and B-series    |
-| **Windows generic GPU**     | DirectML                  | Universal Windows GPU support; slower than CUDA      |
-| **Linux + NVIDIA**          | PyTorch CUDA (cu128)      | Use a local/remote Python backend with CUDA PyTorch  |
-| **Linux + AMD**             | PyTorch ROCm              | Auto-configures `HSA_OVERRIDE_GFX_VERSION`           |
+| **macOS Apple Silicon**     | MLX (Metal)               | 通过 Apple 神经网络引擎比 PyTorch 快 4-5 倍     |
+| **macOS Intel**             | PyTorch CPU               | 无 GPU 加速可用；仅支持 PyTorch ≥ 2.2    |
+| **Windows + NVIDIA**        | PyTorch CUDA (cu128)      | 首次使用时自动下载 CUDA 后端二进制包  |
+| **Windows + Intel Arc**     | PyTorch XPU (IPEX)        | 0.4 新增——支持 Arc A 系列和 B 系列    |
+| **Windows generic GPU**     | DirectML                  | 通用的 Windows GPU 支持；比 CUDA 慢      |
+| **Linux + NVIDIA**          | PyTorch CUDA (cu128)      | 使用本地或远程安装了 CUDA 版 PyTorch 的 Python 后端  |
+| **Linux + AMD**             | PyTorch ROCm              | 自动配置 `HSA_OVERRIDE_GFX_VERSION`           |
 | **Linux + Intel Arc**       | PyTorch XPU (IPEX)        |                                                      |
-| **Any (no GPU)**            | PyTorch CPU               | Works everywhere; expect 5-50x slower than GPU       |
+| **任意（无 GPU）**            | PyTorch CPU               | 哪里都能跑；比 GPU 慢 5-50 倍       |
 
-The detected backend is shown in Settings → GPU. Logs at startup also print the chosen backend and the device name.
+检测到的后端会显示在设置 → GPU 中。启动日志也会打印所选后端和设备名称。
 
-## Apple Silicon — MLX vs PyTorch
+## Apple Silicon——MLX 与 PyTorch
 
-On M-series Macs, 豆芽儿·聆章 ships an MLX-optimized backend that uses the Apple Neural Engine. It's **4-5x faster** than the PyTorch (CPU/Metal) path for supported engines.
+在 M 系列 Mac 上，豆芽儿·聆章内置了一个针对 MLX 优化的后端，使用 Apple 神经网络引擎。对受支持的引擎而言，它比 PyTorch（CPU/Metal）路径**快 4-5 倍**。
 
-| Engine               | MLX support | Notes                                       |
+| 引擎 | MLX 支持 | 说明 |
 | -------------------- | ----------- | ------------------------------------------- |
-| Qwen3-TTS            | ✅ Native   | Uses MLX exclusively when available         |
-| Chatterbox / Turbo   | PyTorch MPS | Falls back to Metal via PyTorch             |
+| Qwen3-TTS            | ✅ 原生   | 可用时只使用 MLX         |
+| Chatterbox / Turbo   | PyTorch MPS | 通过 PyTorch 回退到 Metal             |
 | LuxTTS               | PyTorch MPS |                                             |
 | TADA                 | PyTorch MPS |                                             |
-| Kokoro               | PyTorch MPS | Requires `PYTORCH_ENABLE_MPS_FALLBACK=1`    |
+| Kokoro               | PyTorch MPS | 需要 `PYTORCH_ENABLE_MPS_FALLBACK=1`    |
 | Qwen CustomVoice     | PyTorch MPS |                                             |
-| Whisper (transcribe) | ✅ Native   | MLX-Whisper is the default on Apple Silicon |
+| Whisper (transcribe) | ✅ 原生   | Apple Silicon 上默认使用 MLX-Whisper |
 
-The Whisper Turbo + MLX combo dropped transcription latency from ~20s to ~2-3s on M-series chips (see CHANGELOG entry for v0.1.10).
+Whisper Turbo + MLX 的组合把 M 系列芯片上的转录延迟从约 20s 降到了约 2-3s（见 v0.1.10 的 CHANGELOG 条目）。
 
-## Windows + NVIDIA — The CUDA Backend Swap
+## Windows + NVIDIA——切换到 CUDA 后端
 
-豆芽儿·聆章 doesn't bundle CUDA into the main installer (it would balloon downloads to multi-gigabyte territory for users who don't have an NVIDIA GPU). Instead, when you first need it, the app downloads a separate **CUDA backend binary** that contains the PyTorch + CUDA runtime.
+豆芽儿·聆章没有把 CUDA 打进主安装包（对没有 NVIDIA GPU 的用户来说，那会让下载体积膨胀到数 GB）。取而代之，当你第一次需要它时，应用会下载一个独立的 **CUDA 后端二进制包**，其中包含 PyTorch + CUDA 运行时。
 
 <Steps>
-  <Step title="Open Settings → GPU">
-    If an NVIDIA GPU is detected, you'll see "Install CUDA backend" in the GPU panel
+  <Step title="打开设置 → GPU">
+    如果检测到 NVIDIA GPU，你会在 GPU 面板里看到 "Install CUDA backend"（安装 CUDA 后端）
   </Step>
-  <Step title="Click Install">
-    The app downloads two archives separately:
-    - **Server core** (~200-400 MB) — versioned with each 豆芽儿·聆章 release
-    - **CUDA libs** (~4 GB) — the heavy PyTorch + CUDA DLLs, versioned independently
+  <Step title="点击安装">
+    应用会分别下载两个压缩包：
+    - **服务器核心**（约 200-400 MB）——随豆芽儿·聆章每个版本一起更新
+    - **CUDA 库**（约 4 GB）——体积较大的 PyTorch + CUDA DLL，独立版本
   </Step>
-  <Step title="Restart">
-    豆芽儿·聆章 restarts to swap in the CUDA backend
+  <Step title="重启">
+    豆芽儿·聆章会重启以切换到 CUDA 后端
   </Step>
 </Steps>
 
 <Callout type="info">
-  The split-archive design (added in v0.4) means most 豆芽儿·聆章 upgrades only redownload the small server-core archive. The 4 GB libs archive is only refreshed when the underlying CUDA toolkit or torch major version changes.
+  这种分包设计（v0.4 引入）意味着大多数豆芽儿·聆章升级只会重新下载较小的服务器核心包。只有底层 CUDA 工具包或 torch 主版本变化时，才会刷新那个 4 GB 的库包。
 </Callout>
 
-### Auto-update
+### 自动更新
 
-When a new 豆芽儿·聆章 release ships, the GPU panel checks if the bundled server-core matches the installed CUDA version. If only the core changed (typical), it pulls the new core in the background. If the libs version changed (rare — only happens on cu126 → cu128 type bumps), you'll be prompted to confirm the larger download.
+当豆芽儿·聆章发布新版本时，GPU 面板会检查内置的服务器核心是否与已安装的 CUDA 版本匹配。如果只是核心变了（常见情况），它会在后台拉取新核心。如果库版本变了（很少见——只有 cu126 → cu128 这类升级才会发生），你会收到确认较大下载的提示。
 
-## RTX 50-series / Blackwell
+## RTX 50 系列 / Blackwell
 
-豆芽儿·聆章 0.4 added explicit RTX 50-series support:
+豆芽儿·聆章 0.4 明确加入了对 RTX 50 系列的支持：
 
-- CUDA toolkit upgraded to **cu128** (previous releases used cu126 which lacks Blackwell kernels)
-- Build pinned with `TORCH_CUDA_ARCH_LIST=...12.0+PTX` for forward-compatibility
+- CUDA 工具包升级到 **cu128**（此前版本用的是 cu126，缺少 Blackwell 内核）
+- 构建时固定了 `TORCH_CUDA_ARCH_LIST=...12.0+PTX` 以保证向前兼容
 
-If you're on an RTX 5070 / 5080 / 5090 and you see "no kernel image is available" errors:
+如果你用的是 RTX 5070 / 5080 / 5090 并且看到 "no kernel image is available" 报错：
 
-1. Make sure you're on 豆芽儿·聆章 **≥ 0.4.0** (Settings → About)
-2. Reinstall the CUDA backend (Settings → GPU → Reinstall CUDA backend) — older installs may have stale cu126 libs
-3. If errors persist, see the GPU compatibility warnings section below
+1. 确认你用的是豆芽儿·聆章 **≥ 0.4.0**（设置 → 关于）
+2. 重装 CUDA 后端（设置 → GPU → "Reinstall CUDA backend"（重装 CUDA 后端））——旧安装可能残留过时的 cu126 库
+3. 如果仍然报错，请看下面的 GPU 兼容性警告一节
 
-## Intel Arc (XPU)
+## Intel Arc（XPU）
 
-New in 0.4. Works with both Arc A-series (Alchemist: A380, A580, A750, A770) and B-series (Battlemage).
+0.4 新增。同时支持 Arc A 系列（Alchemist：A380、A580、A750、A770）和 B 系列（Battlemage）。
 
-### Setup
+### 配置
 
-豆芽儿·聆章 auto-detects Arc GPUs and routes through Intel's PyTorch XPU backend (powered by IPEX — Intel Extension for PyTorch). No extra installation step beyond the standard 豆芽儿·聆章 install.
+豆芽儿·聆章会自动检测 Arc GPU，并路由到 Intel 的 PyTorch XPU 后端（由 IPEX——Intel Extension for PyTorch——提供支持）。除常规的豆芽儿·聆章安装外，无需额外步骤。
 
-Verify it's working:
-- Settings → GPU should show **XPU** followed by your Arc model name (e.g. `XPU (Intel Arc A770)`)
-- Startup logs print `Backend: PYTORCH` and `GPU: XPU (Intel Arc ...)`
+验证是否生效：
+- 设置 → GPU 应显示 **XPU** 以及你的 Arc 型号（例如 `XPU (Intel Arc A770)`）
+- 启动日志会打印 `Backend: PYTORCH` 和 `GPU: XPU (Intel Arc ...)`
 
-### Engines on XPU
+### XPU 上的引擎
 
-All PyTorch-based engines work on XPU. Performance is generally between CPU and CUDA — expect ~2-3x speedup over CPU for the larger models.
+所有基于 PyTorch 的引擎都能在 XPU 上运行。性能通常介于 CPU 和 CUDA 之间——大模型相对 CPU 约有 2-3 倍提速。
 
 ## DirectML
 
-The fallback for Windows users with non-NVIDIA, non-Intel-Arc GPUs (older AMD discrete, integrated GPUs, etc.). Slower than CUDA and XPU but provides some acceleration over CPU.
+面向使用非 NVIDIA、非 Intel Arc 显卡的 Windows 用户（较老的 AMD 独显、核显等）的兜底方案。比 CUDA 和 XPU 慢，但比纯 CPU 仍能提供一定加速。
 
-Auto-selected when no other GPU backend is available.
+在没有其他 GPU 后端可用时会自动选中它。
 
-## AMD ROCm (Linux)
+## AMD ROCm（Linux）
 
-ROCm provides PyTorch GPU acceleration on AMD discrete GPUs. 豆芽儿·聆章 auto-configures `HSA_OVERRIDE_GFX_VERSION` for common cards that need the override.
+ROCm 为 AMD 独显提供 PyTorch GPU 加速。豆芽儿·聆章会为需要覆盖设置的常见显卡自动配置 `HSA_OVERRIDE_GFX_VERSION`。
 
-### Verifying
+### 验证
 
 ```bash
 # In a terminal
@@ -119,118 +119,118 @@ echo $HSA_OVERRIDE_GFX_VERSION
 # Should show e.g. 10.3.0 for RX 6000 series
 ```
 
-If detection fails, set the variable manually before launching 豆芽儿·聆章:
+如果检测失败，请在启动豆芽儿·聆章前手动设置该变量：
 
 ```bash
 export HSA_OVERRIDE_GFX_VERSION=10.3.0
 listenar
 ```
 
-Common values:
-- `10.3.0` — RX 6000 series (RDNA 2)
-- `11.0.0` — RX 7000 series (RDNA 3)
-- `9.0.0` — Older Vega cards
+常用取值：
+- `10.3.0`——RX 6000 系列（RDNA 2）
+- `11.0.0`——RX 7000 系列（RDNA 3）
+- `9.0.0`——较老的 Vega 显卡
 
-## GPU Compatibility Warnings
+## GPU 兼容性警告
 
-豆芽儿·聆章 0.4 added a runtime check that compares your GPU's compute capability against the architectures the bundled PyTorch was compiled for. If they don't match, you'll see:
+豆芽儿·聆章 0.4 增加了一项运行时检查，会把你的 GPU 算力与内置 PyTorch 编译时支持的目标架构做对比。如果对不上，你会看到：
 
-- A startup log line: `WARNING: GPU COMPATIBILITY: <your GPU> is not supported by this PyTorch build...`
-- The GPU label in Settings shows `[UNSUPPORTED - see logs]`
-- The `/health` API returns a populated `gpu_compatibility_warning` field
+- 一行启动日志：`WARNING: GPU COMPATIBILITY: <your GPU> is not supported by this PyTorch build...`
+- 设置里的 GPU 标签显示 `[UNSUPPORTED - see logs]`
+- `/health` API 返回填充了内容的 `gpu_compatibility_warning` 字段
 
-### What to do
+### 怎么办
 
-The most common trigger is a brand-new GPU architecture that pre-built PyTorch wheels don't yet cover natively. In order of preference:
+最常见的原因是出现了全新 GPU 架构，预编译的 PyTorch wheel 还没有原生覆盖。按优先级：
 
-1. **Update 豆芽儿·聆章** — newer releases ship newer PyTorch with broader arch support
-2. **Reinstall the CUDA backend** — Settings → GPU → Reinstall CUDA backend
-3. **For bleeding-edge GPUs (newer than current Blackwell):** install PyTorch nightly manually:
+1. **更新豆芽儿·聆章**——更新的版本会搭载支持更广架构的 PyTorch
+2. **重装 CUDA 后端**——设置 → GPU → "Reinstall CUDA backend"（重装 CUDA 后端）
+3. **对于尝鲜型 GPU（比当前 Blackwell 更新）：** 手动安装 PyTorch nightly：
    ```bash
    pip install torch --index-url https://download.pytorch.org/whl/nightly/cu128 --force-reinstall
    ```
-   Then point 豆芽儿·聆章 at that environment via [Remote Mode](/overview/remote-mode) until stable PyTorch catches up.
-4. **Fall back to CPU** temporarily — set `LISTENAR_FORCE_CPU=1` before launching
+   然后通过[远程模式](/overview/remote-mode)让豆芽儿·聆章指向该环境，直到正式版 PyTorch 跟上。
+4. **临时回退到 CPU**——启动前设置 `LISTENAR_FORCE_CPU=1`
 
-## CPU-Only Fallback
+## 仅 CPU 回退
 
-When no GPU is available (or you've forced it off), 豆芽儿·聆章 runs the PyTorch CPU backend. Expect:
+当没有可用 GPU 时（或你强制关闭了 GPU），豆芽儿·聆章会运行 PyTorch CPU 后端。预期表现：
 
-- 5-50x slower generation depending on engine and text length
-- Heavy CPU usage during generation
-- Some engines work better than others on CPU:
-  - **Kokoro 82M** — runs at realtime on modern CPUs
-  - **LuxTTS** — exceeds 150x realtime on CPU
-  - **Chatterbox Turbo (350M)** — usable but slow
-  - Larger models (Qwen 1.7B, Chatterbox Multilingual, TADA 3B) — painful
+- 视引擎和文本长度而定，生成速度慢 5-50 倍
+- 生成期间 CPU 占用很高
+- 有些引擎在 CPU 上表现比其他更好：
+  - **Kokoro 82M**——在现代 CPU 上可实时运行
+  - **LuxTTS**——在 CPU 上超过 150 倍实时
+  - **Chatterbox Turbo（350M）**——能用，但慢
+  - 更大的模型（Qwen 1.7B、Chatterbox Multilingual、TADA 3B）——很吃力
 
-For CPU-bound use cases, prefer the smaller, lighter engines.
+对于以 CPU 为主的场景，优先选更小、更轻的引擎。
 
-## Verifying Your Setup
+## 验证你的配置
 
-Three places to check that the right backend is being used:
+有三个地方可以确认是否用对了后端：
 
 <Steps>
-  <Step title="Settings → GPU">
-    Shows the detected backend, GPU model, and VRAM (when applicable). Look for the `[UNSUPPORTED - see logs]` suffix
+  <Step title="设置 → GPU">
+    显示检测到的后端、GPU 型号和显存（适用时）。留意 `[UNSUPPORTED - see logs]` 后缀
   </Step>
-  <Step title="Settings → Logs">
-    The "Server logs" tab shows the startup banner with `Backend: <type>` and `GPU: <name>`
+  <Step title="设置 → 日志">
+    「服务器日志」标签页会显示包含 `Backend: <type>` 和 `GPU: <name>` 的启动横幅
   </Step>
-  <Step title="Health endpoint">
-    `curl http://localhost:17493/health` returns a JSON payload with `backend_type`, `backend_variant`, and `gpu_compatibility_warning` (when applicable)
+  <Step title="健康检查端点">
+    `curl http://localhost:17493/health` 返回一段 JSON，其中包含 `backend_type`、`backend_variant` 和 `gpu_compatibility_warning`（适用时）
   </Step>
 </Steps>
 
-## Troubleshooting
+## 排查问题
 
 <AccordionGroup>
-  <Accordion title="Settings shows CPU instead of my GPU">
-    - On NVIDIA: install the CUDA backend (Settings → GPU)
-    - On Intel Arc: confirm IPEX detection in startup logs; restart the app after a driver update
-    - On AMD Linux: check `HSA_OVERRIDE_GFX_VERSION` is set
+  <Accordion title="设置里显示 CPU 而不是我的 GPU">
+    - NVIDIA：安装 CUDA 后端（设置 → GPU）
+    - Intel Arc：在启动日志中确认 IPEX 检测结果；更新驱动后重启应用
+    - AMD Linux：检查 `HSA_OVERRIDE_GFX_VERSION` 是否已设置
   </Accordion>
 
   <Accordion title="'no kernel image is available' / 'CUDA error'">
-    Almost always means the bundled PyTorch doesn't have kernels for your GPU's compute capability.
+    这几乎总是意味着内置的 PyTorch 没有针对你的 GPU 算力编译内核。
 
-    1. Update to 豆芽儿·聆章 ≥ 0.4.0 (Blackwell support added there)
-    2. Reinstall the CUDA backend
-    3. If still broken, install PyTorch nightly via Remote Mode
+    1. 更新到豆芽儿·聆章 ≥ 0.4.0（Blackwell 支持是在该版本加入的）
+    2. 重装 CUDA 后端
+    3. 如果仍然不行，通过远程模式安装 PyTorch nightly
   </Accordion>
 
-  <Accordion title="Out of memory (CUDA)">
-    - Switch to a smaller model size (e.g. Qwen3 0.6B instead of 1.7B)
-    - Use Settings → Models to unload other engines you're not using
-    - Enable `low_cpu_mem_usage` is already on for CPU; for CUDA, the engine's `device_map` handles offload automatically
-    - Close other GPU applications
+  <Accordion title="内存不足（CUDA）">
+    - 换用更小的模型规格（例如用 Qwen3 0.6B 而不是 1.7B）
+    - 在设置 → 模型中卸载用不到的其他引擎
+    - CPU 下 `low_cpu_mem_usage` 已经默认开启；CUDA 下引擎的 `device_map` 会自动处理卸载
+    - 关闭其他占用 GPU 的应用
   </Accordion>
 
-  <Accordion title="MPS fallback errors on macOS">
-    Some operations don't have a Metal implementation. 豆芽儿·聆章 sets `PYTORCH_ENABLE_MPS_FALLBACK=1` for engines that need it (notably Kokoro), but if you launch from a custom env, set it manually:
+  <Accordion title="macOS 上的 MPS 回退报错">
+    有些操作没有 Metal 实现。豆芽儿·聆章会为需要的引擎（尤其是 Kokoro）设置 `PYTORCH_ENABLE_MPS_FALLBACK=1`，但如果你从自定义环境启动，请手动设置：
     ```bash
     export PYTORCH_ENABLE_MPS_FALLBACK=1
     ```
   </Accordion>
 
-  <Accordion title="Generation works but is slow on my GPU">
-    - Check Settings → GPU shows your GPU (not CPU)
-    - Check VRAM usage — you may be paging to system memory
-    - Try a smaller model
-    - For NVIDIA: confirm cu128 is installed (Settings → GPU → version)
+  <Accordion title="在我的 GPU 上能生成，但很慢">
+    - 检查设置 → GPU 是否显示了你的 GPU（而不是 CPU）
+    - 检查显存占用——你可能正在回落到系统内存
+    - 试试更小的模型
+    - NVIDIA：确认已安装 cu128（设置 → GPU → 版本）
   </Accordion>
 </AccordionGroup>
 
-## Next Steps
+## 下一步
 
 <Cards>
-  <Card title="Remote Mode" href="/overview/remote-mode">
-    Run the backend on a different machine with a stronger GPU
+  <Card title="远程模式" href="/overview/remote-mode">
+    把后端跑在另一台 GPU 更强的机器上
   </Card>
-  <Card title="Model Management" href="/developer/model-management">
-    Unload models to free GPU memory
+  <Card title="模型管理" href="/developer/model-management">
+    卸载模型以释放显存
   </Card>
-  <Card title="Troubleshooting" href="/overview/troubleshooting">
-    General troubleshooting beyond GPU
+  <Card title="排查问题" href="/overview/troubleshooting">
+    GPU 之外的通用排查
   </Card>
 </Cards>

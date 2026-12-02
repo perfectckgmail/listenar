@@ -1,13 +1,13 @@
 ---
-title: "Docker Deployment"
-description: "Run 豆芽儿·聆章 as a headless server with a web UI using Docker"
+title: "Docker 部署"
+description: "用 Docker 把豆芽儿·聆章 作为带 Web 界面的无头服务器运行"
 ---
 
-## Overview
+## 概述
 
-豆芽儿·聆章 can run as a Docker container with a full web UI -- no desktop app required. This is ideal for headless servers, shared GPU machines, or self-hosted deployments.
+豆芽儿·聆章可以以 Docker 容器的形式运行，自带完整的 Web 界面——无需安装桌面应用。这非常适合无头服务器、多人共用的 GPU 机器，或自建部署。
 
-## Quick Start
+## 快速开始
 
 ```bash
 git clone https://github.com/perfectckgmail/listenar.git
@@ -15,27 +15,27 @@ cd listenar
 docker compose up
 ```
 
-Open [http://localhost:17493](http://localhost:17493) in your browser. The full 豆芽儿·聆章 UI is served directly from the backend.
+在浏览器中打开 [http://localhost:17493](http://localhost:17493)。完整的豆芽儿·聆章界面由后端直接提供。
 
 <Callout type="info">
-  The first build takes a few minutes (compiling the frontend, installing Python dependencies). Subsequent starts are fast thanks to Docker layer caching.
+  首次构建需要几分钟（编译前端、安装 Python 依赖）。得益于 Docker 层缓存，之后启动就很快了。
 </Callout>
 
-## How It Works
+## 工作原理
 
-The Docker image uses a 3-stage build:
+Docker 镜像采用 3 阶段构建：
 
-1. **Frontend** -- builds the React SPA with Bun and Vite
-2. **Backend** -- installs Python dependencies and TTS model packages
-3. **Runtime** -- combines both into a minimal image running the FastAPI server
+1. **前端**——用 Bun 和 Vite 构建 React SPA
+2. **后端**——安装 Python 依赖和 TTS 模型包
+3. **运行时**——把两者合并进一个运行 FastAPI 服务器的精简镜像
 
-The backend serves the web UI automatically when the built frontend is present. All API routes work exactly as they do in the desktop app.
+只要前端构建产物存在，后端就会自动提供 Web 界面。所有 API 路由与桌面应用中的行为完全一致。
 
-## Configuration
+## 配置
 
 ### docker-compose.yml
 
-The default `docker-compose.yml` binds to localhost only, mounts persistent volumes for data and model cache, and sets sensible resource limits:
+默认的 `docker-compose.yml` 只绑定到 localhost，为数据和模型缓存挂载持久化卷，并设置了合理的资源上限：
 
 ```yaml
 services:
@@ -58,9 +58,9 @@ services:
           memory: 8G
 ```
 
-### Exposing to Your Network
+### 暴露到你的网络
 
-By default the container only listens on `127.0.0.1`. To allow other machines on your network to connect, change the port binding:
+默认情况下容器只监听 `127.0.0.1`。若要允许网络中的其他机器连接，请修改端口绑定：
 
 ```yaml
 ports:
@@ -68,20 +68,20 @@ ports:
 ```
 
 <Callout type="warn">
-  The API has no built-in authentication. Only expose to trusted networks, or put a reverse proxy with auth in front of it.
+  API 没有内置认证。只应暴露给可信网络，或在前面加一层带认证的反向代理。
 </Callout>
 
-### Environment Variables
+### 环境变量
 
-| Variable | Default | Description |
+| 变量 | 默认值 | 说明 |
 |----------|---------|-------------|
-| `LOG_LEVEL` | `info` | Logging verbosity (`debug`, `info`, `warning`, `error`) |
-| `LISTENAR_MODELS_DIR` | (HuggingFace cache) | Custom path for model storage |
-| `LISTENAR_CORS_ORIGINS` | (local origins) | Additional CORS origins, comma-separated |
+| `LOG_LEVEL` | `info` | 日志详细程度（`debug`、`info`、`warning`、`error`） |
+| `LISTENAR_MODELS_DIR` | （HuggingFace 缓存） | 自定义模型存储路径 |
+| `LISTENAR_CORS_ORIGINS` | （本地来源） | 额外的 CORS 来源，逗号分隔 |
 
-### Resource Limits
+### 资源限制
 
-The default compose file limits the container to 4 CPUs and 8GB RAM. Adjust these based on your hardware:
+默认的 compose 文件把容器限制为 4 个 CPU 和 8GB 内存。请根据你的硬件调整：
 
 ```yaml
 deploy:
@@ -92,24 +92,24 @@ deploy:
 ```
 
 <Callout type="info">
-  TTS model inference is memory-intensive. 8GB is the minimum for running a single engine. 16GB+ is recommended if you want multiple engines loaded simultaneously.
+  TTS 模型推理非常吃内存。8GB 是运行单个引擎的最低要求。如果想同时加载多个引擎，建议 16GB 以上。
 </Callout>
 
-## Volumes
+## 卷
 
-| Volume | Container Path | Purpose |
+| 卷 | 容器内路径 | 用途 |
 |--------|---------------|---------|
-| `./output` | `/app/data/generations` | Generated audio files (bind-mount, easy access from host) |
-| `listenar-data` | `/app/data` | Profiles, database, cache |
-| `huggingface-cache` | `/home/listenar/.cache/huggingface` | Downloaded models (persists across rebuilds) |
+| `./output` | `/app/data/generations` | 生成的音频文件（绑定挂载，方便从宿主机访问） |
+| `listenar-data` | `/app/data` | 档案、数据库、缓存 |
+| `huggingface-cache` | `/home/listenar/.cache/huggingface` | 已下载的模型（重建后依然保留） |
 
-The `huggingface-cache` volume is important -- without it, models would be re-downloaded every time the container is rebuilt.
+`huggingface-cache` 卷很重要——没有它，每次重建容器都要重新下载模型。
 
-## GPU Acceleration
+## GPU 加速
 
-### NVIDIA GPU (CUDA)
+### NVIDIA GPU（CUDA）
 
-To use your NVIDIA GPU inside the container, install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) and add GPU access to your compose file:
+若要在容器内使用你的 NVIDIA GPU，请安装 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)，并在 compose 文件中加上 GPU 访问配置：
 
 ```yaml
 services:
@@ -125,9 +125,9 @@ services:
               capabilities: [gpu]
 ```
 
-### AMD GPU (ROCm)
+### AMD GPU（ROCm）
 
-For AMD GPUs, use the ROCm runtime:
+对于 AMD GPU，请使用 ROCm 运行时：
 
 ```yaml
 services:
@@ -141,22 +141,22 @@ services:
       - video
 ```
 
-### CPU Only
+### 仅使用 CPU
 
-The default configuration runs on CPU. This works fine but generation will be slower. LuxTTS is the fastest engine on CPU (150x realtime).
+默认配置跑在 CPU 上。这完全没问题，只是生成会慢一些。LuxTTS 是 CPU 上最快的引擎（150 倍实时）。
 
-## Security
+## 安全
 
-The Docker image follows security best practices:
+Docker 镜像遵循安全最佳实践：
 
-- **Non-root user** -- the server runs as `listenar`, not `root`
-- **Localhost binding** -- only accessible from the host machine by default
-- **Health checks** -- automatic restart if the server hangs (`/health` endpoint polled every 30s)
-- **CORS restricted** -- only local origins allowed by default
+- **非 root 用户**——服务器以 `listenar` 身份运行，而不是 `root`
+- **仅绑定 localhost**——默认只能从宿主机访问
+- **健康检查**——服务器卡死时自动重启（每 30 秒轮询一次 `/health` 端点）
+- **限制 CORS**——默认只允许本地来源
 
-### Running Behind a Reverse Proxy
+### 在反向代理之后运行
 
-For production deployments, put 豆芽儿·聆章 behind nginx or Caddy with TLS and authentication:
+生产部署时，请把豆芽儿·聆章放在带 TLS 和认证的 nginx 或 Caddy 之后：
 
 ```nginx
 server {
@@ -177,30 +177,30 @@ server {
 }
 ```
 
-## Troubleshooting
+## 排查问题
 
-### Container starts but UI shows JSON
+### 容器启动了但界面显示 JSON
 
-If you see `{"message": "豆芽儿·聆章 API", ...}` instead of the web UI, the frontend build may have failed during the Docker build. Check the build logs:
+如果你看到的不是 Web 界面，而是 `{"message": "豆芽儿·聆章 API", ...}`，说明 Docker 构建时前端构建失败了。请查看构建日志：
 
 ```bash
 docker compose build --no-cache
 ```
 
-Look for errors in the "Build frontend" stage.
+在 "Build frontend" 阶段寻找报错。
 
-### Models downloading on every restart
+### 每次重启都在重新下载模型
 
-Make sure the `huggingface-cache` volume is configured. Without it, the model cache is lost when the container stops:
+确认 `huggingface-cache` 卷已配置。缺少它时，容器一停模型缓存就会丢失：
 
 ```yaml
 volumes:
   - huggingface-cache:/home/listenar/.cache/huggingface
 ```
 
-### Out of memory
+### 内存不足
 
-TTS models are large. If the container is killed by the OOM killer, increase the memory limit:
+TTS 模型体积很大。如果容器被 OOM killer 干掉，请提高内存上限：
 
 ```yaml
 deploy:
@@ -209,7 +209,7 @@ deploy:
       memory: 16G
 ```
 
-### Port already in use
+### 端口已被占用
 
 ```bash
 # Check what's using port 17493
@@ -220,21 +220,21 @@ ports:
   - "127.0.0.1:8080:17493"
 ```
 
-## Prebuilt Images (Coming Soon)
+## 预构建镜像（即将推出）
 
-We plan to publish prebuilt Docker images to GitHub Container Registry so you won't need to build locally:
+我们计划把预构建的 Docker 镜像发布到 GitHub Container Registry，这样你就不必在本地构建了：
 
 ```bash
 # Not available yet — coming in a future release
 docker run -p 17493:17493 ghcr.io/perfectckgmail/listenar:latest
 ```
 
-The CPU image will be ~3-4 GB (Python + PyTorch + TTS packages). A separate CUDA tag (~6-8 GB) will be available for NVIDIA GPU users. This is normal for ML containers.
+CPU 镜像大约 3-4 GB（Python + PyTorch + TTS 相关包）。另外会提供一个单独的 CUDA 标签（约 6-8 GB）供 NVIDIA GPU 用户使用。这对 ML 容器来说是正常体积。
 
-For now, use `docker compose up` to build from source as described above.
+现阶段请按上文所述用 `docker compose up` 从源码构建。
 
-## Connecting the Desktop App
+## 连接桌面应用
 
-You can also use the desktop app as a frontend for a Docker-hosted backend. In the desktop app, go to **Settings -> Server**, enable **Remote Mode**, and enter `http://<server-ip>:17493`.
+你也可以把桌面应用当作 Docker 托管后端的前端。在桌面应用中前往 **设置 → 服务器**（Settings → Server），开启 **远程模式**（Remote Mode），然后填入 `http://<server-ip>:17493`。
 
-See the [Remote Mode guide](/overview/remote-mode) for details.
+更多细节见[远程模式指南](/overview/remote-mode)。

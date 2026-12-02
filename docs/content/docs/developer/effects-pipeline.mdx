@@ -1,113 +1,113 @@
 ---
-title: "Effects Pipeline"
-description: "Audio post-processing effects and generation versioning"
+title: "效果处理链"
+description: "音频后处理效果与生成版本管理"
 ---
 
-The effects pipeline provides professional-grade DSP audio processing using Spotify's Pedalboard library. Each generation can have multiple versions with different effect chains applied.
+效果处理链基于 Spotify 的 Pedalboard 库提供专业级 DSP 音频处理。每次生成都可以有多个应用了不同效果链的版本。
 
-## Overview
+## 概览
 
-**Key concepts:**
+**核心概念：**
 
-- **Effects Chain** — JSON-serializable list of effect configurations applied sequentially
-- **Generation Version** — A processed variant of a generation with its own audio file and effects chain
-- **Effect Preset** — Saved effects chain configuration (built-in or user-created)
-- **Clean Version** — The original unprocessed generation audio
+- **效果链** — 可序列化为 JSON 的效果配置列表，按顺序依次应用
+- **生成版本** — 一次生成的处理变体，拥有自己的音频文件与效果链
+- **效果预设** — 保存下来的效果链配置（内置或用户创建）
+- **干净版本** — 未经处理的原始生成音频
 
-**Flow:**
+**流程：**
 
-1. TTS Generation creates clean audio
-2. Effects Chain processes the audio
-3. Processed Version is saved as a new generation version
+1. TTS 生成产出干净音频
+2. 效果链对音频进行处理
+3. 处理后的版本被保存为一个新的生成版本
 
-Each generation maintains a clean version (original) plus any number of processed versions with different effect chains applied.
+每次生成都维护一个干净版本（原始版本），外加任意数量的应用了不同效果链的处理版本。
 
-## Effect Types
+## 效果类型
 
-The following effect types are available, each with configurable parameters:
+以下是可用的效果类型，每种都带有可配置的参数：
 
-### Chorus / Flanger
+### Chorus / Flanger（合唱 / 镶边）
 
-Modulated delay effect. Short centre_delay_ms gives flanger; longer gives chorus.
+调制延迟效果。较短的 centre_delay_ms 产生镶边效果，较长则产生合唱效果。
 
-**Parameters:**
-- rate_hz: LFO speed in Hz (range: 0.01 to 20, default: 1.0)
-- depth: Modulation depth (range: 0.0 to 1.0, default: 0.5)
-- feedback: Feedback amount (range: 0.0 to 0.95, default: 0.0)
-- centre_delay_ms: Centre delay in milliseconds (range: 0.5 to 50, default: 7.0)
-- mix: Wet/dry mix (range: 0.0 to 1.0, default: 0.5)
+**参数：**
+- rate_hz: LFO 速度，单位 Hz（范围 0.01 到 20，默认 1.0）
+- depth: 调制深度（范围 0.0 到 1.0，默认 0.5）
+- feedback: 反馈量（范围 0.0 到 0.95，默认 0.0）
+- centre_delay_ms: 中心延迟，单位毫秒（范围 0.5 到 50，默认 7.0）
+- mix: 湿/干混合比（范围 0.0 到 1.0，默认 0.5）
 
-### Reverb
+### Reverb（混响）
 
-Room reverb effect.
+房间混响效果。
 
-**Parameters:**
-- room_size: Room size (range: 0.0 to 1.0, default: 0.5)
-- damping: High frequency damping (range: 0.0 to 1.0, default: 0.5)
-- wet_level: Wet level (range: 0.0 to 1.0, default: 0.33)
-- dry_level: Dry level (range: 0.0 to 1.0, default: 0.4)
-- width: Stereo width (range: 0.0 to 1.0, default: 1.0)
+**参数：**
+- room_size: 房间大小（范围 0.0 到 1.0，默认 0.5）
+- damping: 高频阻尼（范围 0.0 到 1.0，默认 0.5）
+- wet_level: 湿声电平（范围 0.0 到 1.0，默认 0.33）
+- dry_level: 干声电平（范围 0.0 到 1.0，默认 0.4）
+- width: 立体声宽度（范围 0.0 到 1.0，默认 1.0）
 
-### Delay
+### Delay（延迟）
 
-Echo / delay line.
+回声 / 延迟线。
 
-**Parameters:**
-- delay_seconds: Delay time in seconds (range: 0.01 to 2.0, default: 0.3)
-- feedback: Feedback amount (range: 0.0 to 0.95, default: 0.3)
-- mix: Wet/dry mix (range: 0.0 to 1.0, default: 0.3)
+**参数：**
+- delay_seconds: 延迟时间，单位秒（范围 0.01 到 2.0，默认 0.3）
+- feedback: 反馈量（范围 0.0 到 0.95，默认 0.3）
+- mix: 湿/干混合比（范围 0.0 到 1.0，默认 0.3）
 
-### Compressor
+### Compressor（压缩器）
 
-Dynamic range compression for consistent loudness.
+动态范围压缩，用于保持响度一致。
 
-**Parameters:**
-- threshold_db: Threshold in dB (range: -60 to 0, default: -20.0)
-- ratio: Compression ratio (range: 1.0 to 20.0, default: 4.0)
-- attack_ms: Attack time in ms (range: 0.1 to 100, default: 10.0)
-- release_ms: Release time in ms (range: 10 to 1000, default: 100.0)
+**参数：**
+- threshold_db: 阈值，单位 dB（范围 -60 到 0，默认 -20.0）
+- ratio: 压缩比（范围 1.0 到 20.0，默认 4.0）
+- attack_ms: 起音时间，单位毫秒（范围 0.1 到 100，默认 10.0）
+- release_ms: 释放时间，单位毫秒（范围 10 到 1000，默认 100.0）
 
-### Gain
+### Gain（增益）
 
-Volume adjustment in decibels.
+以分贝为单位的音量调整。
 
-**Parameters:**
-- gain_db: Gain in dB (range: -40 to 40, default: 0.0)
+**参数：**
+- gain_db: 增益，单位 dB（范围 -40 到 40，默认 0.0）
 
-### High-Pass Filter
+### High-Pass Filter（高通滤波器）
 
-Removes frequencies below the cutoff.
+移除低于截止频率的成分。
 
-**Parameters:**
-- cutoff_frequency_hz: Cutoff frequency in Hz (range: 20 to 8000, default: 80.0)
+**参数：**
+- cutoff_frequency_hz: 截止频率，单位 Hz（范围 20 到 8000，默认 80.0）
 
-### Low-Pass Filter
+### Low-Pass Filter（低通滤波器）
 
-Removes frequencies above the cutoff.
+移除高于截止频率的成分。
 
-**Parameters:**
-- cutoff_frequency_hz: Cutoff frequency in Hz (range: 200 to 20000, default: 8000.0)
+**参数：**
+- cutoff_frequency_hz: 截止频率，单位 Hz（范围 200 到 20000，默认 8000.0）
 
-### Pitch Shift
+### Pitch Shift（变调）
 
-Shift pitch up or down by semitones.
+按半音向上或向下改变音高。
 
-**Parameters:**
-- semitones: Semitones to shift (range: -12 to 12, default: 0.0)
+**参数：**
+- semitones: 变调半音数（范围 -12 到 12，默认 0.0）
 
-## Generation Versions
+## 生成版本
 
-Each generation starts with a clean version (no effects). Users can create processed versions by applying effect chains.
+每次生成都从一个干净版本（无效果）开始。用户可以通过应用效果链创建处理版本。
 
-**Version properties:**
-- id — Unique version identifier
-- label — User-defined name (e.g., "robotic", "with reverb")
-- audio_path — Path to the processed audio file
-- effects_chain — JSON array of effect configurations
-- source_version_id — Which version this was derived from
-- is_default — Whether this is the default audio for the generation
+**版本属性：**
+- id — 唯一版本标识
+- label — 用户自定义名称（例如 "robotic"、"with reverb"）
+- audio_path — 处理后音频文件的路径
+- effects_chain — 效果配置的 JSON 数组
+- source_version_id — 该版本派生自哪个版本
+- is_default — 是否为该次生成的默认音频
 
-**File storage:**
+**文件存储：**
 
 <Files>
   <Folder name="data/generations" defaultOpen>
@@ -116,87 +116,87 @@ Each generation starts with a clean version (no effects). Users can create proce
   </Folder>
 </Files>
 
-**Default version behavior:**
-- One version per generation is marked as default
-- The generation's audio_path always points to the default version's audio
-- Deleting the default version automatically promotes another version
+**默认版本行为：**
+- 每次生成有一个版本被标记为默认
+- 该次生成的 audio_path 始终指向默认版本的音频
+- 删除默认版本时会自动提升另一个版本
 
-## Effect Presets
+## 效果预设
 
-Presets are saved effects chains that can be reused across generations.
+预设是保存下来的效果链，可以在多次生成之间复用。
 
-**Built-in presets:**
+**内置预设：**
 
-- **Robotic**: Metallic robotic voice using chorus (flanger-style)
-- **Radio**: Thin AM-radio voice with band-pass filtering and light compression
-- **Echo Chamber**: Spacious reverb with trailing echo
-- **Deep Voice**: Lower pitch with added warmth using pitch shift and compression
+- **Robotic**：使用 chorus（镶边风格）得到的金属机械音
+- **Radio**：带通滤波加轻度压缩，得到单薄的 AM 电台音
+- **Echo Chamber**：带有拖尾回声的宽阔混响
+- **Deep Voice**：通过变调与压缩降低音高并增加厚度
 
-**User presets:**
-- Created via the effects UI
-- Stored in the database (SQLite)
-- Cannot modify/delete built-in presets
-- Used to quickly apply favorite effect combinations
+**用户预设：**
+- 通过效果界面创建
+- 存储在数据库（SQLite）中
+- 不能修改或删除内置预设
+- 用于快速套用常用的效果组合
 
-## API Endpoints
+## API 端点
 
-### Effects Management
+### 效果管理
 
-| Endpoint | Method | Description |
+| 端点 | 方法 | 说明 |
 |----------|--------|-------------|
-| /effects/available | GET | List all effect types with parameter definitions |
-| /effects/presets | GET | List all presets (built-in + user) |
-| /effects/presets | POST | Create a new user preset |
-| /effects/presets/:id | GET | Get a specific preset |
-| /effects/presets/:id | PUT | Update a user preset |
-| /effects/presets/:id | DELETE | Delete a user preset |
-| /effects/preview/:generation_id | POST | Preview effects on a generation (returns audio stream) |
+| /effects/available | GET | 列出所有效果类型及其参数定义 |
+| /effects/presets | GET | 列出所有预设（内置 + 用户） |
+| /effects/presets | POST | 创建新的用户预设 |
+| /effects/presets/:id | GET | 获取指定预设 |
+| /effects/presets/:id | PUT | 更新用户预设 |
+| /effects/presets/:id | DELETE | 删除用户预设 |
+| /effects/preview/:generation_id | POST | 预览某次生成的效果（返回音频流） |
 
-### Generation Versions
+### 生成版本
 
-| Endpoint | Method | Description |
+| 端点 | 方法 | 说明 |
 |----------|--------|-------------|
-| /generations/:id/versions | GET | List all versions for a generation |
-| /generations/:id/versions/apply-effects | POST | Apply effects chain, create new version |
-| /generations/:id/versions/:version_id/set-default | PUT | Set a version as default |
-| /generations/:id/versions/:version_id | DELETE | Delete a version |
+| /generations/:id/versions | GET | 列出某次生成的所有版本 |
+| /generations/:id/versions/apply-effects | POST | 应用效果链，创建新版本 |
+| /generations/:id/versions/:version_id/set-default | PUT | 将某个版本设为默认 |
+| /generations/:id/versions/:version_id | DELETE | 删除某个版本 |
 
-### Request Body: Apply Effects
+### 请求体：应用效果
 
-Request body for applying effects:
+应用效果时的请求体：
 
-- effects_chain: Array of effect objects
-- label: Version label (e.g., "with reverb")
-- set_as_default: Whether to set as default
-- source_version_id: Source version ID (optional)
+- effects_chain: 效果对象数组
+- label: 版本标签（例如 "with reverb"）
+- set_as_default: 是否设为默认
+- source_version_id: 源版本 ID（可选）
 
-## Implementation
+## 实现
 
-### Backend Architecture
+### 后端架构
 
-**Files:**
+**文件：**
 
-| File | Purpose |
+| 文件 | 用途 |
 |------|---------|
-| backend/utils/effects.py | Effect registry, validation, and audio processing |
-| backend/services/versions.py | Generation version CRUD operations |
-| backend/services/effects.py | Effect preset CRUD operations |
-| backend/routes/effects.py | API endpoints for effects and versions |
+| backend/utils/effects.py | 效果注册表、校验与音频处理 |
+| backend/services/versions.py | 生成版本的 CRUD 操作 |
+| backend/services/effects.py | 效果预设的 CRUD 操作 |
+| backend/routes/effects.py | 效果与版本的 API 端点 |
 
-**Effect Registry:**
+**效果注册表：**
 
-The EFFECT_REGISTRY dict in utils/effects.py defines all available effects with their parameters, defaults, and ranges.
+utils/effects.py 中的 EFFECT_REGISTRY 字典定义了所有可用效果及其参数、默认值和取值范围。
 
-**Validation:**
+**校验：**
 
-Effects chains are validated before application:
-- Each effect type must exist in the registry
-- Parameters must be numbers within min/max bounds
-- Unknown parameters are rejected
+效果链在应用之前会被校验：
+- 每个效果类型都必须存在于注册表中
+- 参数必须是处于 min/max 范围内的数值
+- 未知参数会被拒绝
 
-**Audio Processing:**
+**音频处理：**
 
-Uses Spotify's Pedalboard library:
+使用 Spotify 的 Pedalboard 库：
 
 ```python
 from pedalboard import Pedalboard
@@ -208,50 +208,50 @@ board = build_pedalboard(effects_chain)
 processed = await asyncio.to_thread(lambda: board(audio, sample_rate))
 ```
 
-### Frontend Integration
+### 前端集成
 
-**Key components:**
+**关键组件：**
 
-| Component | Location |
+| 组件 | 位置 |
 |-----------|----------|
-| Effects chain editor | app/src/components/Effects/ |
-| Version selector | Generation detail view |
-| Preset manager | Effects panel |
-| Live preview | Preview button (streams processed audio) |
+| 效果链编辑器 | app/src/components/Effects/ |
+| 版本选择器 | 生成详情视图 |
+| 预设管理器 | 效果面板 |
+| 实时预览 | 预览按钮（以流式方式返回处理后的音频） |
 
-**State management:**
-- Effects chains are stored as JSON arrays
-- Live preview fetches processed audio without saving
-- Applied effects create new versions via POST endpoint
+**状态管理：**
+- 效果链以 JSON 数组形式存储
+- 实时预览只获取处理后的音频，不做保存
+- 应用效果时通过 POST 端点创建新版本
 
-## Adding New Effects
+## 新增效果
 
-To add a new effect type:
+要新增一种效果类型：
 
-1. **Add to registry** (backend/utils/effects.py):
-   - Add entry to EFFECT_REGISTRY with cls, label, description, and params
-   - Import the effect class from Pedalboard
+1. **加入注册表**（backend/utils/effects.py）：
+   - 在 EFFECT_REGISTRY 中添加包含 cls、label、description 和 params 的条目
+   - 从 Pedalboard 导入该效果类
 
-2. **Update frontend types** if needed
+2. **按需更新前端类型**
 
-The new effect automatically appears in /effects/available and the chain editor UI.
+新效果会自动出现在 /effects/available 以及链编辑器界面中。
 
-## Best Practices
+## 最佳实践
 
-**Effect ordering matters.** Process effects in this order for best results:
-1. Pitch shift (if needed)
-2. High/low-pass filters
-3. Chorus/flanger (time-based)
-4. Reverb/delay (spatial)
-5. Compressor
-6. Gain (final level adjustment)
+**效果顺序很重要。** 按以下顺序处理效果可获得最佳效果：
+1. 变调（如有需要）
+2. 高通/低通滤波
+3. Chorus/Flanger（基于时间的效果）
+4. Reverb/Delay（空间感效果）
+5. 压缩器
+6. 增益（最终电平调整）
 
-**CPU usage:**
-- Effects are applied in real-time during generation
-- Pitch shift and reverb are the most CPU-intensive
-- Consider previewing complex chains before applying
+**CPU 占用：**
+- 效果在生成过程中实时应用
+- 变调和混响最消耗 CPU
+- 建议在应用前先预览复杂的效果链
 
-**Storage:**
-- Each version creates a new audio file
-- Clean version always exists (can be reverted to)
-- Processed versions can be deleted to save space
+**存储：**
+- 每个版本都会创建一个新的音频文件
+- 干净版本始终存在（可回退到它）
+- 处理版本可以删除以节省空间
