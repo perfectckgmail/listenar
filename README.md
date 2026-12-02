@@ -5,312 +5,309 @@
 <h1 align="center">豆芽儿·聆章</h1>
 
 <p align="center">
-  <strong>The open-source AI voice studio.</strong><br/>
-  Clone any voice. Generate speech. Dictate into any app. Talk to agents in voices you own.<br/>
-  The full voice I/O stack, running locally on your machine.
+  <strong>开箱即用的本地 AI 声音工作室。</strong><br/>
+  克隆任何声音，生成语音，往任何应用里说话，让智能体用属于你的声音开口。<br/>
+  完整的「声音输入／输出」链路，全部跑在你自己的机器上。
 </p>
 
 <p align="center">
   <a href="https://github.com/perfectckgmail/listenar/releases">
-    <img src="https://img.shields.io/github/downloads/perfectckgmail/listenar/total?style=flat&color=blue" alt="Downloads" />
+    <img src="https://img.shields.io/github/downloads/perfectckgmail/listenar/total?style=flat&color=blue" alt="下载量" />
   </a>
   <a href="https://github.com/perfectckgmail/listenar/releases/latest">
-    <img src="https://img.shields.io/github/v/release/perfectckgmail/listenar?style=flat" alt="Release" />
+    <img src="https://img.shields.io/github/v/release/perfectckgmail/listenar?style=flat" alt="版本" />
   </a>
   <a href="https://github.com/perfectckgmail/listenar/stargazers">
-    <img src="https://img.shields.io/github/stars/perfectckgmail/listenar?style=flat" alt="Stars" />
+    <img src="https://img.shields.io/github/stars/perfectckgmail/listenar?style=flat" alt="Star 数" />
   </a>
   <a href="https://github.com/perfectckgmail/listenar/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/perfectckgmail/listenar?style=flat" alt="License" />
+    <img src="https://img.shields.io/github/license/perfectckgmail/listenar?style=flat" alt="许可证" />
   </a>
   <a href="https://deepwiki.com/perfectckgmail/listenar">
-    <img src="https://img.shields.io/static/v1?label=Ask&message=DeepWiki&color=5B6EF7" alt="Ask DeepWiki" />
+    <img src="https://img.shields.io/static/v1?label=Ask&message=DeepWiki&color=5B6EF7" alt="询问 DeepWiki" />
   </a>
 </p>
 
 <p align="center">
   <a href="https://github.com/perfectckgmail/listenar">GitHub</a> •
-  <a href="https://github.com/perfectckgmail/listenar/tree/main/docs">Docs</a> •
-  <a href="#download">Download</a> •
-  <a href="#features">Features</a> •
+  <a href="https://github.com/perfectckgmail/listenar/tree/main/docs">文档</a> •
+  <a href="#下载">下载</a> •
+  <a href="#功能">功能</a> •
   <a href="#api">API</a> •
-  <a href="docs/content/docs/overview/troubleshooting.mdx">Troubleshooting</a>
+  <a href="docs/content/docs/overview/troubleshooting.mdx">排错</a>
 </p>
 
 <br/>
 
 <p align="center">
   <a href="https://github.com/perfectckgmail/listenar">
-    <img src=".github/assets/app-screenshot-1.webp" alt="豆芽儿·聆章 App Screenshot" width="800" />
+    <img src=".github/assets/app-screenshot-1.webp" alt="豆芽儿·聆章 界面截图" width="800" />
   </a>
 </p>
 
 <br/>
 
 <p align="center">
-  <img src=".github/assets/app-screenshot-2.webp" alt="豆芽儿·聆章 Screenshot 2" width="800" />
+  <img src=".github/assets/app-screenshot-2.webp" alt="豆芽儿·聆章 声音管理" width="800" />
 </p>
 
 <p align="center">
-  <img src=".github/assets/app-screenshot-3.webp" alt="豆芽儿·聆章 Screenshot 3" width="800" />
+  <img src=".github/assets/app-screenshot-3.webp" alt="豆芽儿·聆章 模型管理" width="800" />
 </p>
 
 <br/>
 
 ---
 
-## What is 豆芽儿·聆章?
+## 这是什么
 
-豆芽儿·聆章 is a **local-first AI voice studio** — a free and open-source alternative to **ElevenLabs** and **WisprFlow** in one app. Clone voices from a few seconds of audio, generate speech in 23 languages across 8 TTS engines, dictate into any text field with a global hotkey, and give any MCP-aware AI agent a voice of your choosing.
+豆芽儿·聆章是一个**本地优先的 AI 声音工作室**——一个应用里同时给出 **ElevenLabs**（声音输出）和 **WisprFlow**（声音输入）两个免费开源的替代品。用几秒音频就能克隆声音，用 8 个 TTS 引擎生成 23 种语言的语音，用全局热键往任何输入框里说话，还能让任何懂 MCP 的 AI 智能体用你指定的声音开口。
 
-The two cloud incumbents sit on opposite halves of the voice I/O loop — ElevenLabs on output, WisprFlow on input. 豆芽儿·聆章 does both, bridges them with a bundled local LLM for refinement and per-profile personas, and runs the whole thing on your machine.
+那两家云服务各占声音链路的一半：ElevenLabs 管输出，WisprFlow 管输入。豆芽儿·聆章两头都做，中间用随附的本地大模型做润色和「性格设定」，而且整条链路都跑在你自己的机器上。
 
-- **Complete privacy** — models, voice data, and captures never leave your machine
-- **8 TTS engines** — Qwen3-TTS, Qwen CustomVoice, Qwen VoiceDesign, LuxTTS, Chatterbox Multilingual, Chatterbox Turbo, HumeAI TADA, and Kokoro
-- **Voice cloning and preset voices** — zero-shot cloning from a reference sample, or 50+ curated preset voices via Kokoro and Qwen CustomVoice
-- **23 languages** — from English to Arabic, Japanese, Hindi, Swahili, and more
-- **Post-processing effects** — pitch shift, reverb, delay, chorus, compression, and filters
-- **Expressive speech** — paralinguistic tags like `[laugh]`, `[sigh]`, `[gasp]` via Chatterbox Turbo; natural-language delivery control via Qwen CustomVoice; voices described in plain language via Qwen VoiceDesign
-- **Unlimited length** — auto-chunking with crossfade for scripts, articles, and chapters
-- **Stories editor** — multi-track timeline for conversations, podcasts, and narratives
-- **Voice input** — global dictation hotkey with push-to-talk and toggle modes, accessibility-verified auto-paste on macOS, in-app mic on every text field, Whisper-based STT
-- **Agent voice output** — one tool call (`listenar_speak`) and any MCP-aware agent (Claude Code, Cursor, Cline) speaks to you in a voice you've cloned
-- **Voice personalities** — attach a free-form persona to any voice profile, then Compose, Rewrite, or Respond via a bundled local LLM — agents can invoke the same modes over MCP
-- **API-first** — REST API plus a built-in MCP server for integrating voice I/O into your own apps and agents
-- **Native performance** — built with Tauri (Rust), not Electron
-- **Runs everywhere** — macOS (MLX/Metal), Windows (CUDA), Linux, AMD ROCm, Intel Arc, Docker
-
----
-
-## Download
-
-| Platform              | Download                                               |
-| --------------------- | ------------------------------------------------------ |
-| macOS (Apple Silicon) | [Download DMG](https://github.com/perfectckgmail/listenar/releases/latest/download/listenar_aarch64.dmg) |
-| Windows               | [Download setup.exe](https://github.com/perfectckgmail/listenar/releases/latest/download/Listenar-Windows-x64-setup.exe) |
-| Docker                | `docker compose up`                                    |
-
-> **[View all binaries →](https://github.com/perfectckgmail/listenar/releases/latest)**
-
-> **Linux** — Pre-built binaries are not yet available. See the [Installation guide](docs/content/docs/overview/installation.mdx) for build-from-source instructions.
-
-> **macOS** — The DMG is built and tested locally, but it is not signed with an Apple Developer certificate, so Gatekeeper says it cannot verify the developer. Open it anyway: right-click the downloaded DMG, choose **打开**, then **打开** again. Or from a terminal: `xattr -dr com.apple.quarantine /Volumes/豆芽儿·聆章/豆芽儿·聆章.app`. Only Apple Silicon (M1 and newer) is covered.
-
-> **Windows** — The installer checks the machine it runs on and installs what is missing (WebView2, the Visual C++ runtime); no Python, no build tools and no manual setup are needed. Models are downloaded on first use, so the installer stays small. See [docs/WINDOWS.md](docs/WINDOWS.md) for what is inside the package and how to build it yourself.
-
-> **Having trouble?** See the [Troubleshooting Guide](docs/content/docs/overview/troubleshooting.mdx) for common install, generation, model-download, and GPU issues.
+- **隐私完整**——模型、声音数据、录音都不会离开你的机器
+- **8 个 TTS 引擎**——Qwen3-TTS、Qwen CustomVoice、Qwen VoiceDesign、LuxTTS、Chatterbox Multilingual、Chatterbox Turbo、HumeAI TADA、Kokoro
+- **声音克隆与预设音色**——用一段参考音频零样本克隆，或从 Kokoro 与 Qwen CustomVoice 里挑 50 多个精选预设音色
+- **23 种语言**——从英语到阿拉伯语、日语、印地语、斯瓦希里语等等
+- **后处理效果**——变调、混响、延迟、合唱、压缩与各种滤波器
+- **富有表现力的朗读**——Chatterbox Turbo 支持 `[laugh]`、`[sigh]`、`[gasp]` 这类副语言标记；Qwen CustomVoice 支持用自然语言控制语气；Qwen VoiceDesign 能用文字描述直接造声
+- **长度不限**——长稿、文章、章节都会自动分段并交叉淡化
+- **故事编辑器**——多轨时间线，适合对话、播客和叙事
+- **语音输入**——全局听写热键，支持按住说话和切换模式；macOS 上经过无障碍验证的自动粘贴；每个输入框都有麦克风按钮；基于 Whisper 的语音转文字
+- **智能体语音输出**——一次工具调用（`listenar_speak`），任何懂 MCP 的智能体（Claude Code、Cursor、Cline）都能用你克隆过的声音对你说话
+- **声音性格**——给任意音色挂一段自由描述的「性格」设定，然后用随附的本地大模型进行续写、改写或应答——智能体通过 MCP 也能用同一套模式
+- **API 优先**——REST API 加内置 MCP 服务器，方便接进你自己的应用和智能体
+- **原生性能**——用 Tauri（Rust）构建，不是 Electron
+- **到处都能跑**——macOS（MLX/Metal）、Windows（CUDA）、Linux、AMD ROCm、Intel Arc、Docker
 
 ---
 
-## Features
+## 下载
 
-### Multi-Engine Voice Cloning
+| 平台                  | 下载                                                        |
+| --------------------- | ----------------------------------------------------------- |
+| macOS（Apple 芯片）   | [下载 DMG](https://github.com/perfectckgmail/listenar/releases/latest/download/listenar_aarch64.dmg) |
+| Windows               | [下载 setup.exe](https://github.com/perfectckgmail/listenar/releases/latest/download/Listenar-Windows-x64-setup.exe) |
+| Docker                | `docker compose up`                                        |
 
-Eight TTS engines with different strengths, switchable per-generation:
+> **[查看全部二进制文件 →](https://github.com/perfectckgmail/listenar/releases/latest)**
 
-| Engine                      | Languages | Strengths                                                                                                                                |
-| --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Qwen3-TTS** (0.6B / 1.7B) | 10        | High-quality multilingual cloning, delivery instructions ("speak slowly", "whisper")                                                     |
-| **Qwen CustomVoice**        | 10        | 9 curated preset voices with natural-language delivery control — no reference audio required                                             |
-| **Qwen VoiceDesign**        | 10        | Builds a voice from a written description — no reference audio or preset needed                                                         |
-| **LuxTTS**                  | English   | Lightweight (~1GB VRAM), 48kHz output, 150x realtime on CPU                                                                              |
-| **Chatterbox Multilingual** | 23        | Broadest language coverage — Arabic, Danish, Finnish, Greek, Hebrew, Hindi, Malay, Norwegian, Polish, Swahili, Swedish, Turkish and more |
-| **Chatterbox Turbo**        | English   | Fast 350M model with paralinguistic emotion/sound tags                                                                                   |
-| **TADA** (1B / 3B)          | 10        | HumeAI speech-language model — 700s+ coherent audio, text-acoustic dual alignment                                                        |
-| **Kokoro**                  | 8         | 50 curated preset voices, tiny 82M model, fast CPU inference                                                                             |
+> **Linux** — 目前还没有预编译的二进制文件。自行编译的步骤见[安装指南](docs/content/docs/overview/installation.mdx)。
 
-### Emotions & Paralinguistic Tags
+> **macOS** — 这个 DMG 是在本地构建并测试的，没有用 Apple 开发者证书签名，所以 Gatekeeper 会提示「无法验证开发者」。照样可以打开：右键点下载下来的 DMG，选**打开**，再点一次**打开**。或者在终端里执行：`xattr -dr com.apple.quarantine /Volumes/豆芽儿·聆章/豆芽儿·聆章.app`。目前只覆盖 Apple 芯片（M1 及更新机型）。
 
-Only **Chatterbox Turbo** interprets paralinguistic tags like `[laugh]` and
-`[sigh]`. Qwen3-TTS, LuxTTS, Chatterbox Multilingual, and HumeAI TADA read them
-literally as text.
+> **Windows** — 安装程序会检查机器上缺什么并自动补齐（WebView2、Visual C++ 运行库）；不需要装 Python、不需要装编译工具，也不需要做任何手工配置。模型在第一次使用时才下载，所以安装包本身很小。包里有什么、怎么自己构建，见 [docs/WINDOWS.md](docs/WINDOWS.md)。
 
-With **Chatterbox Turbo** selected, type `/` in the text input to open the tag
-inserter and add expressive tags inline with speech:
+> **遇到问题？** 安装、生成、模型下载和显卡方面的常见问题，见[排错指南](docs/content/docs/overview/troubleshooting.mdx)。
 
-Sounds: `[laugh]` `[chuckle]` `[gasp]` `[cough]` `[sigh]` `[groan]` `[sniff]` `[shush]` `[clear throat]`
+---
 
-Delivery: `[angry]` `[crying]` `[dramatic]` `[fear]` `[happy]` `[narration]` `[sarcastic]` `[surprised]` `[whispering]` `[advertisement]`
+## 功能
 
-### Post-Processing Effects
+### 多引擎声音克隆
 
-8 audio effects powered by Spotify's `pedalboard` library. Apply after generation, preview in real time, build reusable presets.
+八个各有长处的 TTS 引擎，每次生成都能切换：
 
-| Effect           | Description                                   |
-| ---------------- | --------------------------------------------- |
-| Pitch Shift      | Up or down by up to 12 semitones              |
-| Reverb           | Configurable room size, damping, wet/dry mix  |
-| Delay            | Echo with adjustable time, feedback, and mix  |
-| Chorus / Flanger | Modulated delay for metallic or lush textures |
-| Compressor       | Dynamic range compression                     |
-| Gain             | Volume adjustment (-40 to +40 dB)             |
-| High-Pass Filter | Remove low frequencies                        |
-| Low-Pass Filter  | Remove high frequencies                       |
+| 引擎                        | 语言数 | 长处                                                                                                                           |
+| --------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Qwen3-TTS**（0.6B / 1.7B） | 10     | 高质量多语种克隆，支持朗读指示（「慢一点」「压低声音」）                                                                       |
+| **Qwen CustomVoice**        | 10     | 9 个精选预设音色，支持用自然语言控制语气——不需要参考音频                                                                      |
+| **Qwen VoiceDesign**        | 10     | 按文字描述造出声音——不需要参考音频，也不需要预设                                                                              |
+| **LuxTTS**                  | 英语   | 轻量（约 1GB 显存），48kHz 输出，CPU 上 150 倍实时                                                                            |
+| **Chatterbox Multilingual** | 23     | 语言覆盖最广——阿拉伯语、丹麦语、芬兰语、希腊语、希伯来语、印地语、马来语、挪威语、波兰语、斯瓦希里语、瑞典语、土耳其语等              |
+| **Chatterbox Turbo**        | 英语   | 350M 快速模型，支持带情绪与拟声标记                                                                                            |
+| **TADA**（1B / 3B）          | 10     | HumeAI 语音语言模型——700 秒以上的连贯音频，文本与声学双重对齐                                                                  |
+| **Kokoro**                  | 8      | 50 个精选预设音色，模型只有 82M，CPU 上推理很快                                                                               |
 
-Ships with 4 built-in presets (Robotic, Radio, Echo Chamber, Deep Voice) and supports custom presets. Effects can be assigned per-profile as defaults.
+### 情绪与副语言标记
 
-### Unlimited Generation Length
+只有 **Chatterbox Turbo** 会理解 `[laugh]`、`[sigh]` 这类副语言标记。Qwen3-TTS、LuxTTS、Chatterbox Multilingual 和 HumeAI TADA 会把它们当成普通文字念出来。
 
-Text is automatically split at sentence boundaries and each chunk is generated independently, then crossfaded together. Works with all engines.
+选中 **Chatterbox Turbo** 后，在输入框里敲 `/` 打开标记插入器，边写边插：
 
-- Configurable auto-chunking limit (100–5,000 chars)
-- Crossfade slider (0–200ms) for smooth transitions
-- Max text length: 50,000 characters
-- Smart splitting respects abbreviations, CJK punctuation, and `[tags]`
+声音：`[laugh]` `[chuckle]` `[gasp]` `[cough]` `[sigh]` `[groan]` `[sniff]` `[shush]` `[clear throat]`
 
-### Generation Versions
+语气：`[angry]` `[crying]` `[dramatic]` `[fear]` `[happy]` `[narration]` `[sarcastic]` `[surprised]` `[whispering]` `[advertisement]`
 
-Every generation supports multiple versions with provenance tracking:
+### 后处理效果
 
-- **Original** — clean TTS output, always preserved
-- **Effects versions** — apply different effects chains from any source version
-- **Takes** — regenerate with a new seed for variation
-- **Source tracking** — each version records its lineage
-- **Favorites** — star generations for quick access
+8 种音频效果，基于 Spotify 的 `pedalboard` 库。生成之后可以套用，能实时试听，也能存成可复用的预设。
 
-### Async Generation Queue
+| 效果             | 说明                       |
+| ---------------- | -------------------------- |
+| 变调 Pitch Shift | 上下最多 12 个半音          |
+| 混响 Reverb     | 房间大小、阻尼、干湿比可调   |
+| 延迟 Delay      | 回声，延时、反馈与混合可调  |
+| 合唱 / 镶边     | 调制延迟，做出金属或柔和质感 |
+| 压缩 Compressor | 动态范围压缩                |
+| 增益 Gain       | 音量调整（-40 到 +40 dB）   |
+| 高通滤波器      | 去掉低频                    |
+| 低通滤波器      | 去掉高频                    |
 
-Generation is non-blocking. Submit and immediately start typing the next one.
+内置 4 个预设（机器人、收音机、空洞混响、低沉嗓音），也支持自定义预设。效果可以按音色分别指定为默认。
 
-- Serial execution queue prevents GPU contention
-- Real-time SSE status streaming
-- Failed generations can be retried
-- Stale generations from crashes auto-recover on startup
+### 长度不限
 
-### Voice Profile Management
+长文本会按句子自动切分，每段独立生成，再交叉淡化拼回去。所有引擎都支持。
 
-- Create profiles from audio files or record directly in-app
-- Import/export profiles to share or back up
-- Multi-sample support for higher quality cloning
-- Per-profile default effects chains
-- Organize with descriptions and language tags
+- 自动分段长度可调（100–5,000 字）
+- 交叉淡化滑块（0–200 毫秒），过渡更自然
+- 单次最长 50,000 字
+- 智能切分会避开缩写、中日韩标点和 `[标记]`
 
-### Stories Editor
+### 生成版本
 
-Multi-voice timeline editor for conversations, podcasts, and narratives.
+每次生成都支持多个版本，并记录来源关系：
 
-- Multi-track composition with drag-and-drop
-- Inline audio trimming and splitting
-- Auto-playback with synchronized playhead
-- Version pinning per track clip
+- **原始版**——干净的 TTS 输出，始终保留
+- **效果版本**——在任意来源版本上套不同的效果链
+- **重录**——换一个随机种子重新生成，得到不同版本
+- **来源追踪**——每个版本都记着自己的来路
+- **收藏**——给生成加星标，方便快速找到
 
-### Global Dictation & Voice Input
+### 异步生成队列
 
-The other half of the voice I/O loop. Hold a hotkey anywhere on your system, speak, release — on macOS the transcript pastes straight into the focused text field. Or hit the mic on any 豆芽儿·聆章 text input and dictate directly into the app.
+生成不会卡住界面。提交完立刻就能接着写下一条。
 
-- **Configurable chord bindings** — hold-to-speak and tap-to-toggle chords, each rebindable in the in-app chord picker. Holding push-to-talk and tapping `Space` mid-hold upgrades into a toggle session without a gap in audio
-- **Target-aware paste (macOS)** — accessibility-verified injection into the focused text field, with atomic clipboard save/restore so your clipboard isn't clobbered
-- **First-run permissions UX** — in-app gates walk you through the macOS Accessibility and Input Monitoring grants with deep-links to System Settings
-- **In-app mic button** on every 豆芽儿·聆章 text field — generation form, profile descriptions, story titles, anywhere you'd type
-- **LLM refinement** — optional cleanup of ums, stutters, and false starts before paste
-- **On-screen pill** — floating overlay surfacing `recording`, `transcribing`, `refining`, and `speaking` states. Same pill agents use when they speak to you, so there's one mental model for both directions of the loop
+- 串行执行队列，避免显卡抢资源
+- SSE 实时状态流
+- 失败的生成可以重试
+- 崩溃留下的半截任务会在启动时自动恢复
 
-### Speech-to-Text
+### 音色管理
 
-豆芽儿·聆章 runs OpenAI Whisper for transcription — the same model that backs dictation, the Captures tab, and the `/transcribe` API. Running on MLX (Apple Silicon) or PyTorch (CUDA / ROCm / DirectML / CPU) depending on your platform.
+- 用音频文件创建音色，或直接在应用里录
+- 导入／导出音色，方便分享和备份
+- 一个音色可以放多段样本，克隆质量更高
+- 每个音色可以设默认效果链
+- 用描述和语言标签整理音色
 
-| Size                          | Notes                                              |
-| ----------------------------- | -------------------------------------------------- |
-| Base / Small / Medium / Large | Standard Whisper quality ladder                    |
-| Turbo                         | ~8x faster than Whisper Large, minimal quality loss |
+### 故事编辑器
 
-More engines (Parakeet v3, Qwen3-ASR) are planned — see [Roadmap](#roadmap).
+多音轨时间线编辑器，适合对话、播客和叙事。
 
-### Captures
+- 拖拽式的多轨编排
+- 就地裁剪和切分音频
+- 自动播放，播放头同步
+- 每个轨道片段可以锁定版本
 
-Every dictation, in-app recording, and uploaded audio file lands in the Captures tab — original audio paired with transcript, always preserved.
+### 全局听写与语音输入
 
-- **Replay, re-transcribe, refine** — rerun STT with any Whisper size, or re-run the raw transcript through the local LLM with different flags (filler cleanup, self-correction removal, technical-term preservation)
-- **Edit inline** — tweak the transcript and save on blur
-- **Play as voice profile** — turn any capture into speech with a cloned voice, one click
-- **Promote to voice sample** — use a capture's audio + transcript as a reference sample on any voice profile
-- **Local capture storage** — original audio and transcript stay in your 豆芽儿·聆章 data directory, with a folder shortcut in Settings
+声音链路的另一半。在系统任何位置按住热键、说话、松手——在 macOS 上，转写结果会直接粘贴进当前获得焦点的输入框。或者点任意豆芽儿·聆章输入框边上的麦克风，直接对着应用说话。
 
-### Agent Voice Output
+- **热键可自定义**——按住说话和点按切换两种组合键，都能在应用内的热键选择器里重新绑定。按住说话时中途点一下 `空格`，会无缝转成切换模式
+- **只贴到光标所在处（macOS）**——用无障碍接口把文字注入当前输入框，剪贴板先存后还原，不会把你的剪贴板弄乱
+- **首次运行的权限引导**——应用内的引导页一步步带你打开 macOS 的「辅助功能」和「输入监控」，并直接跳到系统设置
+- **每个输入框都有麦克风**——生成框、音色描述、故事标题，凡是能打字的地方都能说
+- **大模型润色**——可选地在粘贴前清掉「呃」「那个」和说错重说的部分
+- **屏幕上的悬浮条**——用悬浮条显示「录音中」「转写中」「润色中」「朗读中」。智能体说话时用的是同一条悬浮条，两个方向共用一套心智模型
 
-Every agent gets a voice. One tool call and any MCP-aware agent can speak to you in a voice you've cloned — task completions, questions, notifications. The same pill that surfaces during dictation surfaces during agent speech, so you always see what's coming out of your machine.
+### 语音转文字
+
+豆芽儿·聆章用 OpenAI Whisper 做转写——听写、「录音」页和 `/transcribe` API 用的都是它。按平台不同，跑在 MLX（Apple 芯片）或 PyTorch（CUDA / ROCm / DirectML / CPU）上。
+
+| 尺寸                            | 说明                          |
+| ------------------------------- | ----------------------------- |
+| Base / Small / Medium / Large  | Whisper 标准质量梯度           |
+| Turbo                           | 比 Whisper Large 快约 8 倍，质量损失很小 |
+
+还在规划更多引擎（Parakeet v3、Qwen3-ASR）——见[路线图](#路线图)。
+
+### 录音
+
+每一次听写、应用内录音和上传的音频都会进「录音」页——原始音频和转写文本成对保存，随时可查。
+
+- **重放、重新转写、润色**——可以用任意尺寸的 Whisper 重跑识别，或把原始转写交给本地大模型换个方式再处理（去口水词、去说错重说、保留技术名词）
+- **就地编辑**——改完转写，失焦即存
+- **当作音色来播**——一键把任意录音用克隆的声音念出来
+- **升级为音色样本**——把某段录音的音频和转写，用作任意音色的参考样本
+- **本地保存**——原始音频和转写留在你的豆芽儿·聆章数据目录里，设置页里有快捷入口
+
+### 智能体语音输出
+
+每个智能体都能有自己的声音。一次工具调用，任何懂 MCP 的智能体就能用你克隆过的声音对你说话——任务完成、提问、通知。听写时用的那条悬浮条，智能体说话时也会亮起，你始终看得见机器在说什么。
 
 ```ts
-// In any MCP-aware agent:
+// 在任何懂 MCP 的智能体里：
 await listenar_speak({
   text: "Deploy complete.",
   profile: "Morgan",
 });
 ```
 
-Also exposed as `POST /speak` for anything that doesn't speak MCP — ACP, A2A, shell scripts, custom harnesses.
+不懂 MCP 的东西也能用——同样的能力暴露为 `POST /speak`，ACP、A2A、shell 脚本、自定义工具链都能调。
 
-- **Bidirectional pill** — `recording`, `transcribing`, `refining`, and `speaking` are all states of the same OS-level overlay, so dictation and agent speech share one surface
-- **Per-agent voice binding** — in **Settings → MCP**, pin Claude Code to Morgan and Cursor to Scarlett so you can tell which agent is talking without looking. Each client's `last_seen_at` timestamp confirms the install actually took
-- **Always visible** — no silent background TTS; every agent-initiated speak surfaces the pill with the voice profile name for the full duration
-- **HTTP + stdio transports** — install as a URL in Claude Code / Cursor / Windsurf / VS Code MCP, or point stdio-only clients at the bundled `listenar-mcp` binary
+- **双向悬浮条**——「录音中」「转写中」「润色中」「朗读中」都是同一条系统级悬浮条的状态，听写和智能体说话共用一个界面
+- **按客户端绑定音色**——在**设置 → MCP** 里把 Claude Code 绑到 Morgan、Cursor 绑到 Scarlett，不用看就知道是哪个在说话。每个客户端还有 `last_seen_at` 时间戳，确认安装确实生效了
+- **始终可见**——不会在后台悄悄朗读；每次智能体发起的朗读都会显示悬浮条和音色名，全程可见
+- **HTTP + stdio 两种传输**——在 Claude Code / Cursor / Windsurf / VS Code 的 MCP 里填 URL 就能用；只支持 stdio 的客户端可以指向应用自带的 `listenar-mcp` 二进制
 
-### Voice Personalities
+### 声音性格
 
-Attach a free-form personality to any voice profile — who this voice is, how they speak, what they care about. Two actions appear on the generate box when a personality is set, powered by a bundled Qwen3 LLM running entirely locally.
+给任意音色挂一段自由描述的「性格」——这个声音是谁、怎么说话、在意什么。设好性格后，生成框上会多出两个动作，背后是随附的、完全本地运行的 Qwen3 大模型。
 
-- **Compose** — a shuffle button that drops a fresh in-character line into the textarea; edit and speak, or click again for a different take
-- **Speak in character** — a toggle that routes your input text through the personality LLM to be rewritten in their voice before TTS
+- **续写**——一个「换一句」按钮，往输入框里丢一句符合这个性格的新台词；改完直接念，或者再点一次换一个
+- **用性格说话**——一个开关，把你的输入先交给性格大模型改写成这个声音的口吻，再送去合成
 
-Agents can reach the same rewrite path over MCP by passing `personality: true` to `listenar_speak`, turning the tool into a text-in → personality-LLM → TTS pipeline. The same LLM backs dictation's refinement step — one LLM in the app, one model cache, one GPU-memory footprint.
+智能体通过 MCP 也能走同一条改写路径：给 `listenar_speak` 传 `personality: true`，工具就变成「文本 → 性格大模型 → TTS」的流水线。同一套大模型也负责听写时的润色——应用里只有一个大模型、一份模型缓存、一块显存占用。
 
-**Local LLM options:** Qwen3 0.6B / 1.7B / 4B, sharing the TTS runtime (MLX on Apple Silicon, PyTorch elsewhere).
+**本地大模型可选：** Qwen3 0.6B / 1.7B / 4B，和 TTS 共用同一套运行时（Apple 芯片用 MLX，其他平台用 PyTorch）。
 
-Use cases: agent dev loops (dictate a question, hear the answer in a cloned voice), interactive characters for games and narrative tools, speech assistance for people who can't speak in their original voice.
+适合的场景：智能体开发时的人机对练（把问题念出来，用克隆的声音听答案）、游戏和叙事工具里的互动角色、让无法用原声说话的人获得语音辅助。
 
-### Model Management
+### 模型管理
 
-- Per-model unload to free GPU memory without deleting downloads
-- Custom models directory via `LISTENAR_MODELS_DIR`
-- Model folder migration with progress tracking
-- Download cancel/clear UI
+- 按模型卸载，腾出显存但不删下载
+- 用 `LISTENAR_MODELS_DIR` 指定模型目录
+- 迁移模型目录，带进度显示
+- 下载可取消、可清除
 
-### GPU Support
+### 显卡支持
 
-| Platform                 | Backend        | Notes                                          |
-| ------------------------ | -------------- | ---------------------------------------------- |
-| macOS (Apple Silicon)    | MLX (Metal)    | 4-5x faster via Neural Engine                  |
-| Windows (NVIDIA)         | PyTorch (CUDA) | Auto-downloads CUDA binary from within the app |
-| Linux (NVIDIA)           | PyTorch (CUDA) | Use a local/remote Python backend with CUDA PyTorch |
-| Linux (AMD)              | PyTorch (ROCm) | Auto-configures HSA_OVERRIDE_GFX_VERSION       |
-| Windows (any GPU)        | DirectML       | Universal Windows GPU support                  |
-| Intel Arc                | IPEX/XPU       | Intel discrete GPU acceleration                |
-| Any                      | CPU            | Works everywhere, just slower                  |
+| 平台                  | 后端             | 说明                                 |
+| --------------------- | ---------------- | ------------------------------------ |
+| macOS（Apple 芯片）   | MLX（Metal）     | 靠神经网络引擎快 4–5 倍              |
+| Windows（NVIDIA）     | PyTorch（CUDA）  | 应用内自动下载 CUDA 运行时           |
+| Linux（NVIDIA）       | PyTorch（CUDA）  | 用带 CUDA PyTorch 的本地／远程后端     |
+| Linux（AMD）          | PyTorch（ROCm）  | 自动配置 HSA_OVERRIDE_GFX_VERSION     |
+| Windows（任意显卡）   | DirectML         | 通用的 Windows 显卡支持               |
+| Intel Arc             | IPEX/XPU         | Intel 独显加速                       |
+| 任意平台              | CPU              | 哪儿都能跑，只是慢一点                |
 
 ---
 
 ## API
 
-豆芽儿·聆章 exposes a REST API for integrating voice I/O into your own apps and agents.
+豆芽儿·聆章提供 REST API，方便把「声音输入／输出」接进你自己的应用和智能体。
 
 ```bash
-# Generate speech
+# 生成语音
 curl -X POST http://127.0.0.1:17493/generate \
   -H "Content-Type: application/json" \
   -d '{"text": "Hello world", "profile_id": "abc123", "language": "en"}'
 
-# Agent voice output — any app or script can speak in a cloned voice
+# 智能体语音输出——任何应用或脚本都能用克隆的声音说话
 curl -X POST http://127.0.0.1:17493/speak \
   -H "Content-Type: application/json" \
   -H "X-Listenar-Client-Id: my-script" \
   -d '{"text": "Deploy complete.", "profile": "Morgan"}'
 
-# Transcribe an audio file
+# 转写一个音频文件
 curl -X POST http://127.0.0.1:17493/transcribe \
   -F "audio=@recording.wav" \
   -F "model=whisper-turbo"
 
-# List voice profiles
+# 列出所有音色
 curl http://127.0.0.1:17493/profiles
 ```
 
-`POST /speak` accepts `profile` as a name (case-insensitive) or id, and resolves via the same precedence as the MCP tool: explicit arg → per-client binding → `capture_settings.default_playback_voice_id`.
+`POST /speak` 的 `profile` 可以填名字（不区分大小写）也可以填 id，解析顺序和 MCP 工具一致：显式参数 → 按客户端的绑定 → `capture_settings.default_playback_voice_id`。
 
-### MCP server
+### MCP 服务器
 
-豆芽儿·聆章 ships a built-in **Model Context Protocol** server so any MCP-aware agent (Claude Code, Cursor, Windsurf, Cline, VS Code MCP extensions) can speak, transcribe, and browse captures and profiles.
+豆芽儿·聆章内置了 **Model Context Protocol** 服务器，任何懂 MCP 的智能体（Claude Code、Cursor、Windsurf、Cline、VS Code 的 MCP 扩展）都能说话、转写、查看录音和音色。
 
-**Claude Code one-liner:**
+**Claude Code 一行接入：**
 
 ```
 claude mcp add listenar \
@@ -319,7 +316,7 @@ claude mcp add listenar \
   --header "X-Listenar-Client-Id: claude-code"
 ```
 
-**Any HTTP MCP client** (Cursor, Windsurf, VS Code, etc.):
+**任何 HTTP MCP 客户端**（Cursor、Windsurf、VS Code 等）：
 
 ```json
 {
@@ -332,7 +329,7 @@ claude mcp add listenar \
 }
 ```
 
-**Stdio fallback** for clients that don't speak HTTP MCP — point at the bundled `listenar-mcp` binary inside the app:
+**只支持 stdio 的客户端**——指向应用自带的 `listenar-mcp` 二进制：
 
 ```json
 {
@@ -345,128 +342,128 @@ claude mcp add listenar \
 }
 ```
 
-Four tools ship: `listenar_speak`, `listenar_transcribe`, `listenar_list_captures`, `listenar_list_profiles`. Per-client voice bindings are managed in **豆芽儿·聆章 → Settings → MCP**. See the [full MCP guide](docs/content/docs/overview/mcp-server.mdx) for tool signatures, resolution precedence, the speaking-pill contract, and security notes.
+随附四个工具：`listenar_speak`、`listenar_transcribe`、`listenar_list_captures`、`listenar_list_profiles`。按客户端绑定音色在**豆芽儿·聆章 → 设置 → MCP** 里管理。工具签名、解析优先级、朗读悬浮条的约定和安全注意事项，见[完整 MCP 指南](docs/content/docs/overview/mcp-server.mdx)。
 
 ```ts
-// In any MCP-aware agent:
+// 在任何懂 MCP 的智能体里：
 await listenar_speak({
   text: "Tests passing. Ready to merge.",
-  profile: "Morgan",      // optional — falls back to the per-client binding
-  personality: true,      // optional — rewrites text through the profile's personality LLM first
+  profile: "Morgan",      // 可选——不填就退回按客户端的绑定
+  personality: true,      // 可选——先用这个音色的性格大模型改写一遍
 });
 ```
 
-**Use cases:** agent dev loops (voice in, voice out), game dialogue, podcast production, accessibility tools, voice assistants, content automation.
+**适合的场景：**智能体开发时的人机对练（进去是声音，出来还是声音）、游戏对话、播客制作、无障碍工具、语音助手、内容自动化。
 
-Full API documentation available at `http://127.0.0.1:17493/docs`.
-
----
-
-## Tech Stack
-
-| Layer         | Technology                                                                      |
-| ------------- | ------------------------------------------------------------------------------- |
-| Desktop App   | Tauri (Rust)                                                                    |
-| Frontend      | React, TypeScript, Tailwind CSS                                                 |
-| State         | Zustand, React Query                                                            |
-| Backend       | FastAPI (Python)                                                                |
-| TTS Engines   | Qwen3-TTS, Qwen CustomVoice, Qwen VoiceDesign, LuxTTS, Chatterbox, Chatterbox Turbo, TADA, Kokoro |
-| STT           | Whisper / Whisper Turbo (PyTorch or MLX)                                        |
-| Local LLM     | Qwen3 (0.6B / 1.7B / 4B), shared runtime with TTS / STT                         |
-| MCP Server    | FastMCP mounted at `/mcp` (Streamable HTTP) + bundled stdio shim binary         |
-| Native Shim   | Rust (inside Tauri) for global hotkey, paste injection, focus introspection     |
-| Effects       | Pedalboard (Spotify)                                                            |
-| Inference     | MLX (Apple Silicon) / PyTorch (CUDA/ROCm/XPU/CPU)                               |
-| Database      | SQLite                                                                          |
-| Audio         | WaveSurfer.js, librosa                                                          |
+完整 API 文档在 `http://127.0.0.1:17493/docs`。
 
 ---
 
-## Roadmap
+## 技术栈
 
-| Feature                            | Description                                                              |
-| ---------------------------------- | ------------------------------------------------------------------------ |
-| **Windows / Linux auto-paste**     | Dictation paste parity — `SendInput` on Windows, `uinput` / AT-SPI on Linux |
-| **STT engine expansion**           | Parakeet v3 and Qwen3-ASR joining Whisper — 50+ languages, better non-English quality |
-| **Pipeline routing**               | Configurable source → transform → sink chains with webhook + MCP sinks and a preset editor |
-| **Streaming transcription**        | WebSocket `/transcribe/stream` for partial transcripts as you speak      |
-| **End-to-end speech LLMs**         | Moshi, GLM-4-Voice, Qwen2.5 Omni — real voice-to-voice, no text between  |
-| **Voice Design**                   | Create new voices from text descriptions                                 |
-| **Long-form capture**              | Dual-stream recorder (mic + system audio) with summary LLM transform     |
-| **Platform sinks**                 | Apple Notes, Obsidian, and other opt-in integrations                     |
-| **Plugin architecture**            | Extend with custom models, transforms, and sinks                         |
-| **Mobile companion**               | Control 豆芽儿·聆章 from your phone                                         |
-
-For the **full engineering status, open-issue triage, and prioritized work queue**, see [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) — a living document that tracks what's shipped, what's in-flight, candidate TTS engines under evaluation, and why we've accepted or backlogged specific integrations.
+| 层次           | 技术                                                                        |
+| -------------- | --------------------------------------------------------------------------- |
+| 桌面应用       | Tauri（Rust）                                                               |
+| 前端           | React、TypeScript、Tailwind CSS                                            |
+| 状态管理       | Zustand、React Query                                                       |
+| 后端           | FastAPI（Python）                                                           |
+| TTS 引擎       | Qwen3-TTS、Qwen CustomVoice、Qwen VoiceDesign、LuxTTS、Chatterbox、Chatterbox Turbo、TADA、Kokoro |
+| STT            | Whisper / Whisper Turbo（PyTorch 或 MLX）                                   |
+| 本地大模型     | Qwen3（0.6B / 1.7B / 4B），与 TTS／STT 共用运行时                            |
+| MCP 服务器     | 挂在 `/mcp` 的 FastMCP（Streamable HTTP）+ 随附的 stdio 转接二进制          |
+| 原生模块       | Rust（跑在 Tauri 里），负责全局热键、粘贴注入、焦点探测                     |
+| 音效           | Pedalboard（Spotify）                                                       |
+| 推理           | MLX（Apple 芯片）/ PyTorch（CUDA/ROCm/XPU/CPU）                             |
+| 数据库         | SQLite                                                                      |
+| 音频           | WaveSurfer.js、librosa                                                      |
 
 ---
 
-## Development
+## 路线图
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed setup and contribution guidelines.
+| 功能                     | 说明                                                             |
+| ------------------------ | ---------------------------------------------------------------- |
+| **Windows / Linux 自动粘贴** | 补齐听写粘贴能力——Windows 用 `SendInput`，Linux 用 `uinput` / AT-SPI |
+| **扩展 STT 引擎**        | 在 Whisper 之外加入 Parakeet v3 和 Qwen3-ASR——50 多种语言，非英语质量更好 |
+| **流水线编排**           | 可配置的「来源 → 变换 → 去处」链路，支持 webhook 与 MCP 去处，带预设编辑器 |
+| **流式转写**             | WebSocket `/transcribe/stream`，边说边出字                          |
+| **端到端语音大模型**     | Moshi、GLM-4-Voice、Qwen2.5 Omni——真正的语音进语音出，中间不经过文字 |
+| **声音设计**             | 用文字描述直接造出新声音                                           |
+| **长时录制**             | 双路录音（麦克风 + 系统声音），带摘要大模型变换                     |
+| **平台对接**             | Apple 备忘录、Obsidian 等可选集成                                  |
+| **插件架构**             | 用自定义模型、变换和去处扩展                                        |
+| **手机端**               | 用手机操控豆芽儿·聆章                                             |
 
-### Quick Start
+想看**完整的工程状态、问题分诊和优先级排序**，见 [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)——一份持续更新的文档，记录了什么已经发布、什么在做、正在评估的 TTS 引擎，以及为什么某些集成被接受或被排后。
+
+---
+
+## 开发
+
+详细的环境准备和贡献指南见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+### 快速开始
 
 ```bash
 git clone https://github.com/perfectckgmail/listenar.git
 cd listenar
 
-just setup   # creates Python venv, installs all deps
-just dev     # starts backend + desktop app
+just setup   # 建 Python 虚拟环境，装好全部依赖
+just dev     # 同时启动后端和桌面应用
 ```
 
-Install [just](https://github.com/casey/just): `brew install just` or `cargo install just`. Run `just --list` to see all commands.
+安装 [just](https://github.com/casey/just)：`brew install just` 或 `cargo install just`。用 `just --list` 看全部命令。
 
-**Prerequisites:** [Bun](https://bun.sh), [Rust](https://rustup.rs), [Python 3.12](https://python.org), [Tauri Prerequisites](https://v2.tauri.app/start/prerequisites/), and [Xcode](https://developer.apple.com/xcode/) on macOS.
+**前置条件：**[Bun](https://bun.sh)、[Rust](https://rustup.rs)、[Python 3.12](https://python.org)、[Tauri 前置依赖](https://v2.tauri.app/start/prerequisites/)，macOS 上还需要 [Xcode](https://developer.apple.com/xcode/)。
 
-The repo ships a pre-wired `.mcp.json` at the root — running Claude Code inside this checkout picks up the 豆芽儿·聆章 MCP tools automatically once the dev app is running.
+仓库根目录自带一个配好的 `.mcp.json`——在这个检出目录里跑 Claude Code，开发应用一启动就会自动接上豆芽儿·聆章的 MCP 工具。
 
-### Building Locally
+### 本地构建
 
 ```bash
-just build          # Build CPU server binary + Tauri app
-just build-local    # (Windows) Build CPU + CUDA server binaries + Tauri app
+just build          # 构建 CPU 版服务端二进制 + Tauri 应用
+just build-local    # （Windows）构建 CPU 与 CUDA 版服务端二进制 + Tauri 应用
 ```
 
-### Adding New Voice Models
+### 添加新的声音模型
 
-The multi-engine architecture makes adding new TTS engines straightforward. A [step-by-step guide](docs/content/docs/developer/tts-engines.mdx) covers the full process: dependency research, backend protocol implementation, frontend wiring, and PyInstaller bundling.
+多引擎架构让接入新的 TTS 引擎并不复杂。[逐步指南](docs/content/docs/developer/tts-engines.mdx)覆盖了完整流程：调研依赖、实现后端协议、接前端、PyInstaller 打包。
 
-The guide is optimized for AI coding agents. An [agent skill](.agents/skills/add-tts-engine/SKILL.md) can pick up a model name and handle the entire integration autonomously — you just test the build locally.
+这份指南是给 AI 编程智能体优化的。[智能体技能](.agents/skills/add-tts-engine/SKILL.md)可以只拿到一个模型名就自主完成整条接入流程——你只要在本地验一下构建就行。
 
-### Project Structure
+### 项目结构
 
 ```
 listenar/
-├── app/              # Shared React frontend
-├── tauri/            # Desktop app (Tauri + Rust)
-├── web/              # Web deployment
-├── backend/          # Python FastAPI server
-└── scripts/          # Build & release scripts
+├── app/              # 共用的 React 前端
+├── tauri/            # 桌面应用（Tauri + Rust）
+├── web/              # 网页版部署
+├── backend/          # Python FastAPI 服务端
+└── scripts/          # 构建与发布脚本
 ```
 
 ---
 
-## Contributing
+## 贡献
 
-Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+欢迎贡献！贡献指南见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-1. Fork the repo
-2. Create a feature branch
-3. Make your changes
-4. Submit a PR
+1. Fork 仓库
+2. 建一个功能分支
+3. 提交改动
+4. 发起 PR
 
-## Security
+## 安全
 
-Found a security vulnerability? Please report it responsibly. See [SECURITY.md](SECURITY.md) for details.
+发现安全漏洞？请负责任地报告，详见 [SECURITY.md](SECURITY.md)。
 
 ---
 
-## License
+## 许可证
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT 许可证——详见 [LICENSE](LICENSE)。
 
-豆芽儿·聆章 is a fork of the open-source [Voicebox](https://github.com/jamiepine/voicebox) project, released under the same MIT license.
+豆芽儿·聆章是开源项目 [Voicebox](https://github.com/jamiepine/voicebox) 的分支，沿用同样的 MIT 许可证。
 
 ---
 
