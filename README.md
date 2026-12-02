@@ -87,13 +87,14 @@ The two cloud incumbents sit on opposite halves of the voice I/O loop — Eleven
 | Platform              | Download                                               |
 | --------------------- | ------------------------------------------------------ |
 | macOS (Apple Silicon) | [Download DMG](https://github.com/perfectckgmail/listenar/releases/latest/download/listenar_aarch64.dmg) |
-| macOS (Intel)         | [Download DMG](https://github.com/perfectckgmail/listenar/releases/latest/download/listenar_x64.dmg) |
 | Windows               | [Download setup.exe](https://github.com/perfectckgmail/listenar/releases/latest/download/Listenar-Windows-x64-setup.exe) |
 | Docker                | `docker compose up`                                    |
 
 > **[View all binaries →](https://github.com/perfectckgmail/listenar/releases/latest)**
 
 > **Linux** — Pre-built binaries are not yet available. See the [Installation guide](docs/content/docs/overview/installation.mdx) for build-from-source instructions.
+
+> **macOS** — The DMG is built and tested locally, but it is not signed with an Apple Developer certificate, so Gatekeeper says it cannot verify the developer. Open it anyway: right-click the downloaded DMG, choose **打开**, then **打开** again. Or from a terminal: `xattr -dr com.apple.quarantine /Volumes/豆芽儿·聆章/豆芽儿·聆章.app`. Only Apple Silicon (M1 and newer) is covered.
 
 > **Windows** — The installer checks the machine it runs on and installs what is missing (WebView2, the Visual C++ runtime); no Python, no build tools and no manual setup are needed. Models are downloaded on first use, so the installer stays small. See [docs/WINDOWS.md](docs/WINDOWS.md) for what is inside the package and how to build it yourself.
 
