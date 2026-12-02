@@ -64,7 +64,7 @@
       "open": "^(https?://|mailto:).+"
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEUxRENBQkRBQjdBNTM1OTIKUldTU05hVzMycXZjNGJGcUxmcVVocll2QjdSaTJNdlFxR2M3VDJsMnVvbDdyZGRPMmRlOW9aWTcK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEZCN0MyQTgwQTRDQTYzOTkKUldTWlk4cWtnQ3A4K3dTWlVrSytzOGhwYzhqTk5SK0x1NlZKV1N6M1F6cnhLeTZCSmN5SGkvcWMK",
       "endpoints": [
         "https://github.com/perfectckgmail/listenar/releases/latest/download/latest.json"
       ]
