@@ -52,7 +52,7 @@ export function MarkdownCopyButton({
       )}
     >
       {checked ? <Check /> : <Copy />}
-      Copy Markdown
+      复制 Markdown
     </button>
   );
 }
@@ -74,11 +74,11 @@ export function ViewOptionsPopover({
 }) {
   const items = useMemo(() => {
     const pageUrl = typeof window !== 'undefined' ? window.location.href : 'loading';
-    const q = `Read ${pageUrl}, I want to ask questions about it.`;
+    const q = `请阅读 ${pageUrl}，我想就它的内容提问。`;
 
     return [
       {
-        title: 'Open in GitHub',
+        title: '在 GitHub 打开',
         href: githubUrl,
         icon: (
           <svg fill="currentColor" role="img" viewBox="0 0 24 24">
@@ -88,12 +88,12 @@ export function ViewOptionsPopover({
         ),
       },
       {
-        title: 'View as Markdown',
+        title: '以 Markdown 查看',
         href: markdownUrl,
         icon: <TextIcon />,
       },
       {
-        title: 'Open in Scira AI',
+        title: '在 Scira AI 打开',
         href: `https://scira.ai/?${new URLSearchParams({
           q,
         })}`,
@@ -157,7 +157,7 @@ export function ViewOptionsPopover({
         ),
       },
       {
-        title: 'Open in ChatGPT',
+        title: '在 ChatGPT 打开',
         href: `https://chatgpt.com/?${new URLSearchParams({
           hints: 'search',
           q,
@@ -175,7 +175,7 @@ export function ViewOptionsPopover({
         ),
       },
       {
-        title: 'Open in Claude',
+        title: '在 Claude 打开',
         href: `https://claude.ai/new?${new URLSearchParams({
           q,
         })}`,
@@ -192,7 +192,7 @@ export function ViewOptionsPopover({
         ),
       },
       {
-        title: 'Open in Cursor',
+        title: '在 Cursor 打开',
         icon: (
           <svg
             fill="currentColor"
@@ -224,7 +224,7 @@ export function ViewOptionsPopover({
           props.className,
         )}
       >
-        Open
+        打开
         <ChevronDown className="size-3.5 text-fd-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent className="flex flex-col">
