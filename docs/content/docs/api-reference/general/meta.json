@@ -1,4 +1,7 @@
 {
-  "title": "General",
-  "pages": ["root__get", "health_health_get"]
+  "title": "通用",
+  "pages": [
+    "root__get",
+    "health_health_get"
+  ]
 }

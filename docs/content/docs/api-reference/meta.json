@@ -1,5 +1,11 @@
 {
-  "title": "API Reference",
+  "title": "API 参考",
   "defaultOpen": true,
-  "pages": ["general", "profiles", "generation", "history", "models"]
+  "pages": [
+    "general",
+    "profiles",
+    "generation",
+    "history",
+    "models"
+  ]
 }

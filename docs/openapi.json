@@ -2,24 +2,24 @@
   "openapi": "3.1.0",
   "info": {
     "title": "豆芽儿·聆章 API",
-    "description": "Production-quality Qwen3-TTS voice cloning API",
+    "description": "生产级 Qwen3-TTS 声音克隆 API",
     "version": "0.1.0"
   },
   "servers": [
     {
       "url": "http://localhost:8000",
-      "description": "Local development server"
+      "description": "本地开发服务器"
     }
   ],
   "paths": {
     "/": {
       "get": {
-        "summary": "Root",
-        "description": "Root endpoint.",
+        "summary": "根端点",
+        "description": "根端点。在 Docker 中返回单页应用的 index.html，其他情况返回 JSON。",
         "operationId": "root__get",
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {}
@@ -34,12 +34,12 @@
     },
     "/health": {
       "get": {
-        "summary": "Health",
-        "description": "Health check endpoint.",
+        "summary": "健康检查",
+        "description": "健康检查端点。",
         "operationId": "health_health_get",
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -56,12 +56,12 @@
     },
     "/profiles": {
       "get": {
-        "summary": "List Profiles",
-        "description": "List all voice profiles.",
+        "summary": "列出声音档案",
+        "description": "列出全部声音档案。",
         "operationId": "list_profiles_profiles_get",
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -69,7 +69,7 @@
                     "$ref": "#/components/schemas/VoiceProfileResponse"
                   },
                   "type": "array",
-                  "title": "Response List Profiles Profiles Get"
+                  "title": "声音档案列表"
                 }
               }
             }
@@ -80,8 +80,8 @@
         ]
       },
       "post": {
-        "summary": "Create Profile",
-        "description": "Create a new voice profile.",
+        "summary": "创建声音档案",
+        "description": "创建一个新的声音档案。",
         "operationId": "create_profile_profiles_post",
         "requestBody": {
           "content": {
@@ -95,7 +95,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -105,7 +105,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -122,8 +122,8 @@
     },
     "/profiles/{profile_id}": {
       "get": {
-        "summary": "Get Profile",
-        "description": "Get a voice profile by ID.",
+        "summary": "获取声音档案",
+        "description": "按 ID 获取声音档案。",
         "operationId": "get_profile_profiles__profile_id__get",
         "parameters": [
           {
@@ -132,13 +132,13 @@
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Profile Id"
+              "title": "声音档案 ID"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -148,7 +148,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -163,8 +163,8 @@
         ]
       },
       "put": {
-        "summary": "Update Profile",
-        "description": "Update a voice profile.",
+        "summary": "更新声音档案",
+        "description": "更新声音档案。",
         "operationId": "update_profile_profiles__profile_id__put",
         "parameters": [
           {
@@ -173,7 +173,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Profile Id"
+              "title": "声音档案 ID"
             }
           }
         ],
@@ -189,7 +189,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -199,7 +199,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -214,8 +214,8 @@
         ]
       },
       "delete": {
-        "summary": "Delete Profile",
-        "description": "Delete a voice profile.",
+        "summary": "删除声音档案",
+        "description": "删除声音档案。",
         "operationId": "delete_profile_profiles__profile_id__delete",
         "parameters": [
           {
@@ -224,13 +224,13 @@
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Profile Id"
+              "title": "声音档案 ID"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {}
@@ -238,7 +238,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -255,8 +255,8 @@
     },
     "/profiles/{profile_id}/samples": {
       "post": {
-        "summary": "Add Profile Sample",
-        "description": "Add a sample to a voice profile.",
+        "summary": "添加档案样本",
+        "description": "为声音档案添加一段样本音频。",
         "operationId": "add_profile_sample_profiles__profile_id__samples_post",
         "parameters": [
           {
@@ -265,7 +265,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Profile Id"
+              "title": "声音档案 ID"
             }
           }
         ],
@@ -281,7 +281,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -291,7 +291,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -306,8 +306,8 @@
         ]
       },
       "get": {
-        "summary": "Get Profile Samples",
-        "description": "Get all samples for a profile.",
+        "summary": "获取档案样本",
+        "description": "获取某个声音档案的全部样本音频。",
         "operationId": "get_profile_samples_profiles__profile_id__samples_get",
         "parameters": [
           {
@@ -316,13 +316,13 @@
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Profile Id"
+              "title": "声音档案 ID"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -330,13 +330,13 @@
                   "items": {
                     "$ref": "#/components/schemas/ProfileSampleResponse"
                   },
-                  "title": "Response Get Profile Samples Profiles  Profile Id  Samples Get"
+                  "title": "声音档案样本列表"
                 }
               }
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -353,8 +353,8 @@
     },
     "/profiles/samples/{sample_id}": {
       "delete": {
-        "summary": "Delete Profile Sample",
-        "description": "Delete a profile sample.",
+        "summary": "删除档案样本",
+        "description": "删除一段声音档案样本。",
         "operationId": "delete_profile_sample_profiles_samples__sample_id__delete",
         "parameters": [
           {
@@ -363,13 +363,13 @@
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Sample Id"
+              "title": "样本 ID"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {}
@@ -377,7 +377,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -394,8 +394,8 @@
     },
     "/generate": {
       "post": {
-        "summary": "Generate Speech",
-        "description": "Generate speech from text using a voice profile.",
+        "summary": "生成语音",
+        "description": "使用声音档案把文本合成为语音。",
         "operationId": "generate_speech_generate_post",
         "requestBody": {
           "content": {
@@ -409,7 +409,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -419,7 +419,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -436,8 +436,8 @@
     },
     "/history": {
       "get": {
-        "summary": "List History",
-        "description": "List generation history with optional filters.",
+        "summary": "列出历史",
+        "description": "按可选条件筛选生成历史。",
         "operationId": "list_history_history_get",
         "parameters": [
           {
@@ -453,7 +453,7 @@
                   "type": "null"
                 }
               ],
-              "title": "Profile Id"
+              "title": "声音档案 ID"
             }
           },
           {
@@ -469,7 +469,7 @@
                   "type": "null"
                 }
               ],
-              "title": "Search"
+              "title": "搜索关键字"
             }
           },
           {
@@ -479,7 +479,7 @@
             "schema": {
               "type": "integer",
               "default": 50,
-              "title": "Limit"
+              "title": "返回条数上限"
             }
           },
           {
@@ -489,13 +489,13 @@
             "schema": {
               "type": "integer",
               "default": 0,
-              "title": "Offset"
+              "title": "起始偏移量"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -505,7 +505,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -522,8 +522,8 @@
     },
     "/history/{generation_id}": {
       "get": {
-        "summary": "Get Generation",
-        "description": "Get a generation by ID.",
+        "summary": "获取生成记录",
+        "description": "按 ID 获取一条生成记录。",
         "operationId": "get_generation_history__generation_id__get",
         "parameters": [
           {
@@ -532,13 +532,13 @@
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Generation Id"
+              "title": "生成记录 ID"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -548,7 +548,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -563,8 +563,8 @@
         ]
       },
       "delete": {
-        "summary": "Delete Generation",
-        "description": "Delete a generation.",
+        "summary": "删除生成记录",
+        "description": "删除一条生成记录。",
         "operationId": "delete_generation_history__generation_id__delete",
         "parameters": [
           {
@@ -573,13 +573,13 @@
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Generation Id"
+              "title": "生成记录 ID"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {}
@@ -587,7 +587,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -604,12 +604,12 @@
     },
     "/history/stats": {
       "get": {
-        "summary": "Get Stats",
-        "description": "Get generation statistics.",
+        "summary": "获取统计信息",
+        "description": "获取生成统计信息。",
         "operationId": "get_stats_history_stats_get",
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {}
@@ -624,8 +624,8 @@
     },
     "/transcribe": {
       "post": {
-        "summary": "Transcribe Audio",
-        "description": "Transcribe audio file to text.",
+        "summary": "转写音频",
+        "description": "把音频文件转写成文本。",
         "operationId": "transcribe_audio_transcribe_post",
         "requestBody": {
           "content": {
@@ -639,7 +639,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -649,7 +649,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -666,8 +666,8 @@
     },
     "/audio/{generation_id}": {
       "get": {
-        "summary": "Get Audio",
-        "description": "Serve generated audio file.",
+        "summary": "获取音频",
+        "description": "提供已生成的音频文件。",
         "operationId": "get_audio_audio__generation_id__get",
         "parameters": [
           {
@@ -676,13 +676,13 @@
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Generation Id"
+              "title": "生成记录 ID"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {}
@@ -690,7 +690,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -707,8 +707,8 @@
     },
     "/models/load": {
       "post": {
-        "summary": "Load Model",
-        "description": "Manually load TTS model.",
+        "summary": "加载模型",
+        "description": "手动加载 TTS 模型。",
         "operationId": "load_model_models_load_post",
         "parameters": [
           {
@@ -718,13 +718,13 @@
             "schema": {
               "type": "string",
               "default": "1.7B",
-              "title": "Model Size"
+              "title": "模型规格"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {}
@@ -732,7 +732,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -749,12 +749,12 @@
     },
     "/models/unload": {
       "post": {
-        "summary": "Unload Model",
-        "description": "Unload TTS model to free memory.",
+        "summary": "卸载模型",
+        "description": "卸载 TTS 模型以释放内存。",
         "operationId": "unload_model_models_unload_post",
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {}
@@ -769,8 +769,8 @@
     },
     "/models/progress/{model_name}": {
       "get": {
-        "summary": "Get Model Progress",
-        "description": "Get model download progress via Server-Sent Events.",
+        "summary": "获取模型进度",
+        "description": "通过 Server-Sent Events 获取模型下载进度。",
         "operationId": "get_model_progress_models_progress__model_name__get",
         "parameters": [
           {
@@ -779,13 +779,13 @@
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Model Name"
+              "title": "模型名称"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {}
@@ -793,7 +793,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -810,12 +810,12 @@
     },
     "/models/status": {
       "get": {
-        "summary": "Get Model Status",
-        "description": "Get status of all available models.",
+        "summary": "获取模型状态",
+        "description": "获取所有可用模型的状态。",
         "operationId": "get_model_status_models_status_get",
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -832,8 +832,8 @@
     },
     "/models/download": {
       "post": {
-        "summary": "Trigger Model Download",
-        "description": "Trigger download of a specific model.",
+        "summary": "触发模型下载",
+        "description": "触发指定模型的下载。",
         "operationId": "trigger_model_download_models_download_post",
         "requestBody": {
           "content": {
@@ -847,7 +847,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "请求成功",
             "content": {
               "application/json": {
                 "schema": {}
@@ -855,7 +855,7 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "参数校验失败",
             "content": {
               "application/json": {
                 "schema": {
@@ -878,11 +878,11 @@
           "file": {
             "type": "string",
             "format": "binary",
-            "title": "File"
+            "title": "音频文件"
           },
           "reference_text": {
             "type": "string",
-            "title": "Reference Text"
+            "title": "参考文本"
           }
         },
         "type": "object",
@@ -897,7 +897,7 @@
           "file": {
             "type": "string",
             "format": "binary",
-            "title": "File"
+            "title": "音频文件"
           },
           "language": {
             "anyOf": [
@@ -908,7 +908,7 @@
                 "type": "null"
               }
             ],
-            "title": "Language"
+            "title": "语言"
           }
         },
         "type": "object",
@@ -921,18 +921,18 @@
         "properties": {
           "profile_id": {
             "type": "string",
-            "title": "Profile Id"
+            "title": "声音档案 ID"
           },
           "text": {
             "type": "string",
             "maxLength": 5000,
             "minLength": 1,
-            "title": "Text"
+            "title": "文本"
           },
           "language": {
             "type": "string",
             "pattern": "^(en|zh)$",
-            "title": "Language",
+            "title": "语言",
             "default": "en"
           },
           "seed": {
@@ -945,7 +945,7 @@
                 "type": "null"
               }
             ],
-            "title": "Seed"
+            "title": "随机种子"
           },
           "model_size": {
             "anyOf": [
@@ -957,7 +957,7 @@
                 "type": "null"
               }
             ],
-            "title": "Model Size",
+            "title": "模型规格",
             "default": "1.7B"
           }
         },
@@ -967,33 +967,33 @@
           "text"
         ],
         "title": "GenerationRequest",
-        "description": "Request model for voice generation."
+        "description": "语音生成的请求模型。"
       },
       "GenerationResponse": {
         "properties": {
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "ID"
           },
           "profile_id": {
             "type": "string",
-            "title": "Profile Id"
+            "title": "声音档案 ID"
           },
           "text": {
             "type": "string",
-            "title": "Text"
+            "title": "文本"
           },
           "language": {
             "type": "string",
-            "title": "Language"
+            "title": "语言"
           },
           "audio_path": {
             "type": "string",
-            "title": "Audio Path"
+            "title": "音频路径"
           },
           "duration": {
             "type": "number",
-            "title": "Duration"
+            "title": "时长"
           },
           "seed": {
             "anyOf": [
@@ -1004,12 +1004,12 @@
                 "type": "null"
               }
             ],
-            "title": "Seed"
+            "title": "随机种子"
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "title": "Created At"
+            "title": "创建时间"
           }
         },
         "type": "object",
@@ -1024,7 +1024,7 @@
           "created_at"
         ],
         "title": "GenerationResponse",
-        "description": "Response model for voice generation."
+        "description": "语音生成的响应模型。"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1033,7 +1033,7 @@
               "$ref": "#/components/schemas/ValidationError"
             },
             "type": "array",
-            "title": "Detail"
+            "title": "错误详情"
           }
         },
         "type": "object",
@@ -1043,11 +1043,11 @@
         "properties": {
           "status": {
             "type": "string",
-            "title": "Status"
+            "title": "运行状态"
           },
           "model_loaded": {
             "type": "boolean",
-            "title": "Model Loaded"
+            "title": "模型已加载"
           },
           "model_downloaded": {
             "anyOf": [
@@ -1058,7 +1058,7 @@
                 "type": "null"
               }
             ],
-            "title": "Model Downloaded"
+            "title": "模型已下载"
           },
           "model_size": {
             "anyOf": [
@@ -1069,11 +1069,11 @@
                 "type": "null"
               }
             ],
-            "title": "Model Size"
+            "title": "模型规格"
           },
           "gpu_available": {
             "type": "boolean",
-            "title": "Gpu Available"
+            "title": "GPU 可用"
           },
           "vram_used_mb": {
             "anyOf": [
@@ -1084,7 +1084,7 @@
                 "type": "null"
               }
             ],
-            "title": "Vram Used Mb"
+            "title": "已用显存（MB）"
           }
         },
         "type": "object",
@@ -1094,7 +1094,7 @@
           "gpu_available"
         ],
         "title": "HealthResponse",
-        "description": "Response model for health check."
+        "description": "健康检查的响应模型。"
       },
       "HistoryListResponse": {
         "properties": {
@@ -1103,11 +1103,11 @@
               "$ref": "#/components/schemas/HistoryResponse"
             },
             "type": "array",
-            "title": "Items"
+            "title": "记录列表"
           },
           "total": {
             "type": "integer",
-            "title": "Total"
+            "title": "总条数"
           }
         },
         "type": "object",
@@ -1116,37 +1116,37 @@
           "total"
         ],
         "title": "HistoryListResponse",
-        "description": "Response model for history list."
+        "description": "历史列表的响应模型。"
       },
       "HistoryResponse": {
         "properties": {
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "ID"
           },
           "profile_id": {
             "type": "string",
-            "title": "Profile Id"
+            "title": "声音档案 ID"
           },
           "profile_name": {
             "type": "string",
-            "title": "Profile Name"
+            "title": "声音档案名称"
           },
           "text": {
             "type": "string",
-            "title": "Text"
+            "title": "文本"
           },
           "language": {
             "type": "string",
-            "title": "Language"
+            "title": "语言"
           },
           "audio_path": {
             "type": "string",
-            "title": "Audio Path"
+            "title": "音频路径"
           },
           "duration": {
             "type": "number",
-            "title": "Duration"
+            "title": "时长"
           },
           "seed": {
             "anyOf": [
@@ -1157,12 +1157,12 @@
                 "type": "null"
               }
             ],
-            "title": "Seed"
+            "title": "随机种子"
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "title": "Created At"
+            "title": "创建时间"
           }
         },
         "type": "object",
@@ -1178,13 +1178,13 @@
           "created_at"
         ],
         "title": "HistoryResponse",
-        "description": "Response model for history entry (includes profile name)."
+        "description": "历史记录的响应模型（包含声音档案名称）。"
       },
       "ModelDownloadRequest": {
         "properties": {
           "model_name": {
             "type": "string",
-            "title": "Model Name"
+            "title": "模型名称"
           }
         },
         "type": "object",
@@ -1192,21 +1192,21 @@
           "model_name"
         ],
         "title": "ModelDownloadRequest",
-        "description": "Request model for triggering model download."
+        "description": "触发模型下载的请求模型。"
       },
       "ModelStatus": {
         "properties": {
           "model_name": {
             "type": "string",
-            "title": "Model Name"
+            "title": "模型名称"
           },
           "display_name": {
             "type": "string",
-            "title": "Display Name"
+            "title": "显示名称"
           },
           "downloaded": {
             "type": "boolean",
-            "title": "Downloaded"
+            "title": "已下载"
           },
           "size_mb": {
             "anyOf": [
@@ -1217,11 +1217,11 @@
                 "type": "null"
               }
             ],
-            "title": "Size Mb"
+            "title": "大小（MB）"
           },
           "loaded": {
             "type": "boolean",
-            "title": "Loaded",
+            "title": "已加载",
             "default": false
           }
         },
@@ -1232,7 +1232,7 @@
           "downloaded"
         ],
         "title": "ModelStatus",
-        "description": "Response model for model status."
+        "description": "模型状态的响应模型。"
       },
       "ModelStatusListResponse": {
         "properties": {
@@ -1241,7 +1241,7 @@
               "$ref": "#/components/schemas/ModelStatus"
             },
             "type": "array",
-            "title": "Models"
+            "title": "模型列表"
           }
         },
         "type": "object",
@@ -1249,25 +1249,25 @@
           "models"
         ],
         "title": "ModelStatusListResponse",
-        "description": "Response model for model status list."
+        "description": "模型状态列表的响应模型。"
       },
       "ProfileSampleResponse": {
         "properties": {
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "ID"
           },
           "profile_id": {
             "type": "string",
-            "title": "Profile Id"
+            "title": "声音档案 ID"
           },
           "audio_path": {
             "type": "string",
-            "title": "Audio Path"
+            "title": "音频路径"
           },
           "reference_text": {
             "type": "string",
-            "title": "Reference Text"
+            "title": "参考文本"
           }
         },
         "type": "object",
@@ -1278,17 +1278,17 @@
           "reference_text"
         ],
         "title": "ProfileSampleResponse",
-        "description": "Response model for profile sample."
+        "description": "声音档案样本的响应模型。"
       },
       "TranscriptionResponse": {
         "properties": {
           "text": {
             "type": "string",
-            "title": "Text"
+            "title": "文本"
           },
           "duration": {
             "type": "number",
-            "title": "Duration"
+            "title": "时长"
           }
         },
         "type": "object",
@@ -1297,7 +1297,7 @@
           "duration"
         ],
         "title": "TranscriptionResponse",
-        "description": "Response model for transcription."
+        "description": "转写结果的响应模型。"
       },
       "ValidationError": {
         "properties": {
@@ -1313,15 +1313,15 @@
               ]
             },
             "type": "array",
-            "title": "Location"
+            "title": "出错位置"
           },
           "msg": {
             "type": "string",
-            "title": "Message"
+            "title": "错误信息"
           },
           "type": {
             "type": "string",
-            "title": "Error Type"
+            "title": "错误类型"
           }
         },
         "type": "object",
@@ -1338,7 +1338,7 @@
             "type": "string",
             "maxLength": 100,
             "minLength": 1,
-            "title": "Name"
+            "title": "名称"
           },
           "description": {
             "anyOf": [
@@ -1350,12 +1350,12 @@
                 "type": "null"
               }
             ],
-            "title": "Description"
+            "title": "描述"
           },
           "language": {
             "type": "string",
             "pattern": "^(en|zh)$",
-            "title": "Language",
+            "title": "语言",
             "default": "en"
           }
         },
@@ -1364,17 +1364,17 @@
           "name"
         ],
         "title": "VoiceProfileCreate",
-        "description": "Request model for creating a voice profile."
+        "description": "创建声音档案的请求模型。"
       },
       "VoiceProfileResponse": {
         "properties": {
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "ID"
           },
           "name": {
             "type": "string",
-            "title": "Name"
+            "title": "名称"
           },
           "description": {
             "anyOf": [
@@ -1385,21 +1385,21 @@
                 "type": "null"
               }
             ],
-            "title": "Description"
+            "title": "描述"
           },
           "language": {
             "type": "string",
-            "title": "Language"
+            "title": "语言"
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "title": "Created At"
+            "title": "创建时间"
           },
           "updated_at": {
             "type": "string",
             "format": "date-time",
-            "title": "Updated At"
+            "title": "更新时间"
           }
         },
         "type": "object",
@@ -1412,30 +1412,30 @@
           "updated_at"
         ],
         "title": "VoiceProfileResponse",
-        "description": "Response model for voice profile."
+        "description": "声音档案的响应模型。"
       }
     }
   },
   "tags": [
     {
       "name": "General",
-      "description": "Root and health check endpoints"
+      "description": "根端点与健康检查端点"
     },
     {
       "name": "Profiles",
-      "description": "Voice profile management"
+      "description": "声音档案管理"
     },
     {
       "name": "Generation",
-      "description": "Speech generation, transcription, and audio retrieval"
+      "description": "语音生成、转写与音频获取"
     },
     {
       "name": "History",
-      "description": "Generation history and statistics"
+      "description": "生成历史与统计"
     },
     {
       "name": "Models",
-      "description": "Model loading, unloading, and status management"
+      "description": "模型的加载、卸载与状态管理"
     }
   ]
 }

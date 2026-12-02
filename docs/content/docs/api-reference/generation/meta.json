@@ -1,5 +1,5 @@
 {
-  "title": "Generation",
+  "title": "生成",
   "pages": [
     "generate_speech_generate_post",
     "transcribe_audio_transcribe_post",
