@@ -21,6 +21,11 @@ def _get_cache_dir() -> Path:
 # In-memory cache - can store dict (voice prompt) or tensor (legacy)
 _memory_cache: dict[str, Union[torch.Tensor, Dict[str, Any]]] = {}
 
+# Bump when the content of a cached voice prompt changes, so prompts built
+# with the previous format are rebuilt instead of reused. Version 2 dropped
+# the in-context-learning prompt in favour of the speaker embedding alone.
+VOICE_PROMPT_CACHE_VERSION = "2"
+
 
 def get_cache_key(audio_path: str, reference_text: str) -> str:
     """
@@ -37,8 +42,10 @@ def get_cache_key(audio_path: str, reference_text: str) -> str:
     with open(audio_path, "rb") as f:
         audio_bytes = f.read()
 
-    # Combine audio bytes and text
-    combined = audio_bytes + reference_text.encode("utf-8")
+    # Combine the version, the audio bytes and the text
+    combined = (
+        VOICE_PROMPT_CACHE_VERSION.encode("utf-8") + audio_bytes + reference_text.encode("utf-8")
+    )
 
     # Generate hash
     return hashlib.md5(combined).hexdigest()

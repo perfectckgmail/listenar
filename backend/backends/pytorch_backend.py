@@ -25,6 +25,7 @@ from .base import (
 )
 from ..utils.cache import get_cache_key, get_cached_voice_prompt, cache_voice_prompt
 from ..utils.audio import load_audio
+from .qwen_chatml import patch_torch_model  # noqa: E402
 
 
 class PyTorchTTSBackend:
@@ -124,6 +125,8 @@ class PyTorchTTSBackend:
                     torch_dtype=torch.bfloat16,
                 )
 
+            patch_torch_model(self.model)
+
         self._current_model_size = model_size
         self.model_size = model_size
         logger.info("TTS model %s loaded successfully", model_size)
@@ -180,10 +183,16 @@ class PyTorchTTSBackend:
             # state. Forcing offline here (issue #462) regressed online
             # users whose libraries issue legitimate metadata lookups
             # during voice-prompt creation.
+            #
+            # The speaker embedding alone clones the voice. Adding the
+            # reference text switches the model to in-context cloning, where
+            # it reads out whatever part of the reference transcript the
+            # recording does not cover -- the words of the reference then end
+            # up in front of every render.
             return self.model.create_voice_clone_prompt(
                 ref_audio=str(audio_path),
                 ref_text=reference_text,
-                x_vector_only_mode=False,
+                x_vector_only_mode=True,
             )
 
         # Run blocking operation in thread pool

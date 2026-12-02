@@ -40,6 +40,7 @@ from .base import (  # noqa: E402
     empty_mlx_cache,
 )
 from ..utils.cache import get_cache_key, get_cached_voice_prompt, cache_voice_prompt  # noqa: E402
+from .qwen_chatml import patch_tokenizer  # noqa: E402
 
 
 class MLXTTSBackend:
@@ -130,6 +131,7 @@ class MLXTTSBackend:
             logger.info("Loading MLX TTS model %s...", model_size)
 
             self.model = load(model_path)
+            patch_tokenizer(self.model.tokenizer)
 
         self._current_model_size = model_size
         self.model_size = model_size
@@ -256,7 +258,6 @@ class MLXTTSBackend:
 
                 # Extract voice prompt info
                 ref_audio = voice_prompt.get("ref_audio") or voice_prompt.get("ref_audio_path")
-                ref_text = voice_prompt.get("ref_text", "")
 
                 # Validate that the audio file exists
                 if ref_audio and not Path(ref_audio).exists():
@@ -277,8 +278,14 @@ class MLXTTSBackend:
 
                         sig = inspect.signature(model.generate)
                         if "ref_audio" in sig.parameters:
-                            # Generate with voice cloning
-                            for result in model.generate(text, ref_audio=ref_audio, ref_text=ref_text, lang_code=lang):
+                            # Generate with voice cloning. The reference text is
+                            # deliberately left out: with it the model clones in
+                            # context and reads out whatever part of the reference
+                            # transcript the recording does not cover, so the words
+                            # of the reference end up in front of every render. With
+                            # only the reference audio the model clones the speaker
+                            # embedding and nothing else.
+                            for result in model.generate(text, ref_audio=ref_audio, lang_code=lang):
                                 audio_chunks.append(np.array(result.audio))
                                 sample_rate = result.sample_rate
                         else:

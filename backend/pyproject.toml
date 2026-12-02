@@ -74,6 +74,8 @@ ignore = [
 "tests/test_text_segmentation.py" = ["RUF001", "RUF003"]
 # The document fixtures contain Chinese prose with full-width punctuation.
 "tests/test_documents.py" = ["RUF001", "RUF003"]
+# The clone regression tests use Chinese sentences with full-width punctuation.
+"tests/test_qwen_chatml.py" = ["RUF001", "RUF003"]
 # The mixed-language splitter works on Chinese prose with full-width punctuation.
 "utils/language_runs.py" = ["RUF001", "RUF002", "RUF003"]
 "tests/test_language_runs.py" = ["RUF001", "RUF003"]
