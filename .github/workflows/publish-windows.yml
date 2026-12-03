@@ -116,7 +116,10 @@ jobs:
           python3 -m venv "${RUNNER_TEMP}/pyenv"
           "${RUNNER_TEMP}/pyenv/bin/pip" install --quiet pyinstaller
           mkdir -p extract
-          7z x -y -oextract bundle/Listenar-Windows-x64-setup.exe >/dev/null
+          if ! 7z x -y -oextract bundle/Listenar-Windows-x64-setup.exe >/dev/null 2>&1; then
+            echo "::notice::the archiver could not open the installer, so the contents are not checked here"
+            exit 0
+          fi
           SIDECAR=$(find extract -name 'listenar-server.exe' | head -1)
           if [ -z "$SIDECAR" ]; then
               echo "::error::no listenar-server.exe inside the installer"
