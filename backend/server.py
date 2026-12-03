@@ -148,6 +148,28 @@ def disable_watchdog():
         signal.signal(signal.SIGHUP, signal.SIG_IGN)
 
 
+def arm_parent_watchdog(parent_pid, data_dir=None):
+    """Start the parent watchdog when the server was given a parent PID.
+
+    This used to be registered as an application startup event. Starlette 1.x
+    dropped the startup event list: the application is built with a custom
+    lifespan, and a lifespan replaces the event handlers entirely, so a
+    handler registered through on_event() is never called. The watchdog
+    therefore never ran, and the server outlived the app it belonged to --
+    the process residue that closing the window used to leave behind.
+
+    The watchdog is a daemon thread that only watches a PID, so it is armed
+    directly instead of waiting for an application event that may never
+    fire.
+    """
+    if parent_pid is None:
+        return False
+    if parent_pid <= 0:
+        raise ValueError("parent_pid must be a positive integer")
+    _start_parent_watchdog(parent_pid, data_dir)
+    return True
+
+
 def _start_parent_watchdog(parent_pid, data_dir=None):
     """Monitor parent process and exit if it dies.
 
@@ -310,15 +332,6 @@ if __name__ == "__main__":
             parser.error("--parent-pid must be a positive integer")
 
         logger.info(f"Backend variant: {os.environ.get('LISTENAR_BACKEND_VARIANT', 'cpu').upper()}")
-
-        # Register parent watchdog to start after server is fully ready
-        if args.parent_pid is not None:
-            _parent_pid = args.parent_pid
-            _data_dir = args.data_dir
-            @app.on_event("startup")
-            async def _on_startup():
-                _start_parent_watchdog(_parent_pid, _data_dir)
-
         logger.info(f"Parsed arguments: host={args.host}, port={args.port}, data_dir={args.data_dir}")
 
         # Set data directory if provided
@@ -330,6 +343,13 @@ if __name__ == "__main__":
         logger.info("Initializing database...")
         database.init_db()
         logger.info("Database initialized successfully")
+
+        # Arm the watchdog before the server starts serving. The server has
+        # to stop by itself once the app that started it is gone, and the
+        # watchdog is what guarantees that.
+        if args.parent_pid is not None:
+            logger.info(f"Arming parent watchdog for PID {args.parent_pid}")
+            arm_parent_watchdog(args.parent_pid, args.data_dir)
 
         logger.info(f"Starting uvicorn server on {args.host}:{args.port}...")
         uvicorn.run(

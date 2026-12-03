@@ -1508,6 +1508,90 @@ async fn debug_clipboard_roundtrip(
     }))
 }
 
+/// The pids of every process below `pid` in the process tree.
+///
+/// The sidecar is a PyInstaller one-file bundle: the process that was spawned
+/// unpacks the bundle into a temporary directory and runs the real server as a
+/// child of its own. Killing only the pid that was spawned therefore stops
+/// the unpacker and leaves the server running, still holding the port. The
+/// children have to be found and stopped as well.
+#[cfg(unix)]
+fn descendant_pids(pid: u32) -> Vec<u32> {
+    use std::process::Command;
+
+    let output = match Command::new("ps").args(["-ax", "-o", "pid=,ppid="]).output() {
+        Ok(output) => output,
+        Err(_) => return Vec::new(),
+    };
+
+    let listing = String::from_utf8_lossy(&output.stdout);
+    let mut pairs: Vec<(u32, u32)> = Vec::new();
+    for line in listing.lines() {
+        let mut fields = line.split_whitespace();
+        let child = fields.next().and_then(|value| value.parse::<u32>().ok());
+        let parent = fields.next().and_then(|value| value.parse::<u32>().ok());
+        if let (Some(child), Some(parent)) = (child, parent) {
+            pairs.push((child, parent));
+        }
+    }
+
+    let mut found: Vec<u32> = Vec::new();
+    let mut pending: Vec<u32> = vec![pid];
+    while let Some(current) = pending.pop() {
+        for (child, parent) in &pairs {
+            if *parent == current && !found.contains(child) {
+                found.push(*child);
+                pending.push(*child);
+            }
+        }
+    }
+    found
+}
+
+/// Whether the process with the given pid is still one of ours.
+///
+/// The pid is checked against the image name so a stale pid cannot take down
+/// an unrelated program.
+#[cfg(unix)]
+fn is_sidecar_process(pid: u32) -> bool {
+    use std::process::Command;
+
+    Command::new("ps")
+        .args(["-p", &pid.to_string(), "-o", "command="])
+        .output()
+        .ok()
+        .map(|output| String::from_utf8_lossy(&output.stdout).contains("listenar-server"))
+        .unwrap_or(false)
+}
+
+/// Stop the sidecar and everything it started.
+///
+/// The children are stopped before the parent, and the whole thing is
+/// attempted twice: the first round asks the processes to end, the second one
+/// takes the ones that are still there.
+#[cfg(unix)]
+fn kill_process_tree(pid: u32) {
+    use std::process::Command;
+
+    let descendants = descendant_pids(pid);
+
+    for target in descendants.iter().rev() {
+        let _ = Command::new("kill")
+            .args(["-TERM", &target.to_string()])
+            .output();
+    }
+    let _ = Command::new("kill").args(["-TERM", &pid.to_string()]).output();
+
+    std::thread::sleep(std::time::Duration::from_millis(200));
+
+    for target in descendants.iter().rev() {
+        let _ = Command::new("kill")
+            .args(["-9", &target.to_string()])
+            .output();
+    }
+    let _ = Command::new("kill").args(["-9", &pid.to_string()]).output();
+}
+
 /// Final step of the main-window close flow, after the frontend has had its
 /// chance to stop the server.
 ///
@@ -1805,55 +1889,48 @@ pub fn run() {
                         // clean up, or they would outlive the app with nobody
                         // watching them.
                         //
-                        // Unix kills the process group. Windows has no such
-                        // thing, so the server is asked to shut itself down
-                        // over HTTP; its own parent-pid watchdog covers the
-                        // case where the request does not arrive.
+                        // The request goes to the process that owns the port.
+                        // That is not necessarily the process that was spawned:
+                        // the sidecar is a PyInstaller one-file bundle, and the
+                        // process that was spawned unpacks it and runs the real
+                        // server as a child. The child was left running when
+                        // only the parent was killed, which is how the server
+                        // ended up outliving the app.
+                        let asked = reqwest::blocking::Client::builder()
+                            .timeout(std::time::Duration::from_secs(2))
+                            .build()
+                            .ok()
+                            .and_then(|client| {
+                                client
+                                    .post(&format!("http://127.0.0.1:{}/shutdown", SERVER_PORT))
+                                    .send()
+                                    .ok()
+                            })
+                            .is_some();
+                        if !asked {
+                            println!(
+                                "Shutdown request did not go through, falling back to pid {}",
+                                pid
+                            );
+                        }
+                        // Give the graceful path a moment to unwind.
+                        std::thread::sleep(std::time::Duration::from_millis(300));
+
+                        // Only kill a process that is still our sidecar. The
+                        // pid is checked against the image name so a stale
+                        // pid cannot take down an unrelated program.
                         #[cfg(unix)]
                         {
-                            use std::process::Command;
-                            let _ = Command::new("kill")
-                                .args(["-TERM", "--", &format!("-{}", pid)])
-                                .output();
-                            std::thread::sleep(std::time::Duration::from_millis(100));
-                            let _ = Command::new("kill")
-                                .args(["-9", "--", &format!("-{}", pid)])
-                                .output();
-                            let _ = Command::new("kill")
-                                .args(["-9", &pid.to_string()])
-                                .output();
+                            if is_sidecar_process(pid) {
+                                println!("Sidecar still running, stopping pid {} and its children", pid);
+                                kill_process_tree(pid);
+                            } else {
+                                println!("Sidecar is gone, nothing left to stop");
+                            }
                         }
 
                         #[cfg(windows)]
                         {
-                            // Ask the server to terminate itself. The response is
-                            // only an acknowledgement, so the pid stays as the
-                            // fallback: if the request never lands (the port is
-                            // already gone, or the server is wedged) the
-                            // process would outlive the app. The server's own
-                            // parent-pid watchdog is the second safety net.
-                            let asked = reqwest::blocking::Client::builder()
-                                .timeout(std::time::Duration::from_secs(2))
-                                .build()
-                                .ok()
-                                .and_then(|client| {
-                                    client
-                                        .post(&format!("http://127.0.0.1:{}/shutdown", SERVER_PORT))
-                                        .send()
-                                        .ok()
-                                })
-                                .is_some();
-                            if !asked {
-                                println!(
-                                    "Shutdown request did not go through, falling back to pid {}",
-                                    pid
-                                );
-                            }
-                            // Give the graceful path a moment to unwind.
-                            std::thread::sleep(std::time::Duration::from_millis(300));
-                            // Only kill a process that is still our sidecar. The
-                            // pid is checked against the image name so a stale
-                            // pid cannot take down an unrelated program.
                             let still_listening = std::process::Command::new("tasklist")
                                 .args(["/FI", &format!("PID eq {}", pid), "/NH", "/FO", "CSV"])
                                 .output()
