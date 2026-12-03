@@ -227,5 +227,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-installer
-          path: tauri/src-tauri/target/release/bundle/nsis
+          # Only the four files the publish job puts on the release. The
+          # bundle directory also holds the installer under its product name,
+          # which is a copy of the renamed one, and the updater bundle in its
+          # original name. Shipping those as well doubled the artifact, and
+          # the publish job had to download two gigabytes to move one
+          # gigabyte to the release.
+          path: |
+            tauri/src-tauri/target/release/bundle/nsis/Listenar-Windows-x64-setup.exe
+            tauri/src-tauri/target/release/bundle/nsis/Listenar-Windows-x64-setup.exe.sig
+            tauri/src-tauri/target/release/bundle/nsis/Listenar-Windows-x64-setup.nsis.zip
+            tauri/src-tauri/target/release/bundle/nsis/Listenar-Windows-x64-setup.nsis.zip.sig
           retention-days: 7
