@@ -3,14 +3,13 @@
 
 Tauri writes one signed ``latest.json`` per platform, but the app polls a
 single URL, so the per-platform entries are merged into one file here. The
-``signature`` of each entry is the base64 payload of the ``.sig`` file the
-bundler wrote next to the updater archive.
+``signature`` of each entry is the content of the ``.sig`` file the bundler
+wrote next to the updater archive.
 """
 
 from __future__ import annotations
 
 import argparse
-import base64
 import datetime as dt
 import json
 import pathlib
@@ -27,15 +26,21 @@ def read_version() -> str:
 
 
 def signature_of(sig_path: pathlib.Path) -> str:
-    """Return the base64 signature the updater plugin expects.
+    """Return the signature the updater plugin expects.
 
-    The plugin base64-decodes the field before it hands it to the minisign
-    crate, and the signature file holds the minisign signature as plain text.
-    The file therefore has to be encoded here. Putting its text in as it is
-    leaves the updater unable to verify anything it downloads: the decode
-    fails and every update check reports a bad signature.
+    Tauri writes the ``.sig`` file next to the updater archive, and that file
+    already holds the minisign signature base64 encoded. The plugin decodes
+    the ``signature`` field of the feed exactly once before it hands it to
+    the minisign crate, so the field has to be the content of the signature
+    file as it is.
+
+    Encoding the file a second time would leave the plugin with base64 text
+    where it expects the signature itself, and every update check would
+    report a bad signature. Putting the decoded signature in the feed has
+    the same effect: the decode produces something that is not base64 and
+    fails the same way.
     """
-    return base64.b64encode(sig_path.read_bytes()).decode("ascii")
+    return sig_path.read_text(encoding="utf-8").strip()
 
 
 def main() -> int:
