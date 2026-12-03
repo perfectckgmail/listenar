@@ -126,7 +126,10 @@ jobs:
           workspaces: "./tauri/src-tauri -> target"
 
       - name: Install dependencies
-        run: bun install
+        # --frozen-lockfile keeps the install from re-resolving the tree, and
+        # the timeout keeps a stuck registry fetch from burning the job.
+        run: bun install --frozen-lockfile
+        timeout-minutes: 10
 
       # createUpdaterArtifacts is on, so Tauri signs the updater bundle with
       # the updater key. The signature has to be the one the app's embedded
