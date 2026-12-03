@@ -60,11 +60,14 @@ jobs:
       # The installer bundles the Python sidecar, and the sidecar is where the
       # backend fixes live. Check that the text of the new error messages is
       # in there: a build that somehow shipped the old backend would look
-      # fine until a user hit the bug again.
+      # fine until a user hit the bug again. The check reads the PyInstaller
+      # archive -- the modules are compressed in it, so grepping the
+      # executable finds nothing either way.
       - name: Check that the fixes are inside the installer
         shell: bash
         run: |
           set -euo pipefail
+          python -m pip install --quiet pyinstaller
           mkdir -p extract
           7z x -y -oextract bundle/Listenar-Windows-x64-setup.exe >/dev/null
           SIDECAR=$(find extract -name 'listenar-server.exe' | head -1)
@@ -73,18 +76,12 @@ jobs:
               exit 1
           fi
           echo "sidecar: $SIDECAR"
-          for needle in \
+          python backend/scripts/check_sidecar.py \
+            "$SIDECAR" \
+            "backend.utils.model_errors" \
             "not enough free disk space to write the model files" \
             "The model files were not downloaded completely" \
             "An error happened while trying to locate the files on the Hub"
-          do
-            if strings -a "$SIDECAR" | grep -qF "$needle"; then
-              echo "OK  the sidecar carries: $needle"
-            else
-              echo "::error::the sidecar is missing: $needle"
-              exit 1
-            fi
-          done
 
       # Only the four Windows assets are replaced. The macOS entries and the
       # updater feed are left alone.

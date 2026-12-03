@@ -96,23 +96,20 @@ jobs:
 
       # The backend fixes live in the sidecar. Check the text of the new error
       # messages is in there: a build that shipped the old backend would look
-      # fine until a user hit the bug again.
+      # fine until a user hit the bug again. The check reads the PyInstaller
+      # archive -- the modules are compressed in it, so grepping the
+      # executable finds nothing either way.
       - name: Check that the backend fixes are in the sidecar
         shell: bash
         run: |
           set -euo pipefail
-          for needle in \
+          cd backend
+          python scripts/check_sidecar.py \
+            dist/listenar-server.exe \
+            "backend.utils.model_errors" \
             "not enough free disk space to write the model files" \
             "The model files were not downloaded completely" \
             "An error happened while trying to locate the files on the Hub"
-          do
-            if strings -a backend/dist/listenar-server.exe | grep -qF "$needle"; then
-              echo "OK  the sidecar carries: $needle"
-            else
-              echo "::error::the sidecar is missing: $needle"
-              exit 1
-            fi
-          done
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
