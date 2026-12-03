@@ -557,8 +557,9 @@ rmdir /s %USERPROFILE%\.cache\huggingface\hub\models--Qwen*
 这说明「关闭应用时保持服务器运行」是开着的：应用本身退出了，但后端按你的设置继续在后台运行。
 
 **解决方案：**
-- 不想留后端：在**「设置 → 服务器」**里关掉「关闭应用时保持服务器运行」。
+- 不想留后端：在**「设置 → 服务器」**里关掉「关闭应用时保持服务器运行」。后端会在一两秒内自己收摊，端口也会释放。
 - 想确认是不是真的退干净了：任务管理器里应该只剩下你自己启动的服务（比如通过 `python backend/server.py` 起的），而不是应用带起来的那个。
+- 想看它到底退没退：后端每次启动都会在数据目录下的 `logs/watchdog.log` 里记下自己盯的是哪个进程、什么时候发现父进程没了、最后是退了还是留下。文件在 macOS 是 `~/Library/Application Support/sh.douyaer.lingzhang/logs/watchdog.log`，在 Windows 是 `%APPDATA%\sh.douyaer.lingzhang\logs\watchdog.log`。
 
 ## 更新问题
 
