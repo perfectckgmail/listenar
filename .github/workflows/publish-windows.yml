@@ -96,7 +96,8 @@ jobs:
               base64 -d "bundle/$pair.sig" > "bundle/$pair.sig.txt" || cp "bundle/$pair.sig" "bundle/$pair.sig.txt"
             fi
             head -c 60 "bundle/$pair.sig.txt"; echo
-            minisign -V -p updater.pub -m "bundle/$pair.sig.txt" -x "bundle/$pair"
+            # -x is the signature file and -m is the file it belongs to.
+            minisign -V -p updater.pub -x "bundle/$pair.sig.txt" -m "bundle/$pair"
           done
 
       # The installer bundles the Python sidecar, and the sidecar is where the
