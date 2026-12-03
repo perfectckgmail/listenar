@@ -79,17 +79,21 @@ chmod +x listenar-*.AppImage
   </Accordion>
 
   <Accordion title="查看日志">
-    查看服务器日志以定位错误：
+    服务器的运行日志在应用里看：**设置 → 日志**。那是后端实时输出的内容，模型下载失败、模型加载失败这些报错都在这里（只在本次运行期间保留，重启应用后清空）。
+
+    如果要查文件，磁盘上只有一份看门狗日志，它记录的是「应用退出后服务器该不该跟着退」这类信息：
 
     **macOS：**
     ```bash
-    tail -f ~/Library/Application\ Support/sh.douyaer.lingzhang/logs/server.log
+    tail -f ~/Library/Application\ Support/sh.douyaer.lingzhang/logs/watchdog.log
     ```
 
     **Windows：**
     ```bash
-    type %APPDATA%\sh.douyaer.lingzhang\logs\server.log
+    type %APPDATA%\sh.douyaer.lingzhang\logs\watchdog.log
     ```
+
+    `AppData` 是隐藏目录，在资源管理器地址栏直接粘上面的路径就能打开。
   </Accordion>
 </AccordionGroup>
 
@@ -407,8 +411,8 @@ bun run tauri build
 - 删除锁文件：
   ```bash
   # macOS
-  rm ~/Library/Application\ Support/sh.douyaer.lingzhang/data/listenar.db-shm
-  rm ~/Library/Application\ Support/sh.douyaer.lingzhang/data/listenar.db-wal
+  rm ~/Library/Application\ Support/sh.douyaer.lingzhang/listenar.db-shm
+  rm ~/Library/Application\ Support/sh.douyaer.lingzhang/listenar.db-wal
   ```
 
 ### 数据库损坏
@@ -424,10 +428,10 @@ bun run tauri build
 
 ```bash
 # macOS
-rm ~/Library/Application\ Support/sh.douyaer.lingzhang/data/listenar.db*
+rm ~/Library/Application\ Support/sh.douyaer.lingzhang/listenar.db*
 
 # Windows
-del %APPDATA%\sh.douyaer.lingzhang\data\listenar.db*
+del %APPDATA%\sh.douyaer.lingzhang\listenar.db*
 ```
 
 通配符同样会删掉 SQLite 在 WAL 模式下放在数据库旁边的 `listenar.db-wal` 和 `listenar.db-shm` 辅助文件，因此重置会彻底干净。
