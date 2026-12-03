@@ -48,7 +48,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          jq -r '.plugins.updater.pubkey' tauri/src-tauri/tauri.conf.json > updater.pub
+          # minisign wants the public key in its own file format. The
+          # pubkey in the Tauri config is that file, base64 encoded.
+          python3 - <<'PY'
+          import base64, json, pathlib
+          config = json.loads(pathlib.Path("tauri/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
+          pubkey = config["plugins"]["updater"]["pubkey"]
+          pathlib.Path("updater.pub").write_bytes(base64.b64decode(pubkey))
+          PY
+          cat updater.pub
           for pair in \
             "Listenar-Windows-x64-setup.nsis.zip" \
             "Listenar-Windows-x64-setup.exe"
