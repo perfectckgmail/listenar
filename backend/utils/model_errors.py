@@ -23,8 +23,6 @@ Hub and has no snapshot on disk. That is a network problem too, and the
 message says so.
 """
 
-from __future__ import annotations
-
 import errno
 import logging
 from dataclasses import dataclass
@@ -32,7 +30,7 @@ from dataclasses import dataclass
 logger = logging.getLogger(__name__)
 
 # Stable codes the app translates. Keep these in sync with the
-# ``models.errors`` block of the frontend translation bundles.
+# ``models.problems.errors`` block of the frontend translation bundles.
 DISK_FULL = "disk_full"
 WEIGHTS_INCOMPLETE = "weights_incomplete"
 CONNECTION = "connection"
