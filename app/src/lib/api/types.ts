@@ -376,6 +376,7 @@ export interface ModelProgress {
   status: 'downloading' | 'extracting' | 'complete' | 'error';
   timestamp: string;
   error?: string;
+  error_code?: string;
 }
 
 export interface ModelStatus {
@@ -436,6 +437,7 @@ export interface ActiveDownloadTask {
   status: string;
   started_at: string;
   error?: string;
+  error_code?: string;
   progress?: number; // 0-100 percentage
   current?: number; // bytes downloaded
   total?: number; // total bytes

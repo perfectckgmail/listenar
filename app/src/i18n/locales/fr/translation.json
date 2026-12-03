@@ -1199,7 +1199,13 @@
       "title": "Problèmes",
       "clearAll": "Tout effacer",
       "noDetails": "Aucun détail d'erreur disponible. Essayez de télécharger à nouveau.",
-      "startedAt": "démarré à {{time}}"
+      "startedAt": "démarré à {{time}}",
+      "errors": {
+        "diskFull": "Il n'y a pas assez d'espace libre sur le disque pour écrire les fichiers du modèle. Libérez de l'espace puis téléchargez le modèle à nouveau.",
+        "weightsIncomplete": "Les fichiers du modèle n'ont pas été téléchargés complètement, ce que provoquent à la fois une connexion interrompue et un disque plein. Vérifiez le réseau et réessayez ; si l'échec persiste, supprimez le modèle dans Paramètres > Stockage puis téléchargez-le à nouveau.",
+        "connection": "Impossible de joindre le serveur de modèles. Vérifiez le réseau et réessayez.",
+        "unknown": "Le téléchargement a échoué pour une raison inconnue. Consultez le journal pour plus de détails."
+      }
     },
     "detail": {
       "loadingInfo": "Chargement des infos du modèle…",

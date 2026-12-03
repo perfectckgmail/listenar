@@ -441,8 +441,13 @@ del %APPDATA%\sh.douyaer.lingzhang\data\listenar.db*
 **症状：**
 - 出现 "Failed to download model" 错误
 - 卡在 "Downloading..."
+- 报错说模型缺少 `pytorch_model.bin`，建议加 `from_tf=True`
 
 **解决方案：**
+- 先看提示里说的是哪一类原因：
+  - **磁盘空间不够** —— 清出空间再下载。1.7B 模型连同语音 tokenizer 大约要 4.5 GB，0.6B 大约 2.5 GB。
+  - **连不上模型服务器** —— 检查网络。手动下载时断线会自动重试一次，并且从断掉的地方接着下。
+  - **模型文件没有下载完整** —— 多半是下载途中断线或磁盘满了。直接重新点一次下载；如果反复失败，先在**「设置 → 存储」**里把这个模型删掉，再重新下载。
 - 检查你的网络连接
 - 查看 HuggingFace Hub 状态
 - 如果 HuggingFace 在你所在地区被封，试试用 VPN
@@ -452,6 +457,10 @@ del %APPDATA%\sh.douyaer.lingzhang\data\listenar.db*
   pip install huggingface_hub
   huggingface-cli download Qwen/Qwen3-TTS-12Hz-1.7B-Base
   ```
+
+<Callout type="info">
+  `from_tf=True` 那条提示是误导。Qwen3-TTS 的仓库里只有 `model.safetensors`，没有 TensorFlow 权重；网络中断时下载库会把「没下到」误判成「没有」，一路问到 TensorFlow 权重上去。新版本不会再显示这条提示。
+</Callout>
 
 ### 模型版本不对
 

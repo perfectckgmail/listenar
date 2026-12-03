@@ -1424,7 +1424,13 @@
       "title": "Problems",
       "clearAll": "Clear All",
       "noDetails": "No error details available. Try downloading again.",
-      "startedAt": "started at {{time}}"
+      "startedAt": "started at {{time}}",
+      "errors": {
+        "diskFull": "There is not enough free disk space to write the model files. Free some space and download the model again.",
+        "weightsIncomplete": "The model files were not downloaded completely, which a dropped connection or a full disk both cause. Check the network and try again; if it keeps failing, delete the model under Settings > Storage and download it once more.",
+        "connection": "The model server could not be reached. Check the network and try again.",
+        "unknown": "The download failed for an unknown reason. See the log for details."
+      }
     },
     "detail": {
       "loadingInfo": "Loading model info…",

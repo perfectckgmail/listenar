@@ -10,7 +10,7 @@ interface UseModelDownloadToastOptions {
   displayName: string;
   enabled?: boolean;
   onComplete?: () => void;
-  onError?: (error: string) => void;
+  onError?: (error: string, errorCode?: string) => void;
 }
 
 /**
@@ -172,7 +172,7 @@ export function useModelDownloadToast({
               onComplete();
             } else if (isError && onError) {
               console.log('[useModelDownloadToast] Download error, calling onError callback');
-              onError(progress.error || 'Unknown error');
+              onError(progress.error || 'Unknown error', progress.error_code);
             }
           }
         }

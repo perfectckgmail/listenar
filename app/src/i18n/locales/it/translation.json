@@ -1227,7 +1227,13 @@
       "title": "Problemi",
       "clearAll": "Cancella tutto",
       "noDetails": "Nessun dettaglio sull'errore disponibile. Prova a scaricare di nuovo.",
-      "startedAt": "avviato alle {{time}}"
+      "startedAt": "avviato alle {{time}}",
+      "errors": {
+        "diskFull": "Non c'è abbastanza spazio libero su disco per scrivere i file del modello. Libera spazio e scarica di nuovo il modello.",
+        "weightsIncomplete": "I file del modello non sono stati scaricati completamente, cosa che può causare sia una connessione interrotta sia un disco pieno. Controlla la rete e riprova; se continua a fallire, elimina il modello in Impostazioni > Archiviazione e scaricalo di nuovo.",
+        "connection": "Impossibile raggiungere il server dei modelli. Controlla la rete e riprova.",
+        "unknown": "Il download è fallito per un motivo sconosciuto. Consulta il log per i dettagli."
+      }
     },
     "detail": {
       "loadingInfo": "Caricamento informazioni modello…",

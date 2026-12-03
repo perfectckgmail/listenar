@@ -274,8 +274,15 @@ class ProgressManager:
         # Notify listeners (thread-safe)
         self._notify_listeners_threadsafe(model_name, progress_data)
     
-    def mark_error(self, model_name: str, error: str):
-        """Mark a model download as failed. Thread-safe."""
+    def mark_error(self, model_name: str, error: str, code: str | None = None):
+        """Mark a model download as failed. Thread-safe.
+
+        Args:
+            model_name: The model the download belongs to.
+            error: The message shown to the user.
+            code: Stable identifier the app translates; ``None`` when the
+                failure was not one we could classify.
+        """
         import logging
         logger = logging.getLogger(__name__)
 
@@ -283,6 +290,8 @@ class ProgressManager:
             if model_name in self._progress:
                 self._progress[model_name]["status"] = "error"
                 self._progress[model_name]["error"] = error
+                if code:
+                    self._progress[model_name]["error_code"] = code
                 progress_data = self._progress[model_name].copy()
             else:
                 # Create new progress entry for error
@@ -294,6 +303,7 @@ class ProgressManager:
                     "filename": None,
                     "status": "error",
                     "error": error,
+                    "error_code": code,
                     "timestamp": datetime.now().isoformat(),
                 }
                 self._progress[model_name] = progress_data

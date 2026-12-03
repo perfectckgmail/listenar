@@ -45,6 +45,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
 import type { ActiveDownloadTask, HuggingFaceModelInfo, ModelStatus } from '@/lib/api/types';
 import { useModelDownloadToast } from '@/lib/hooks/useModelDownloadToast';
+import { modelErrorMessage } from '@/lib/utils/modelErrors';
 import { usePlatform } from '@/platform/PlatformContext';
 import { useServerStore } from '@/stores/serverStore';
 
@@ -151,7 +152,9 @@ export function ModelManagement() {
   const [downloadingDisplayName, setDownloadingDisplayName] = useState<string | null>(null);
   const [consoleOpen, setConsoleOpen] = useState(false);
   const [dismissedErrors, setDismissedErrors] = useState<Set<string>>(new Set());
-  const [localErrors, setLocalErrors] = useState<Map<string, string>>(new Map());
+  const [localErrors, setLocalErrors] = useState<Map<string, { error: string; errorCode?: string }>>(
+    new Map(),
+  );
 
   // Modal state
   const [selectedModel, setSelectedModel] = useState<ModelStatus | null>(null);
@@ -197,17 +200,21 @@ export function ModelManagement() {
     for (const dl of activeTasks.downloads) {
       if (dl.status === 'error' && !dismissedErrors.has(dl.model_name)) {
         const localErr = localErrors.get(dl.model_name);
-        erroredDownloads.set(dl.model_name, localErr ? { ...dl, error: localErr } : dl);
+        erroredDownloads.set(
+          dl.model_name,
+          localErr ? { ...dl, error: localErr.error, error_code: localErr.errorCode } : dl,
+        );
       }
     }
   }
-  for (const [modelName, error] of localErrors) {
+  for (const [modelName, localErr] of localErrors) {
     if (!erroredDownloads.has(modelName) && !dismissedErrors.has(modelName)) {
       erroredDownloads.set(modelName, {
         model_name: modelName,
         status: 'error',
         started_at: new Date().toISOString(),
-        error,
+        error: localErr.error,
+        error_code: localErr.errorCode,
       });
     }
   }
@@ -235,9 +242,9 @@ export function ModelManagement() {
   }, [queryClient]);
 
   const handleDownloadError = useCallback(
-    (error: string) => {
+    (error: string, errorCode?: string) => {
       if (downloadingModel) {
-        setLocalErrors((prev) => new Map(prev).set(downloadingModel, error));
+        setLocalErrors((prev) => new Map(prev).set(downloadingModel, { error, errorCode }));
         setConsoleOpen(true);
       }
       setDownloadingModel(null);
@@ -632,7 +639,7 @@ export function ModelManagement() {
                         <>
                           {': '}
                           <span className="text-[#ce9178] whitespace-pre-wrap break-all">
-                            {dl.error}
+                            {modelErrorMessage(dl.error, dl.error_code)}
                           </span>
                         </>
                       ) : (
@@ -786,7 +793,7 @@ export function ModelManagement() {
                 {/* Error detail */}
                 {selectedError?.error && (
                   <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive">
-                    {selectedError.error}
+                    {modelErrorMessage(selectedError.error, selectedError.error_code)}
                   </div>
                 )}
 

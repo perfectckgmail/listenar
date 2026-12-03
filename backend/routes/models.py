@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from .. import models
 from ..utils.platform_detect import get_backend_type
+from ..utils.model_errors import classify_model_error
 from ..services.task_queue import create_background_task
 from ..utils.progress import get_progress_manager
 from ..utils.tasks import get_task_manager
@@ -430,7 +431,8 @@ async def trigger_model_download(request: models.ModelDownloadRequest):
             await track_model_download(config, load_func, force=True)
             task_manager.complete_download(request.model_name)
         except Exception as e:
-            task_manager.error_download(request.model_name, str(e))
+            failure = classify_model_error(e)
+            task_manager.error_download(request.model_name, failure.message, failure.code)
 
     task_manager.start_download(request.model_name)
 

@@ -738,6 +738,11 @@ async def track_model_download(config: ModelConfig, load, *, force: bool = False
     older Listenar, possibly partially) gets one online retry if the load
     fails with a file or network error (OSError) and left nothing resident,
     so missing files are fetched instead of failing offline forever.
+
+    A forced download gets that retry too. The user asked for the model to be
+    fetched, and a download that dies on a flaky connection is worth one more
+    attempt — the hub resumes from the partial file, so the second try
+    continues where the first stopped instead of starting over.
     """
     from .base import ANY_WEIGHT_EXTENSIONS, is_model_cached
     from ..utils.download_state import (
@@ -767,10 +772,15 @@ async def track_model_download(config: ModelConfig, load, *, force: bool = False
     try:
         await run_load()
     except OSError as exc:
-        unverified = [] if marked else [repo for repo in repos if verified_snapshot_complete(repo) is None]
-        if not unverified or check_model_loaded(config):
+        # One dropped connection should not end a multi-gigabyte download.
+        # The retry used to be reserved for models that looked cached but had
+        # no verification record, so a manual download (force=True) never
+        # retried at all — the marker it writes made `unverified` empty and
+        # the failure went straight to the user.
+        unverified = [repo for repo in repos if verified_snapshot_complete(repo) is None]
+        if (not force and not unverified) or check_model_loaded(config):
             raise
-        logger.warning("Loading %s failed with an unverified snapshot, retrying online: %s", config.model_name, exc)
+        logger.warning("Loading %s failed, retrying online: %s", config.model_name, exc)
         for repo in unverified:
             mark_download_started(repo)
         try:

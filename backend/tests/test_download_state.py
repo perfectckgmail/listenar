@@ -173,6 +173,45 @@ async def test_failed_download_leaves_marker_and_model_not_installed(hf_cache):
 
 
 @pytest.mark.asyncio
+async def test_forced_download_retries_once_after_a_dropped_connection(hf_cache):
+    """A manual download that dies on a flaky connection gets one more try.
+
+    The retry used to be reserved for models that looked cached but had no
+    verification record, so a manual download never retried at all: the
+    marker it wrote made the retry list empty and the failure went straight
+    to the user.
+    """
+    attempts = []
+
+    async def load():
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise OSError("We couldn't connect to 'https://huggingface.co'")
+        _write_snapshot(hf_cache, FULL_SNAPSHOT)
+
+    await track_model_download(CONFIG, load, force=True)
+
+    assert len(attempts) == 2
+    assert is_download_in_progress(REPO) is False
+    assert verified_snapshot_complete(REPO) is True
+
+
+@pytest.mark.asyncio
+async def test_forced_download_retries_only_once(hf_cache):
+    attempts = []
+
+    async def load():
+        attempts.append(1)
+        raise OSError("connection reset")
+
+    with pytest.raises(OSError, match="connection reset"):
+        await track_model_download(CONFIG, load, force=True)
+
+    assert len(attempts) == 2
+    assert is_download_in_progress(REPO) is True
+
+
+@pytest.mark.asyncio
 async def test_successful_download_records_snapshot_and_clears_marker(hf_cache):
     async def load():
         assert is_download_in_progress(REPO) is True

@@ -17,6 +17,7 @@ import numpy as np
 from ..utils.audio import normalize_audio, load_audio
 from ..utils.download_state import is_download_in_progress, verified_snapshot_complete
 from ..utils.hf_offline_patch import force_offline_if_cached
+from ..utils.model_errors import classify_model_error
 from ..utils.progress import get_progress_manager
 from ..utils.hf_progress import HFProgressTracker, create_hf_progress_callback
 from ..utils.tasks import get_task_manager
@@ -374,9 +375,14 @@ def model_load_progress(
         with force_offline_if_cached(is_cached, model_name):
             yield tracker_context
     except Exception as e:
-        # Report error to both managers
-        progress_manager.mark_error(model_name, str(e))
-        task_manager.error_download(model_name, str(e))
+        # Report the classified failure to both managers. The original
+        # exception goes to the log: the user-facing message names the cause
+        # but replaces its detail, so without the log entry the real reason
+        # for the failure would be lost.
+        logger.exception("Model load failed for %s", model_name)
+        failure = classify_model_error(e)
+        progress_manager.mark_error(model_name, failure.message, failure.code)
+        task_manager.error_download(model_name, failure.message, failure.code)
         raise
     else:
         # Only mark complete if we were tracking a download

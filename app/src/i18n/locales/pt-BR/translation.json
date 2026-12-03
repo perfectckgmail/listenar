@@ -1199,7 +1199,13 @@
       "title": "Problemas",
       "clearAll": "Limpar Tudo",
       "noDetails": "Nenhum detalhe de erro disponível. Tente baixar novamente.",
-      "startedAt": "iniciado às {{time}}"
+      "startedAt": "iniciado às {{time}}",
+      "errors": {
+        "diskFull": "Não há espaço livre suficiente em disco para gravar os arquivos do modelo. Libere espaço e baixe o modelo novamente.",
+        "weightsIncomplete": "Os arquivos do modelo não foram baixados por completo, algo que tanto uma conexão caída quanto um disco cheio podem causar. Verifique a rede e tente de novo; se continuar falhando, exclua o modelo em Configurações > Armazenamento e baixe-o novamente.",
+        "connection": "Não foi possível acessar o servidor de modelos. Verifique a rede e tente de novo.",
+        "unknown": "O download falhou por um motivo desconhecido. Veja o log para os detalhes."
+      }
     },
     "detail": {
       "loadingInfo": "Carregando informações do modelo…",

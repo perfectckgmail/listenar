@@ -62,11 +62,13 @@ async def get_active_tasks():
 
         if task:
             error = task.error
+            error_code = task.error_code
             if not error:
                 with progress_manager._lock:
                     pm_data = progress_manager._progress.get(model_name)
                     if pm_data:
                         error = pm_data.get("error")
+                        error_code = error_code or pm_data.get("error_code")
             prog = progress or {}
             if not prog:
                 with progress_manager._lock:
@@ -79,6 +81,7 @@ async def get_active_tasks():
                     status=task.status,
                     started_at=task.started_at,
                     error=error,
+                    error_code=error_code,
                     progress=prog.get("progress"),
                     current=prog.get("current"),
                     total=prog.get("total"),
@@ -101,6 +104,7 @@ async def get_active_tasks():
                     status=progress.get("status", "downloading"),
                     started_at=started_at,
                     error=progress.get("error"),
+                    error_code=progress.get("error_code"),
                     progress=progress.get("progress"),
                     current=progress.get("current"),
                     total=progress.get("total"),
