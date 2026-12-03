@@ -83,12 +83,20 @@ jobs:
             "Listenar-Windows-x64-setup.exe"
           do
             echo "=== $pair ==="
+            echo "signature file: $(stat -c%s "bundle/$pair.sig") bytes"
+            head -c 60 "bundle/$pair.sig"; echo
             # Tauri writes the signature file with the minisign signature
-            # base64 encoded inside it, and the command line tool wants the
-            # signature itself. The app decodes the field of the updater feed
-            # the same way before it verifies.
-            base64 -d "bundle/$pair.sig" > "${RUNNER_TEMP}/$pair.sig"
-            minisign -V -p updater.pub -m "${RUNNER_TEMP}/$pair.sig" -x "bundle/$pair"
+            # base64 encoded inside it. The command line tool wants the
+            # signature itself, and the app decodes the field of the updater
+            # feed the same way before it verifies. A file that already holds
+            # the signature is used as it is.
+            if head -c 20 "bundle/$pair.sig" | grep -q "untrusted comment"; then
+              cp "bundle/$pair.sig" "bundle/$pair.sig.txt"
+            else
+              base64 -d "bundle/$pair.sig" > "bundle/$pair.sig.txt" || cp "bundle/$pair.sig" "bundle/$pair.sig.txt"
+            fi
+            head -c 60 "bundle/$pair.sig.txt"; echo
+            minisign -V -p updater.pub -m "bundle/$pair.sig.txt" -x "bundle/$pair"
           done
 
       # The installer bundles the Python sidecar, and the sidecar is where the
