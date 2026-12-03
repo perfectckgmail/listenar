@@ -901,7 +901,8 @@
         "description": "Captura desde cualquier parte de tu equipo con un atajo global.",
         "globalShortcut": {
           "title": "Atajo global",
-          "description": "Mantén pulsado el atajo para grabar desde cualquier parte de tu equipo. Suelta para transcribir."
+          "description": "Mantén pulsado el atajo para grabar desde cualquier parte de tu equipo. Suelta para transcribir.",
+          "requiresRunning": "El atajo solo funciona mientras la aplicación está en marcha. Si cierras la ventana principal, la aplicación se cierra por completo y el atajo deja de responder."
         },
         "pushToTalk": {
           "title": "Atajo de pulsar para hablar",

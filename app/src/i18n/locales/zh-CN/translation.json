@@ -1002,7 +1002,8 @@
         "description": "使用全局快捷键在系统的任何位置进行捕获。",
         "globalShortcut": {
           "title": "全局快捷键",
-          "description": "按住快捷键即可在系统的任何位置录制。松开后进行转录。"
+          "description": "按住快捷键即可在系统的任何位置录制。松开后进行转录。",
+          "requiresRunning": "快捷键仅在应用运行时生效。关闭主窗口会完全退出应用，届时快捷键不再响应。"
         },
         "pushToTalk": {
           "title": "按住说话快捷键",

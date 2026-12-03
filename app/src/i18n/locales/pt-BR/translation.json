@@ -901,7 +901,8 @@
         "description": "Capture de qualquer lugar da sua máquina com um atalho global.",
         "globalShortcut": {
           "title": "Atalho global",
-          "description": "Segure o atalho para gravar de qualquer lugar da sua máquina. Solte para transcrever."
+          "description": "Segure o atalho para gravar de qualquer lugar da sua máquina. Solte para transcrever.",
+          "requiresRunning": "O atalho só funciona enquanto o aplicativo está em execução. Fechar a janela principal encerra o aplicativo por completo, e o atalho para de responder."
         },
         "pushToTalk": {
           "title": "Atalho de apertar para falar",

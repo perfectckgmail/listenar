@@ -901,7 +901,8 @@
         "description": "Acquisisci audio da qualsiasi punto del tuo computer con una scorciatoia globale.",
         "globalShortcut": {
           "title": "Scorciatoia globale",
-          "description": "Tieni premuta la scorciatoia per registrare da qualsiasi punto del tuo computer. Rilascia per trascrivere."
+          "description": "Tieni premuta la scorciatoia per registrare da qualsiasi punto del tuo computer. Rilascia per trascrivere.",
+          "requiresRunning": "La scorciatoia funziona solo mentre l'app è in esecuzione. Chiudendo la finestra principale l'app si chiude del tutto e la scorciatoia non risponde più."
         },
         "pushToTalk": {
           "title": "Scorciatoia Push-to-talk",

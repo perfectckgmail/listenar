@@ -272,6 +272,9 @@ export function CapturesPage() {
               />
             }
           />
+          <p className="text-xs text-muted-foreground mt-1.5">
+            {t('settings.captures.dictation.globalShortcut.requiresRunning')}
+          </p>
           <InputMonitoringNotice enabled={hotkeyEnabled} />
         </div>
 

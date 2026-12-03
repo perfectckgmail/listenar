@@ -901,7 +901,8 @@
         "description": "使用全域快捷鍵從電腦上任何位置進行擷取。",
         "globalShortcut": {
           "title": "全域快捷鍵",
-          "description": "按住快捷鍵以從電腦上任何位置錄音。放開後進行轉錄。"
+          "description": "按住快捷鍵以從電腦上任何位置錄音。放開後進行轉錄。",
+          "requiresRunning": "快捷鍵僅在應用程式執行時生效。關閉主視窗會完全結束應用程式，屆時快捷鍵不再回應。"
         },
         "pushToTalk": {
           "title": "按住說話快捷鍵",

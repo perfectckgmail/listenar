@@ -1511,18 +1511,26 @@ async fn debug_clipboard_roundtrip(
 /// Final step of the main-window close flow, after the frontend has had its
 /// chance to stop the server.
 ///
-/// On Linux, closing the main window must exit the process: the hidden dictate
-/// pill webview is still a window, so Tauri would otherwise keep running with
-/// no UI, the backend already stopped, and `speak_monitor` retrying
-/// `/events/speak` every 30 s (#1040). On macOS and Windows the window just
-/// closes, as before, so "Keep server running" plus the global hotkey keep
-/// dictation available without the main window.
+/// Closing the main window must exit the process on every platform: the hidden
+/// dictate pill webview is still a window, so Tauri would otherwise keep running
+/// with no UI, the backend already stopped, and `speak_monitor` retrying
+/// `/events/speak` every 30 s (#1040). The same happened on macOS and Windows,
+/// where the window just closed and the app — with its WebView2 runtime and the
+/// server sidecar inside it — stayed alive with nothing left on screen.
+///
+/// "Keep server running" still applies to the backend: the server is asked to
+/// survive, but the app itself is gone, so the global hotkey stops working
+/// until the app is started again.
 fn finish_main_window_close(window: &tauri::Window) {
-    if cfg!(target_os = "linux") {
-        window.app_handle().exit(0);
-    } else {
-        window.close().ok();
+    // The hidden dictate pill is a window like any other, and Tauri keeps the
+    // app alive while one exists. Closing only the main window therefore left
+    // the process running — with the WebView2 runtime and the server sidecar
+    // inside it — and no window left to reach them through. Close the pill
+    // and quit for real on every platform.
+    if let Some(pill) = window.app_handle().get_webview_window(DICTATE_WINDOW_LABEL) {
+        let _ = pill.close();
     }
+    window.app_handle().exit(0);
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -1755,7 +1763,8 @@ pub fn run() {
                 RunEvent::Exit => {
                     let state = app.state::<ServerState>();
                     let keep_running = *state.keep_running_on_close.lock().unwrap();
-                    let has_pid = state.server_pid.lock().unwrap().is_some();
+                    let pid = state.server_pid.lock().unwrap().take();
+                    let has_pid = pid.is_some();
                     println!("RunEvent::Exit — keep_running={}, has_pid={}", keep_running, has_pid);
 
                     if keep_running {
@@ -1789,25 +1798,73 @@ pub fn run() {
                             Ok(resp) => println!("Watchdog disable response: {}", resp.status()),
                             Err(e) => eprintln!("Failed to disable watchdog: {}", e),
                         }
-                    } else {
-                        // Server will self-terminate via parent-pid watchdog when
-                        // this process exits. On Unix, also send SIGTERM for
-                        // immediate cleanup.
-                        println!("RunEvent::Exit - server will self-terminate via watchdog");
-
+                    } else if let Some(pid) = pid {
+                        // Stop the sidecar we own. It is either the one this
+                        // session spawned or a listenar-server left over from
+                        // an earlier session that we reused — both are ours to
+                        // clean up, or they would outlive the app with nobody
+                        // watching them.
+                        //
+                        // Unix kills the process group. Windows has no such
+                        // thing, so the server is asked to shut itself down
+                        // over HTTP; its own parent-pid watchdog covers the
+                        // case where the request does not arrive.
                         #[cfg(unix)]
                         {
-                            if let Some(pid) = state.server_pid.lock().unwrap().take() {
-                                use std::process::Command;
-                                let _ = Command::new("kill")
-                                    .args(["-TERM", "--", &format!("-{}", pid)])
-                                    .output();
-                                std::thread::sleep(std::time::Duration::from_millis(100));
-                                let _ = Command::new("kill")
-                                    .args(["-9", "--", &format!("-{}", pid)])
-                                    .output();
-                                let _ = Command::new("kill")
-                                    .args(["-9", &pid.to_string()])
+                            use std::process::Command;
+                            let _ = Command::new("kill")
+                                .args(["-TERM", "--", &format!("-{}", pid)])
+                                .output();
+                            std::thread::sleep(std::time::Duration::from_millis(100));
+                            let _ = Command::new("kill")
+                                .args(["-9", "--", &format!("-{}", pid)])
+                                .output();
+                            let _ = Command::new("kill")
+                                .args(["-9", &pid.to_string()])
+                                .output();
+                        }
+
+                        #[cfg(windows)]
+                        {
+                            // Ask the server to terminate itself. The response is
+                            // only an acknowledgement, so the pid stays as the
+                            // fallback: if the request never lands (the port is
+                            // already gone, or the server is wedged) the
+                            // process would outlive the app. The server's own
+                            // parent-pid watchdog is the second safety net.
+                            let asked = reqwest::blocking::Client::builder()
+                                .timeout(std::time::Duration::from_secs(2))
+                                .build()
+                                .ok()
+                                .and_then(|client| {
+                                    client
+                                        .post(&format!("http://127.0.0.1:{}/shutdown", SERVER_PORT))
+                                        .send()
+                                        .ok()
+                                })
+                                .is_some();
+                            if !asked {
+                                println!(
+                                    "Shutdown request did not go through, falling back to pid {}",
+                                    pid
+                                );
+                            }
+                            // Give the graceful path a moment to unwind.
+                            std::thread::sleep(std::time::Duration::from_millis(300));
+                            // Only kill a process that is still our sidecar. The
+                            // pid is checked against the image name so a stale
+                            // pid cannot take down an unrelated program.
+                            let still_listening = std::process::Command::new("tasklist")
+                                .args(["/FI", &format!("PID eq {}", pid), "/NH", "/FO", "CSV"])
+                                .output()
+                                .ok()
+                                .and_then(|out| String::from_utf8(out.stdout).ok())
+                                .map(|listing| listing.contains("listenar-server"))
+                                .unwrap_or(false);
+                            if still_listening {
+                                println!("Sidecar still running, force killing pid {}", pid);
+                                let _ = std::process::Command::new("taskkill")
+                                    .args(["/F", "/T", "/PID", &pid.to_string()])
                                     .output();
                             }
                         }

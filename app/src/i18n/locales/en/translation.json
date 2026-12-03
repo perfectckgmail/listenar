@@ -1002,7 +1002,8 @@
         "description": "Capture from anywhere on your machine with a global shortcut.",
         "globalShortcut": {
           "title": "Global shortcut",
-          "description": "Hold the shortcut to record from anywhere on your machine. Release to transcribe."
+          "description": "Hold the shortcut to record from anywhere on your machine. Release to transcribe.",
+          "requiresRunning": "The shortcut only works while the app is running. Closing the main window quits the app completely, and the shortcut stops responding."
         },
         "pushToTalk": {
           "title": "Push-to-talk shortcut",

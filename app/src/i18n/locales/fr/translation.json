@@ -901,7 +901,8 @@
         "description": "Capturez depuis n'importe où sur votre machine avec un raccourci global.",
         "globalShortcut": {
           "title": "Raccourci global",
-          "description": "Maintenez le raccourci pour enregistrer depuis n'importe où sur votre machine. Relâchez pour transcrire."
+          "description": "Maintenez le raccourci pour enregistrer depuis n'importe où sur votre machine. Relâchez pour transcrire.",
+          "requiresRunning": "Le raccourci ne fonctionne que tant que l'application est ouverte. Fermer la fenêtre principale ferme complètement l'application, et le raccourci ne répond plus."
         },
         "pushToTalk": {
           "title": "Raccourci push-to-talk",
