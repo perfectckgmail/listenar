@@ -150,6 +150,29 @@ jobs:
           cp "${updater_bundles[0]}" "${NSIS_DIR}/Listenar-Windows-x64-setup.nsis.zip"
           ls -lh "${NSIS_DIR}"
 
+      # Tauri signs the updater bundle itself. The installer gets its own
+      # signature file so a user who downloaded it by hand can check it the
+      # same way. The secret is the contents of the minisign key file; write
+      # it to a file and point the signer at it, which is how tauri-action
+      # does it too.
+      - name: Sign the installer
+        working-directory: tauri
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          NSIS_DIR="tauri/src-tauri/target/release/bundle/nsis"
+          INSTALLER="${NSIS_DIR}/Listenar-Windows-x64-setup.exe"
+          KEY_FILE="${RUNNER_TEMP}/updater.key"
+          printf '%s' "$TAURI_SIGNING_PRIVATE_KEY" > "${KEY_FILE}"
+          if ! bun run tauri signer sign -f "${KEY_FILE}" "$INSTALLER"; then
+              echo "::notice::the key file form failed, trying the bare key form"
+              bun run tauri signer sign -k "$TAURI_SIGNING_PRIVATE_KEY" "$INSTALLER"
+          fi
+          ls -lh "${INSTALLER}"*
+
       - name: Upload the Windows build
         uses: actions/upload-artifact@v4
         with:
