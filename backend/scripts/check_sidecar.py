@@ -10,8 +10,7 @@ Usage:
     check_sidecar.py <sidecar exe> <module suffix> <text> [<text> ...]
 """
 
-from __future__ import annotations
-
+import contextlib
 import sys
 import tempfile
 from pathlib import Path
@@ -42,8 +41,15 @@ def iter_strings(code) -> list[str]:
 
 
 def main() -> int:
+    # The Windows runner's console is not UTF-8, and a non-ASCII message
+    # would fail the step with an encoding error after the check itself
+    # passed. Keep the output ASCII.
+    for stream in (sys.stdout, sys.stderr):
+        with contextlib.suppress(AttributeError, ValueError):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     if len(sys.argv) < 4:
-        print("用法: check_sidecar.py <sidecar> <module suffix> <text> [<text> ...]", file=sys.stderr)
+        print("usage: check_sidecar.py <sidecar> <module suffix> <text> [<text> ...]", file=sys.stderr)
         return 2
 
     exe = sys.argv[1]
@@ -53,7 +59,7 @@ def main() -> int:
     reader = CArchiveReader(exe)
     pyz_name = next((name for name in reader.toc if name.startswith("PYZ")), None)
     if pyz_name is None:
-        print(f"归档里没有 PYZ：{exe}", file=sys.stderr)
+        print(f"no PYZ in the archive: {exe}", file=sys.stderr)
         return 1
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -63,7 +69,7 @@ def main() -> int:
 
         candidates = [name for name in pyz.toc if name.endswith(module_suffix)]
         if not candidates:
-            print(f"归档里没有模块 {module_suffix}", file=sys.stderr)
+            print(f"the archive has no module ending in {module_suffix}", file=sys.stderr)
             return 1
 
         blob = []
@@ -76,10 +82,10 @@ def main() -> int:
     missing = [needle for needle in needles if needle not in text]
     if missing:
         for needle in missing:
-            print(f"模块里没有这段文字：{needle}", file=sys.stderr)
+            print(f"the module does not carry this text: {needle}", file=sys.stderr)
         return 1
 
-    print(f"OK  {module_suffix} 带着 {len(needles)} 段文字")
+    print(f"OK  {module_suffix} carries {len(needles)} text(s)")
     return 0
 
 
