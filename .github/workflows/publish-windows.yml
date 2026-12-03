@@ -1,0 +1,85 @@
+name: Publish the Windows build
+
+# Take the artifacts of a finished build-windows run and put them on the
+# release. The build itself produces about a gigabyte, and the release CDN is
+# slow from some networks, so the bytes travel from the runner to the release
+# instead of through a workstation.
+#
+# The updater feed (latest.json) is not written here: it also carries the
+# macOS entry, which this workflow has no way to sign for. It is regenerated
+# from the signature this workflow publishes.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The build-windows run whose artifact should be published"
+        required: true
+        type: string
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+
+    steps:
+      - name: Install p7zip
+        run: sudo apt-get update && sudo apt-get install -y p7zip-full
+
+      - name: Download the build artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p bundle
+          gh run download "${{ inputs.run_id }}" \
+            --repo "${{ github.repository }}" \
+            --name windows-installer \
+            --dir bundle
+          ls -lh bundle
+
+      # The installer bundles the Python sidecar, and the sidecar is where the
+      # backend fixes live. Check that the text of the new error messages is
+      # in there: a build that somehow shipped the old backend would look
+      # fine until a user hit the bug again.
+      - name: Check that the fixes are inside the installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extract
+          7z x -y -oextract bundle/Listenar-Windows-x64-setup.exe >/dev/null
+          SIDECAR=$(find extract -name 'listenar-server.exe' | head -1)
+          if [ -z "$SIDECAR" ]; then
+              echo "::error::no listenar-server.exe inside the installer"
+              exit 1
+          fi
+          echo "sidecar: $SIDECAR"
+          for needle in \
+            "not enough free disk space to write the model files" \
+            "The model files were not downloaded completely" \
+            "An error happened while trying to locate the files on the Hub"
+          do
+            if strings -a "$SIDECAR" | grep -qF "$needle"; then
+              echo "OK  the sidecar carries: $needle"
+            else
+              echo "::error::the sidecar is missing: $needle"
+              exit 1
+            fi
+          done
+
+      # Only the four Windows assets are replaced. The macOS entries and the
+      # updater feed are left alone.
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload v0.6.1 \
+            --repo "${{ github.repository }}" \
+            --clobber \
+            bundle/Listenar-Windows-x64-setup.exe \
+            bundle/Listenar-Windows-x64-setup.exe.sig \
+            bundle/Listenar-Windows-x64-setup.nsis.zip \
+            bundle/Listenar-Windows-x64-setup.nsis.zip.sig
+          echo "uploaded"
