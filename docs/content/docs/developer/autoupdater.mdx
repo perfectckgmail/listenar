@@ -49,29 +49,23 @@ description: "豆芽儿·聆章自动更新的工作原理"
 
 ```json
 {
-  "version": "0.2.0",
-  "notes": "Bug fixes and improvements",
-  "pub_date": "2026-01-25T12:00:00Z",
+  "version": "0.6.1",
+  "notes": "这一版的更新说明",
+  "pub_date": "2026-12-02T06:53:22+00:00",
   "platforms": {
     "darwin-aarch64": {
       "signature": "base64_encoded_signature",
-      "url": "https://github.com/perfectckgmail/listenar/releases/download/v0.2.0/listenar_0.2.0_aarch64.app.tar.gz"
-    },
-    "darwin-x86_64": {
-      "signature": "base64_encoded_signature",
-      "url": "https://github.com/perfectckgmail/listenar/releases/download/v0.2.0/listenar_0.2.0_x64.app.tar.gz"
-    },
-    "linux-x86_64": {
-      "signature": "base64_encoded_signature",
-      "url": "https://github.com/perfectckgmail/listenar/releases/download/v0.2.0/listenar_0.2.0_amd64.AppImage"
+      "url": "https://github.com/perfectckgmail/listenar/releases/download/v0.6.1/listenar_aarch64.app.tar.gz"
     },
     "windows-x86_64": {
       "signature": "base64_encoded_signature",
-      "url": "https://github.com/perfectckgmail/listenar/releases/download/v0.2.0/listenar_0.2.0_x64_en-US.msi"
+      "url": "https://github.com/perfectckgmail/listenar/releases/download/v0.6.1/Listenar-Windows-x64-setup.nsis.zip"
     }
   }
 }
 ```
+
+Windows 更新指向的是 NSIS 安装包的 `.nsis.zip`（不是 `.exe`）——Tauri 的更新器要用它做差分和校验；`.exe` 是给人双击安装用的。
 
 ## 签名
 
