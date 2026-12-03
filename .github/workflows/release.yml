@@ -148,6 +148,33 @@ jobs:
           # above that usually means the CUDA runtime got packed in.
           ls -lh ../tauri/src-tauri/binaries/
 
+      # soxr and sentencepiece ship delvewheel-repaired Windows wheels whose
+      # extension DLLs live in a sibling site-packages/<name>.libs/ folder that
+      # each package registers with os.add_dll_directory(). Without that folder
+      # in the bundle, importing soxr dies with "DLL load failed while
+      # importing soxr_ext", which breaks every model load because
+      # transformers.audio_utils imports librosa, which imports soxr. The hooks
+      # in backend/pyi_hooks/ collect those folders; this check makes sure the
+      # result actually landed in the binary before anyone ships it.
+      - name: Verify the Windows DLL folders are bundled
+        if: matrix.platform == 'windows-latest'
+        shell: bash
+        run: |
+          cd backend
+          python - <<'PY'
+          import sys
+          from PyInstaller.archive.readers import CArchiveReader
+
+          reader = CArchiveReader("dist/listenar-server.exe")
+          names = {name.replace("\\", "/") for name in reader.toc}
+          missing = [folder for folder in ("soxr.libs/", "sentencepiece.libs/")
+                     if not any(n.startswith(folder) for n in names)]
+          if missing:
+              print("::error::missing DLL folders in the sidecar:", ", ".join(missing))
+              sys.exit(1)
+          print("OK: soxr.libs/ and sentencepiece.libs/ are bundled")
+          PY
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
