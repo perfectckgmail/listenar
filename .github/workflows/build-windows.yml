@@ -110,6 +110,13 @@ jobs:
             "not enough free disk space to write the model files" \
             "The model files were not downloaded completely" \
             "An error happened while trying to locate the files on the Hub"
+          # The watchdog that stops the server together with the app lives in
+          # its own module, so it is looked up there.
+          python scripts/check_sidecar.py \
+            dist/listenar-server.exe \
+            "backend.server" \
+            "Arming parent watchdog for PID" \
+            "Parent watchdog started, monitoring PID"
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -186,7 +193,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          NSIS_DIR="tauri/src-tauri/target/release/bundle/nsis"
+          # The paths are relative to the tauri directory this step runs in.
+          NSIS_DIR="src-tauri/target/release/bundle/nsis"
           INSTALLER="${NSIS_DIR}/Listenar-Windows-x64-setup.exe"
           KEY_FILE="${RUNNER_TEMP}/updater.key"
           # The secret holds either the key itself or the path to a file that

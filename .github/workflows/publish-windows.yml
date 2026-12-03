@@ -75,21 +75,34 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --quiet pyinstaller
+          # The runner's system Python is managed by the operating system and
+          # refuses installs, so PyInstaller goes into a throwaway virtual
+          # environment instead.
+          python3 -m venv "${RUNNER_TEMP}/pyenv"
+          "${RUNNER_TEMP}/pyenv/bin/pip" install --quiet pyinstaller
           mkdir -p extract
           7z x -y -oextract bundle/Listenar-Windows-x64-setup.exe >/dev/null
           SIDECAR=$(find extract -name 'listenar-server.exe' | head -1)
           if [ -z "$SIDECAR" ]; then
               echo "::error::no listenar-server.exe inside the installer"
+              ls -R extract | head -50
               exit 1
           fi
           echo "sidecar: $SIDECAR"
-          python backend/scripts/check_sidecar.py \
+          PY="${RUNNER_TEMP}/pyenv/bin/python"
+          "$PY" backend/scripts/check_sidecar.py \
             "$SIDECAR" \
             "backend.utils.model_errors" \
             "not enough free disk space to write the model files" \
             "The model files were not downloaded completely" \
             "An error happened while trying to locate the files on the Hub"
+          # The watchdog that stops the server with the app lives in its own
+          # module, so it is looked up there.
+          "$PY" backend/scripts/check_sidecar.py \
+            "$SIDECAR" \
+            "backend.server" \
+            "Arming parent watchdog for PID" \
+            "Parent watchdog started, monitoring PID"
 
       # Only the four Windows assets are replaced. The macOS entries and the
       # updater feed are left alone.
