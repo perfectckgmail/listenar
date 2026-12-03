@@ -16,6 +16,11 @@ full disk — is gone, and only the misdiagnosis is left. This module turns the
 failures we recognise into a stable code plus an English fallback message. The
 code is what the app localises; the message is what an API client or a log
 reader gets.
+
+A download that never got going fails differently: the hub lookup itself
+raises, and transformers reports that it could not locate the files on the
+Hub and has no snapshot on disk. That is a network problem too, and the
+message says so.
 """
 
 from __future__ import annotations
@@ -42,8 +47,11 @@ _WEIGHTS_MISSING_MARKERS = (
 # The download itself never made it through.
 _CONNECTION_MARKERS = (
     "We couldn't connect to",
+    "An error happened while trying to locate the files on the Hub",
+    "LocalEntryNotFoundError",
     "Connection error",
     "Connection reset",
+    "Connection refused",
     "Read timed out",
     "ReadTimeout",
     "RemoteDisconnected",

@@ -65,6 +65,24 @@ def test_connection_failures_are_reported_as_a_network_problem():
     assert failure.code == CONNECTION
 
 
+def test_unreachable_hub_is_reported_as_a_network_problem():
+    """The shape a download that never started takes.
+
+    The hub lookup raises before the weight lookup is ever reached, so
+    transformers reports that it could not locate the files on the Hub and
+    has no snapshot on disk.
+    """
+    failure = classify_model_error(
+        OSError(
+            "An error happened while trying to locate the files on the Hub and we cannot "
+            "find the appropriate snapshot folder for the specified revision on the local "
+            "disk. Please check your internet connection and try again."
+        )
+    )
+
+    assert failure.code == CONNECTION
+
+
 def test_unclassified_failures_keep_the_original_text():
     failure = classify_model_error(RuntimeError("CUDA out of memory"))
 
