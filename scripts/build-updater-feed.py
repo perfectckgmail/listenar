@@ -10,6 +10,7 @@ bundler wrote next to the updater archive.
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import json
 import pathlib
@@ -26,8 +27,15 @@ def read_version() -> str:
 
 
 def signature_of(sig_path: pathlib.Path) -> str:
-    """Return the base64 signature the updater plugin expects."""
-    return sig_path.read_text(encoding="utf-8").strip()
+    """Return the base64 signature the updater plugin expects.
+
+    The plugin base64-decodes the field before it hands it to the minisign
+    crate, and the signature file holds the minisign signature as plain text.
+    The file therefore has to be encoded here. Putting its text in as it is
+    leaves the updater unable to verify anything it downloads: the decode
+    fails and every update check reports a bad signature.
+    """
+    return base64.b64encode(sig_path.read_bytes()).decode("ascii")
 
 
 def main() -> int:
