@@ -9,9 +9,6 @@ name: Build Windows installer
 # existing release assets are left untouched.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 jobs:
   build-windows:
