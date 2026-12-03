@@ -20,7 +20,13 @@ from PyInstaller.archive.readers import CArchiveReader, ZlibArchiveReader
 
 
 def iter_strings(code) -> list[str]:
-    """Every string constant in a code object and the ones it nests."""
+    """Every string constant in a code object and the ones it nests.
+
+    Constants are not only plain strings: a tuple of markers is one constant
+    holding several strings, and a nested code object holds its own. Both
+    have to be walked, or a message that only ever appears inside a tuple of
+    markers is reported as missing.
+    """
     out: list[str] = []
     stack = [code]
     while stack:
@@ -28,6 +34,8 @@ def iter_strings(code) -> list[str]:
         for const in current.co_consts:
             if isinstance(const, str):
                 out.append(const)
+            elif isinstance(const, (tuple, frozenset, list, set)):
+                out.extend(item for item in const if isinstance(item, str))
             elif hasattr(const, "co_consts"):
                 stack.append(const)
     return out
