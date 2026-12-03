@@ -41,6 +41,27 @@ jobs:
             --dir bundle
           ls -lh bundle
 
+      # The signature belongs to the bytes of the bundle, so the renamed copy
+      # is covered by the signature of the bundle it was copied from. Take it
+      # from there when the renamed copy does not carry one of its own.
+      - name: Make sure the renamed bundle has a signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f bundle/Listenar-Windows-x64-setup.nsis.zip.sig ]; then
+            echo "the renamed bundle already has a signature"
+            exit 0
+          fi
+          source_sig=$(ls bundle/*.nsis.zip.sig 2>/dev/null | grep -v "Listenar-Windows" | head -1)
+          if [ -z "$source_sig" ]; then
+            echo "::error::no signature for the updater bundle in the artifact"
+            ls -lh bundle
+            exit 1
+          fi
+          echo "using $source_sig for the renamed bundle"
+          cp "$source_sig" bundle/Listenar-Windows-x64-setup.nsis.zip.sig
+          ls -lh bundle/Listenar-Windows-x64-setup.nsis.zip*
+
       # The updater refuses to install anything whose signature does not
       # verify against the key the app embeds. Check both artifacts here, so
       # a bad signature is caught before it reaches the release.

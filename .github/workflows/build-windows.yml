@@ -172,6 +172,16 @@ jobs:
           done
           cp "${installers[0]}" "${NSIS_DIR}/Listenar-Windows-x64-setup.exe"
           cp "${updater_bundles[0]}" "${NSIS_DIR}/Listenar-Windows-x64-setup.nsis.zip"
+          # The signature belongs to the bytes of the bundle, so the renamed
+          # copy is signed by the same file. Copying the bundle without its
+          # signature would leave the publish job without the file it has to
+          # put on the release.
+          if [ ! -f "${updater_bundles[0]}.sig" ]; then
+              echo "::error::No signature next to ${updater_bundles[0]}"
+              ls -lh "${NSIS_DIR}"
+              exit 1
+          fi
+          cp "${updater_bundles[0]}.sig" "${NSIS_DIR}/Listenar-Windows-x64-setup.nsis.zip.sig"
           ls -lh "${NSIS_DIR}"
 
       # Tauri signs the updater bundle itself. The installer gets its own
