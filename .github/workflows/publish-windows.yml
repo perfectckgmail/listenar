@@ -24,8 +24,10 @@ jobs:
       actions: read
 
     steps:
-      - name: Install p7zip
-        run: sudo apt-get update && sudo apt-get install -y p7zip-full
+      - uses: actions/checkout@v4
+
+      - name: Install p7zip and minisign
+        run: sudo apt-get update && sudo apt-get install -y p7zip-full minisign
 
       - name: Download the build artifact
         env:
@@ -38,6 +40,22 @@ jobs:
             --name windows-installer \
             --dir bundle
           ls -lh bundle
+
+      # The updater refuses to install anything whose signature does not
+      # verify against the key the app embeds. Check both artifacts here, so
+      # a bad signature is caught before it reaches the release.
+      - name: Verify the signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -r '.plugins.updater.pubkey' tauri/src-tauri/tauri.conf.json > updater.pub
+          for pair in \
+            "Listenar-Windows-x64-setup.nsis.zip" \
+            "Listenar-Windows-x64-setup.exe"
+          do
+            echo "=== $pair ==="
+            minisign -V -p updater.pub -m "bundle/$pair.sig" -x "bundle/$pair"
+          done
 
       # The installer bundles the Python sidecar, and the sidecar is where the
       # backend fixes live. Check that the text of the new error messages is
