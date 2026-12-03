@@ -1,0 +1,158 @@
+name: Build Windows installer
+
+# A Windows-only build of the installer and the updater bundle.
+#
+# The Release workflow builds every platform at once, which means a single
+# missing Apple signing secret takes the macOS jobs down with it. This
+# workflow builds only what Windows needs and hands the artifacts back as a
+# workflow artifact, so a Windows rebuild can be done on its own and the
+# existing release assets are left untouched.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      # The plain PyPI torch wheel for Windows ships the CUDA runtime, about
+      # 2.5 GB of it. PyInstaller would pack all of that into the sidecar and
+      # the setup.exe would balloon. The CPU-only wheel is installed first so
+      # requirements.txt finds torch already satisfied and never pulls the
+      # CUDA build. Both versions are pinned to a matched pair: the CPU index
+      # ships torchaudio only up to 2.11 while torch goes further, and an
+      # unmatched pair does not resolve.
+      - name: Install CPU-only PyTorch (Windows)
+        run: |
+          pip install "torch==2.10.0+cpu" "torchaudio==2.10.0+cpu" --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+          pip install -r backend/requirements.txt
+          pip install --no-deps chatterbox-tts
+          pip install --no-deps hume-tada
+          pip install --no-deps omnivoice
+
+      - name: Build Python server (Windows)
+        shell: bash
+        run: |
+          cd backend
+          python build_binary.py
+          python build_binary.py --shim
+
+          # Get platform tuple
+          PLATFORM=$(rustc --print host-tuple)
+
+          # Create binaries directory
+          mkdir -p ../tauri/src-tauri/binaries
+
+          # Copy with platform suffix
+          cp dist/listenar-server.exe ../tauri/src-tauri/binaries/listenar-server-${PLATFORM}.exe
+          cp dist/listenar-mcp.exe ../tauri/src-tauri/binaries/listenar-mcp-${PLATFORM}.exe
+          echo "Built listenar-server-${PLATFORM}.exe"
+          echo "Built listenar-mcp-${PLATFORM}.exe"
+          # The sidecar size is what drives the setup.exe size, so keep an eye
+          # on it. A CPU-only torch build lands around 500 MB; anything much
+          # above that usually means the CUDA runtime got packed in.
+          ls -lh ../tauri/src-tauri/binaries/
+
+      # soxr and sentencepiece ship delvewheel-repaired Windows wheels whose
+      # extension DLLs live in a sibling site-packages/<name>.libs/ folder that
+      # each package registers with os.add_dll_directory(). Without that folder
+      # in the bundle, importing soxr dies with "DLL load failed while
+      # importing soxr_ext", which breaks every model load because
+      # transformers.audio_utils imports librosa, which imports soxr. The hooks
+      # in backend/pyi_hooks/ collect those folders; this check makes sure the
+      # result actually landed in the binary before anyone ships it.
+      - name: Verify the Windows DLL folders are bundled
+        shell: bash
+        run: |
+          cd backend
+          python - <<'PY'
+          import sys
+          from PyInstaller.archive.readers import CArchiveReader
+
+          reader = CArchiveReader("dist/listenar-server.exe")
+          names = {name.replace("\\", "/") for name in reader.toc}
+          missing = [folder for folder in ("soxr.libs/", "sentencepiece.libs/")
+                     if not any(n.startswith(folder) for n in names)]
+          if missing:
+              print("::error::missing DLL folders in the sidecar:", ", ".join(missing))
+              sys.exit(1)
+          print("OK: soxr.libs/ and sentencepiece.libs/ are bundled")
+          PY
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./tauri/src-tauri -> target"
+
+      - name: Install dependencies
+        run: bun install
+
+      # createUpdaterArtifacts is on, so Tauri signs the updater bundle with
+      # the updater key. The signature has to be the one the app's embedded
+      # public key accepts, or the update check fails on the user's machine.
+      - name: Build the NSIS installer and the updater bundle
+        working-directory: tauri
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: bun run tauri build --bundles nsis
+
+      # The NSIS installer is named after the product, which is Chinese. Ship a
+      # second copy under a stable ASCII name so the download link in README.md
+      # keeps working from release to release. The updater bundle is a
+      # separate artifact -- it is what the app downloads on an update -- so it
+      # is renamed on its own rather than copied from the installer.
+      - name: Name the installer and the updater bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          NSIS_DIR="tauri/src-tauri/target/release/bundle/nsis"
+          shopt -s nullglob
+          installers=("${NSIS_DIR}"/*setup.exe)
+          updater_bundles=("${NSIS_DIR}"/*.nsis.zip)
+          if [ ${#installers[@]} -eq 0 ]; then
+              echo "::error::No NSIS setup.exe found in ${NSIS_DIR}"
+              exit 1
+          fi
+          if [ ${#updater_bundles[@]} -eq 0 ]; then
+              echo "::error::No updater bundle found in ${NSIS_DIR}"
+              exit 1
+          fi
+          for installer in "${installers[@]}"; do
+              echo "=== $(basename "$installer") ==="
+              du -h "$installer"
+          done
+          cp "${installers[0]}" "${NSIS_DIR}/Listenar-Windows-x64-setup.exe"
+          cp "${updater_bundles[0]}" "${NSIS_DIR}/Listenar-Windows-x64-setup.nsis.zip"
+          ls -lh "${NSIS_DIR}"
+
+      - name: Upload the Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: tauri/src-tauri/target/release/bundle/nsis
+          retention-days: 7
