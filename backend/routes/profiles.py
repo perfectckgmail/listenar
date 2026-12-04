@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from .. import config, models
 from ..utils.http import safe_content_disposition
+from ..utils.uploads import read_upload_bytes, save_upload_to_temp
 from ..database import VoiceProfile as DBVoiceProfile, get_db
 from ..services import channels, export_import, personality, profiles
 from ..services.profiles import _profile_to_response
@@ -50,12 +51,7 @@ async def import_profile(
     """Import a voice profile from a ZIP archive."""
     MAX_FILE_SIZE = 100 * 1024 * 1024
 
-    content = await file.read()
-
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=400, detail=f"File too large. Maximum size is {MAX_FILE_SIZE / (1024 * 1024)}MB"
-        )
+    content = await read_upload_bytes(file, max_bytes=MAX_FILE_SIZE)
 
     try:
         profile = await export_import.import_profile_from_zip(content, db)
@@ -148,6 +144,8 @@ async def delete_profile(
 
 SAMPLE_MAX_FILE_SIZE = 50 * 1024 * 1024  # 50 MB
 SAMPLE_UPLOAD_CHUNK_SIZE = 1024 * 1024  # 1 MB
+# An avatar is a small picture, and nothing needs the headroom the samples do.
+AVATAR_MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 
 
 @router.post("/profiles/{profile_id}/samples", response_model=models.ProfileSampleResponse)
@@ -232,10 +230,11 @@ async def upload_profile_avatar(
     db: Session = Depends(get_db),
 ):
     """Upload or update avatar image for a profile."""
-    with tempfile.NamedTemporaryFile(delete=False, suffix=Path(file.filename or "").suffix) as tmp:
-        content = await file.read()
-        tmp.write(content)
-        tmp_path = tmp.name
+    tmp_path = await save_upload_to_temp(
+        file,
+        max_bytes=AVATAR_MAX_FILE_SIZE,
+        suffix=Path(file.filename or "").suffix,
+    )
 
     try:
         profile = await profiles.upload_avatar(profile_id, tmp_path, db)

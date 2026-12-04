@@ -14,6 +14,7 @@ from .. import config, models
 from ..services import export_import, history
 from ..utils.ffmpeg import encode_audio
 from ..utils.http import safe_content_disposition
+from ..utils.uploads import read_upload_bytes
 from ..database import Generation as DBGeneration, VoiceProfile as DBVoiceProfile, get_db
 
 router = APIRouter()
@@ -51,12 +52,7 @@ async def import_generation(
     """Import a generation from a ZIP archive."""
     MAX_FILE_SIZE = 50 * 1024 * 1024
 
-    content = await file.read()
-
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=400, detail=f"File too large. Maximum size is {MAX_FILE_SIZE / (1024 * 1024)}MB"
-        )
+    content = await read_upload_bytes(file, max_bytes=MAX_FILE_SIZE)
 
     try:
         result = await export_import.import_generation_from_zip(content, db)

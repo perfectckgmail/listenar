@@ -1,7 +1,6 @@
 """Transcription endpoints."""
 
 import asyncio
-import tempfile
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -10,10 +9,13 @@ from .. import models
 from ..services import transcribe
 from ..services.task_queue import create_background_task
 from ..utils.tasks import get_task_manager
+from ..utils.uploads import save_upload_to_temp
 
 router = APIRouter()
 
 UPLOAD_CHUNK_SIZE = 1024 * 1024  # 1MB
+# The same ceiling /generate/import puts on an imported clip.
+TRANSCRIBE_MAX_BYTES = 200 * 1024 * 1024  # 200 MB
 
 # Whisper always works on 16 kHz mono audio.
 WHISPER_SAMPLE_RATE = 16000
@@ -33,10 +35,9 @@ async def transcribe_audio(
     uploaded_ext = Path(file.filename or "").suffix.lower()
     file_suffix = uploaded_ext if uploaded_ext in ALLOWED_AUDIO_EXTS else ".wav"
 
-    with tempfile.NamedTemporaryFile(suffix=file_suffix, delete=False) as tmp:
-        while chunk := await file.read(UPLOAD_CHUNK_SIZE):
-            tmp.write(chunk)
-        tmp_path = tmp.name
+    tmp_path = str(
+        await save_upload_to_temp(file, max_bytes=TRANSCRIBE_MAX_BYTES, suffix=file_suffix)
+    )
 
     stt_path = tmp_path
     temp_paths = [tmp_path]

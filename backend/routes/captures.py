@@ -13,12 +13,16 @@ from ..database import Capture as DBCapture, get_db
 from ..services import captures as captures_service
 from ..services import settings as settings_service
 from ..services.refinement import RefinementFlags
+from ..utils.uploads import read_upload_bytes
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
 UPLOAD_CHUNK_SIZE = 1024 * 1024  # 1 MB
+# A capture is a recording or a clip, not an archive; anything larger than
+# this is a mistake or an attack.
+CAPTURE_MAX_BYTES = 200 * 1024 * 1024  # 200 MB
 
 
 @router.post("/captures", response_model=models.CaptureCreateResponse)
@@ -30,10 +34,7 @@ async def create_capture_endpoint(
     db: Session = Depends(get_db),
 ):
     """Upload audio, run STT, persist the capture."""
-    chunks = []
-    while chunk := await file.read(UPLOAD_CHUNK_SIZE):
-        chunks.append(chunk)
-    audio_bytes = b"".join(chunks)
+    audio_bytes = await read_upload_bytes(file, max_bytes=CAPTURE_MAX_BYTES)
 
     if not audio_bytes:
         raise HTTPException(status_code=400, detail="Uploaded file is empty")
