@@ -10,6 +10,7 @@ import { useServerHealth } from '@/lib/hooks/useServer';
 import { usePlatform } from '@/platform/PlatformContext';
 import { useServerStore } from '@/stores/serverStore';
 import { SettingRow, SettingSection } from './SettingRow';
+import { SideCard, SettingsPage } from './SettingsPage';
 
 type RestartPhase = 'idle' | 'stopping' | 'waiting' | 'ready';
 
@@ -392,45 +393,213 @@ export function GpuPage() {
 
   if (!health) return null;
 
-  const hasNativeGpu =
+  const hasNativeGpu = Boolean(
     health.gpu_available &&
-    !isCurrentlyCuda &&
-    !isCurrentlyRocm &&
-    health.gpu_type &&
-    !health.gpu_type.includes('CUDA');
+      !isCurrentlyCuda &&
+      !isCurrentlyRocm &&
+      health.gpu_type &&
+      !health.gpu_type.includes('CUDA'),
+  );
 
   return (
-    <div className="space-y-8 max-w-2xl">
-      <GpuInfoCard health={health} />
+    <SettingsPage
+      aside={
+        <GpuAside
+          health={health}
+          cudaAvailable={cudaAvailable}
+          rocmAvailable={rocmAvailable}
+          isCurrentlyCuda={isCurrentlyCuda}
+          isCurrentlyRocm={isCurrentlyRocm}
+          hasNativeGpu={hasNativeGpu}
+          supportsRocm={supportsRocm}
+        />
+      }
+    >
+      <div className="space-y-8">
+          <GpuInfoCard health={health} />
 
-      {!hasNativeGpu && !isCurrentlyCuda && !isCurrentlyRocm && (
-        <>
-          <SettingSection
-            title={t('settings.gpu.cuda.title')}
-            description={t('settings.gpu.cuda.description')}
-          >
-            {cudaDownloading && downloadProgress && (
-              <SettingRow title={t('settings.gpu.cuda.downloading')}>
-                <div className="space-y-1.5">
-                  <Progress value={downloadProgress.progress} className="h-2" />
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>
-                      {downloadProgress.filename ||
-                        (cudaAvailable
-                          ? t('settings.gpu.cuda.updating')
-                          : t('settings.gpu.cuda.downloadingShort'))}
-                    </span>
-                    <span>
-                      {downloadProgress.total > 0
-                        ? `${formatBytes(downloadProgress.current)} / ${formatBytes(downloadProgress.total)}`
-                        : `${downloadProgress.progress.toFixed(1)}%`}
-                    </span>
+        {!hasNativeGpu && !isCurrentlyCuda && !isCurrentlyRocm && (
+          <>
+            <SettingSection
+              title={t('settings.gpu.cuda.title')}
+              description={t('settings.gpu.cuda.description')}
+            >
+              {cudaDownloading && downloadProgress && (
+                <SettingRow title={t('settings.gpu.cuda.downloading')}>
+                  <div className="space-y-1.5">
+                    <Progress value={downloadProgress.progress} className="h-2" />
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>
+                        {downloadProgress.filename ||
+                          (cudaAvailable
+                            ? t('settings.gpu.cuda.updating')
+                            : t('settings.gpu.cuda.downloadingShort'))}
+                      </span>
+                      <span>
+                        {downloadProgress.total > 0
+                          ? `${formatBytes(downloadProgress.current)} / ${formatBytes(downloadProgress.total)}`
+                          : `${downloadProgress.progress.toFixed(1)}%`}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </SettingRow>
-            )}
+                </SettingRow>
+              )}
 
-            {restartPhase !== 'idle' && (
+              {restartPhase !== 'idle' && (
+                <SettingRow
+                  title={
+                    restartPhase === 'ready'
+                      ? t('settings.gpu.restart.ready')
+                      : restartPhase === 'waiting'
+                        ? t('settings.gpu.restart.waiting')
+                        : t('settings.gpu.restart.stopping')
+                  }
+                  action={<Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                />
+              )}
+
+              {error && (
+                <SettingRow title={t('common.error')}>
+                  <div className="flex items-center gap-2 text-sm text-destructive">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                </SettingRow>
+              )}
+
+              {restartPhase === 'idle' && !cudaDownloading && (
+                <>
+                  {!cudaAvailable && !isCurrentlyCuda && (
+                    <SettingRow
+                      title={t('settings.gpu.download.title')}
+                      description={t('settings.gpu.download.description')}
+                      action={
+                        <Button onClick={handleDownloadCuda} size="sm">
+                          <Download className="h-3.5 w-3.5 mr-1.5" />
+                          {t('settings.gpu.download.button')}
+                        </Button>
+                      }
+                    />
+                  )}
+
+                  {cudaAvailable && !isCurrentlyCuda && platform.metadata.isTauri && (
+                    <SettingRow
+                      title={t('settings.gpu.switchToCuda.title')}
+                      description={t('settings.gpu.switchToCuda.description')}
+                      action={
+                        <Button onClick={handleSwitchToCuda} size="sm">
+                          <RotateCw className="h-3.5 w-3.5 mr-1.5" />
+                          {t('settings.gpu.switchToCuda.button')}
+                        </Button>
+                      }
+                    />
+                  )}
+
+                  {cudaAvailable && !isCurrentlyCuda && (
+                    <SettingRow
+                      title={t('settings.gpu.remove.title')}
+                      description={t('settings.gpu.remove.description')}
+                      action={
+                        <Button
+                          onClick={handleDeleteCuda}
+                          variant="ghost"
+                          size="sm"
+                          className="text-muted-foreground hover:text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                          {t('settings.gpu.remove.button')}
+                        </Button>
+                      }
+                    />
+                  )}
+                </>
+              )}
+            </SettingSection>
+
+            {supportsRocm && (
+            <SettingSection
+              title={t('settings.gpu.rocm.title')}
+              description={t('settings.gpu.rocm.description')}
+            >
+              {rocmDownloading && rocmDownloadProgress && (
+                <SettingRow title={t('settings.gpu.rocm.downloading')}>
+                  <div className="space-y-1.5">
+                    <Progress value={rocmDownloadProgress.progress} className="h-2" />
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>
+                        {rocmDownloadProgress.filename ||
+                          (rocmAvailable
+                            ? t('settings.gpu.rocm.updating')
+                            : t('settings.gpu.rocm.downloadingShort'))}
+                      </span>
+                      <span>
+                        {rocmDownloadProgress.total > 0
+                          ? `${formatBytes(rocmDownloadProgress.current)} / ${formatBytes(rocmDownloadProgress.total)}`
+                          : `${rocmDownloadProgress.progress.toFixed(1)}%`}
+                      </span>
+                    </div>
+                  </div>
+                </SettingRow>
+              )}
+
+              {restartPhase === 'idle' && !rocmDownloading && (
+                <>
+                  {!rocmAvailable && !isCurrentlyRocm && (
+                    <SettingRow
+                      title={t('settings.gpu.downloadRocm.title')}
+                      description={t('settings.gpu.downloadRocm.description')}
+                      action={
+                        <Button onClick={handleDownloadRocm} size="sm">
+                          <Download className="h-3.5 w-3.5 mr-1.5" />
+                          {t('settings.gpu.downloadRocm.button')}
+                        </Button>
+                      }
+                    />
+                  )}
+
+                  {rocmAvailable && !isCurrentlyRocm && platform.metadata.isTauri && (
+                    <SettingRow
+                      title={t('settings.gpu.switchToRocm.title')}
+                      description={t('settings.gpu.switchToRocm.description')}
+                      action={
+                        <Button onClick={handleSwitchToRocm} size="sm">
+                          <RotateCw className="h-3.5 w-3.5 mr-1.5" />
+                          {t('settings.gpu.switchToRocm.button')}
+                        </Button>
+                      }
+                    />
+                  )}
+
+                  {rocmAvailable && !isCurrentlyRocm && (
+                    <SettingRow
+                      title={t('settings.gpu.removeRocm.title')}
+                      description={t('settings.gpu.removeRocm.description')}
+                      action={
+                        <Button
+                          onClick={handleDeleteRocm}
+                          variant="ghost"
+                          size="sm"
+                          className="text-muted-foreground hover:text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                          {t('settings.gpu.removeRocm.button')}
+                        </Button>
+                      }
+                    />
+                  )}
+                </>
+              )}
+            </SettingSection>
+            )}
+          </>
+        )}
+
+        {(isCurrentlyCuda || isCurrentlyRocm) && platform.metadata.isTauri && (
+          <SettingSection
+            title={isCurrentlyCuda ? t('settings.gpu.cuda.activeTitle') : t('settings.gpu.rocm.activeTitle')}
+            description={t('settings.gpu.activeBackend.description')}
+          >
+            {restartPhase !== 'idle' ? (
               <SettingRow
                 title={
                   restartPhase === 'ready'
@@ -441,8 +610,18 @@ export function GpuPage() {
                 }
                 action={<Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
               />
+            ) : (
+              <SettingRow
+                title={t('settings.gpu.switchToCpu.title')}
+                description={t('settings.gpu.switchToCpu.description')}
+                action={
+                  <Button onClick={handleSwitchToCpu} variant="outline" size="sm">
+                    <RotateCw className="h-3.5 w-3.5 mr-1.5" />
+                    {t('settings.gpu.switchToCpu.button')}
+                  </Button>
+                }
+              />
             )}
-
             {error && (
               <SettingRow title={t('common.error')}>
                 <div className="flex items-center gap-2 text-sm text-destructive">
@@ -451,174 +630,111 @@ export function GpuPage() {
                 </div>
               </SettingRow>
             )}
-
-            {restartPhase === 'idle' && !cudaDownloading && (
-              <>
-                {!cudaAvailable && !isCurrentlyCuda && (
-                  <SettingRow
-                    title={t('settings.gpu.download.title')}
-                    description={t('settings.gpu.download.description')}
-                    action={
-                      <Button onClick={handleDownloadCuda} size="sm">
-                        <Download className="h-3.5 w-3.5 mr-1.5" />
-                        {t('settings.gpu.download.button')}
-                      </Button>
-                    }
-                  />
-                )}
-
-                {cudaAvailable && !isCurrentlyCuda && platform.metadata.isTauri && (
-                  <SettingRow
-                    title={t('settings.gpu.switchToCuda.title')}
-                    description={t('settings.gpu.switchToCuda.description')}
-                    action={
-                      <Button onClick={handleSwitchToCuda} size="sm">
-                        <RotateCw className="h-3.5 w-3.5 mr-1.5" />
-                        {t('settings.gpu.switchToCuda.button')}
-                      </Button>
-                    }
-                  />
-                )}
-
-                {cudaAvailable && !isCurrentlyCuda && (
-                  <SettingRow
-                    title={t('settings.gpu.remove.title')}
-                    description={t('settings.gpu.remove.description')}
-                    action={
-                      <Button
-                        onClick={handleDeleteCuda}
-                        variant="ghost"
-                        size="sm"
-                        className="text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-                        {t('settings.gpu.remove.button')}
-                      </Button>
-                    }
-                  />
-                )}
-              </>
-            )}
           </SettingSection>
+        )}
 
-          {supportsRocm && (
-          <SettingSection
-            title={t('settings.gpu.rocm.title')}
-            description={t('settings.gpu.rocm.description')}
-          >
-            {rocmDownloading && rocmDownloadProgress && (
-              <SettingRow title={t('settings.gpu.rocm.downloading')}>
-                <div className="space-y-1.5">
-                  <Progress value={rocmDownloadProgress.progress} className="h-2" />
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>
-                      {rocmDownloadProgress.filename ||
-                        (rocmAvailable
-                          ? t('settings.gpu.rocm.updating')
-                          : t('settings.gpu.rocm.downloadingShort'))}
-                    </span>
-                    <span>
-                      {rocmDownloadProgress.total > 0
-                        ? `${formatBytes(rocmDownloadProgress.current)} / ${formatBytes(rocmDownloadProgress.total)}`
-                        : `${rocmDownloadProgress.progress.toFixed(1)}%`}
-                    </span>
-                  </div>
-                </div>
-              </SettingRow>
-            )}
+      </div>
+    </SettingsPage>
+  );
+}
 
-            {restartPhase === 'idle' && !rocmDownloading && (
-              <>
-                {!rocmAvailable && !isCurrentlyRocm && (
-                  <SettingRow
-                    title={t('settings.gpu.downloadRocm.title')}
-                    description={t('settings.gpu.downloadRocm.description')}
-                    action={
-                      <Button onClick={handleDownloadRocm} size="sm">
-                        <Download className="h-3.5 w-3.5 mr-1.5" />
-                        {t('settings.gpu.downloadRocm.button')}
-                      </Button>
-                    }
-                  />
-                )}
 
-                {rocmAvailable && !isCurrentlyRocm && platform.metadata.isTauri && (
-                  <SettingRow
-                    title={t('settings.gpu.switchToRocm.title')}
-                    description={t('settings.gpu.switchToRocm.description')}
-                    action={
-                      <Button onClick={handleSwitchToRocm} size="sm">
-                        <RotateCw className="h-3.5 w-3.5 mr-1.5" />
-                        {t('settings.gpu.switchToRocm.button')}
-                      </Button>
-                    }
-                  />
-                )}
+/**
+ * The backends side by side.
+ *
+ * The main column says what to do; this says what each option is and
+ * whether it is ready, so the choice does not have to be guessed from a
+ * wall of buttons.
+ */
+function GpuAside({
+  health,
+  cudaAvailable,
+  rocmAvailable,
+  isCurrentlyCuda,
+  isCurrentlyRocm,
+  hasNativeGpu,
+  supportsRocm,
+}: {
+  health: HealthResponse;
+  cudaAvailable: boolean;
+  rocmAvailable: boolean;
+  isCurrentlyCuda: boolean;
+  isCurrentlyRocm: boolean;
+  hasNativeGpu: boolean;
+  supportsRocm: boolean;
+}) {
+  const { t } = useTranslation();
 
-                {rocmAvailable && !isCurrentlyRocm && (
-                  <SettingRow
-                    title={t('settings.gpu.removeRocm.title')}
-                    description={t('settings.gpu.removeRocm.description')}
-                    action={
-                      <Button
-                        onClick={handleDeleteRocm}
-                        variant="ghost"
-                        size="sm"
-                        className="text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-                        {t('settings.gpu.removeRocm.button')}
-                      </Button>
-                    }
-                  />
-                )}
-              </>
-            )}
-          </SettingSection>
-          )}
-        </>
-      )}
+  const nativeName = health.gpu_type
+    ? health.gpu_type.replace(/^(CUDA|ROCm|MPS|Metal|XPU|DirectML)\s*\((.+)\)$/, '$2') ||
+      health.gpu_type
+    : null;
 
-      {(isCurrentlyCuda || isCurrentlyRocm) && platform.metadata.isTauri && (
-        <SettingSection
-          title={isCurrentlyCuda ? t('settings.gpu.cuda.activeTitle') : t('settings.gpu.rocm.activeTitle')}
-          description={t('settings.gpu.activeBackend.description')}
-        >
-          {restartPhase !== 'idle' ? (
-            <SettingRow
-              title={
-                restartPhase === 'ready'
-                  ? t('settings.gpu.restart.ready')
-                  : restartPhase === 'waiting'
-                    ? t('settings.gpu.restart.waiting')
-                    : t('settings.gpu.restart.stopping')
-              }
-              action={<Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-            />
-          ) : (
-            <SettingRow
-              title={t('settings.gpu.switchToCpu.title')}
-              description={t('settings.gpu.switchToCpu.description')}
-              action={
-                <Button onClick={handleSwitchToCpu} variant="outline" size="sm">
-                  <RotateCw className="h-3.5 w-3.5 mr-1.5" />
-                  {t('settings.gpu.switchToCpu.button')}
-                </Button>
-              }
-            />
-          )}
-          {error && (
-            <SettingRow title={t('common.error')}>
-              <div className="flex items-center gap-2 text-sm text-destructive">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>{error}</span>
+  const rows: { name: string; hardware: string; state: 'active' | 'ready' | 'idle' | 'fallback' }[] =
+    [];
+
+  if (hasNativeGpu) {
+    rows.push({
+      name: nativeName ?? t('settings.gpu.aside.native'),
+      hardware: t('settings.gpu.aside.nativeHardware'),
+      state: 'active',
+    });
+  } else {
+    rows.push({
+      name: 'CUDA',
+      hardware: t('settings.gpu.aside.cudaHardware'),
+      state: isCurrentlyCuda ? 'active' : cudaAvailable ? 'ready' : 'idle',
+    });
+  }
+
+  if (supportsRocm) {
+    rows.push({
+      name: 'ROCm',
+      hardware: t('settings.gpu.aside.rocmHardware'),
+      state: isCurrentlyRocm ? 'active' : rocmAvailable ? 'ready' : 'idle',
+    });
+  }
+
+  rows.push({
+    name: 'CPU',
+    hardware: t('settings.gpu.aside.cpuHardware'),
+    state: 'fallback',
+  });
+
+  const stateLabel: Record<string, string> = {
+    active: t('settings.gpu.aside.stateActive'),
+    ready: t('settings.gpu.aside.stateReady'),
+    idle: t('settings.gpu.aside.stateMissing'),
+    fallback: t('settings.gpu.aside.stateFallback'),
+  };
+
+  return (
+    <>
+      <SideCard title={t('settings.gpu.aside.title')}>
+        <div className="space-y-3">
+          {rows.map((row) => (
+            <div key={row.name} className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="truncate text-sm font-medium">{row.name}</div>
+                <div className="truncate text-xs text-muted-foreground">{row.hardware}</div>
               </div>
-            </SettingRow>
-          )}
-        </SettingSection>
-      )}
+              <span
+                className={`shrink-0 rounded-full border px-2 py-0.5 text-xs ${
+                  row.state === 'active'
+                    ? 'border-accent/30 text-accent'
+                    : 'border-border/60 text-muted-foreground'
+                }`}
+              >
+                {stateLabel[row.state]}
+              </span>
+            </div>
+          ))}
+        </div>
+      </SideCard>
 
-      <p className="text-xs text-muted-foreground/60 leading-relaxed">{t('settings.gpu.footer')}</p>
-    </div>
+      <SideCard title={t('settings.gpu.aside.aboutTitle')}>
+        <p className="text-xs leading-relaxed text-muted-foreground">{t('settings.gpu.footer')}</p>
+      </SideCard>
+    </>
   );
 }

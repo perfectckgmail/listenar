@@ -2,6 +2,7 @@ import changelogRaw from 'virtual:changelog';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type ChangelogEntry, parseChangelog } from '@/lib/utils/parseChangelog';
+import { SideCard, SettingsPage } from './SettingsPage';
 
 function renderMarkdown(md: string): React.ReactNode[] {
   const lines = md.split('\n');
@@ -175,7 +176,7 @@ function inlineMarkdown(text: string): React.ReactNode {
   return parts.length === 1 ? parts[0] : parts;
 }
 
-function ChangelogEntryCard({ entry }: { entry: ChangelogEntry }) {
+function ChangelogEntryCard({ entry, anchorId }: { entry: ChangelogEntry; anchorId: string }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const content = useMemo(() => renderMarkdown(entry.body), [entry.body]);
@@ -184,7 +185,7 @@ function ChangelogEntryCard({ entry }: { entry: ChangelogEntry }) {
   const isLong = entry.body.split('\n').length > 40;
 
   return (
-    <div className="border-b border-border/50 pb-6">
+    <div id={anchorId} className="scroll-mt-6 border-b border-border/50 pb-6">
       <div className="flex items-baseline gap-3 mb-3">
         <h3 className="text-xl font-semibold tracking-tight">
           {entry.version === 'Unreleased' ? t('settings.changelog.devBadge') : entry.version}
@@ -212,13 +213,45 @@ function ChangelogEntryCard({ entry }: { entry: ChangelogEntry }) {
 }
 
 export function ChangelogPage() {
+  const { t } = useTranslation();
   const entries = useMemo(() => parseChangelog(changelogRaw), []);
 
+  const anchorFor = (entry: ChangelogEntry) =>
+    `changelog-${entry.version.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
   return (
-    <div className="space-y-6 max-w-2xl">
-      {entries.map((entry) => (
-        <ChangelogEntryCard key={entry.version} entry={entry} />
-      ))}
-    </div>
+    <SettingsPage
+      aside={
+        <SideCard title={t('settings.changelog.aside.title')}>
+          <nav className="-mx-1 space-y-0.5">
+            {entries.map((entry) => (
+              <button
+                key={entry.version}
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById(anchorFor(entry))
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+                className="flex w-full items-baseline justify-between gap-2 rounded-md px-1.5 py-1.5 text-left transition-colors hover:bg-muted/60"
+              >
+                <span className="text-sm font-medium">
+                  {entry.version === 'Unreleased' ? t('settings.changelog.devBadge') : entry.version}
+                </span>
+                {entry.date && (
+                  <span className="shrink-0 text-xs text-muted-foreground">{entry.date}</span>
+                )}
+              </button>
+            ))}
+          </nav>
+        </SideCard>
+      }
+    >
+      <div className="space-y-6">
+        {entries.map((entry) => (
+          <ChangelogEntryCard key={entry.version} entry={entry} anchorId={anchorFor(entry)} />
+        ))}
+      </div>
+    </SettingsPage>
   );
 }

@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils/cn';
 import { defaultChordKeys, displayLabelForKey, modifierSideHint } from '@/lib/utils/keyCodes';
 import type { Qwen3ModelSize, VoiceProfileResponse, WhisperModelSize } from '@/lib/api/types';
 import { SettingRow, SettingSection } from './SettingRow';
+import { SettingsPage } from './SettingsPage';
 
 function ChordPreview({ keys }: { keys: string[] }) {
   const { t } = useTranslation();
@@ -228,8 +229,83 @@ export function CapturesPage() {
     voices.find((v) => v.id === defaultVoiceId) ?? null;
 
   return (
-    <div className="flex gap-8 items-start max-w-5xl">
-      <div className="flex-1 min-w-0 max-w-2xl space-y-10">
+    <SettingsPage
+      aside={
+        <>
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold">{t('settings.captures.sidebar.aboutTitle')}</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {t('settings.captures.sidebar.aboutBody')}
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold">{t('settings.captures.sidebar.differencesTitle')}</h3>
+            <ul className="space-y-3 text-sm text-muted-foreground">
+              <li className="flex gap-2.5">
+                <Lock className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
+                <span className="leading-relaxed">
+                  <span className="text-foreground font-medium">
+                    {customLlmActive
+                      ? t('settings.captures.sidebar.remote.title')
+                      : t('settings.captures.sidebar.local.title')}
+                  </span>{' '}
+                  {customLlmActive
+                    ? t('settings.captures.sidebar.remote.body', { endpoint: customLlmEndpointSaved })
+                    : t('settings.captures.sidebar.local.body')}
+                </span>
+              </li>
+              <li className="flex gap-2.5">
+                <Volume2 className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
+                <span className="leading-relaxed">
+                  <span className="text-foreground font-medium">
+                    {t('settings.captures.sidebar.playAs.title')}
+                  </span>{' '}
+                  {t('settings.captures.sidebar.playAs.body')}
+                </span>
+              </li>
+              <li className="flex gap-2.5">
+                <Laptop className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
+                <span className="leading-relaxed">
+                  <span className="text-foreground font-medium">
+                    {t('settings.captures.sidebar.crossPlatform.title')}
+                  </span>{' '}
+                  {t('settings.captures.sidebar.crossPlatform.body')}
+                </span>
+              </li>
+            </ul>
+            {isWindows && (
+              <div className="rounded-lg border border-accent/20 bg-accent/5 px-3 py-2.5">
+                <div className="flex items-start gap-2.5">
+                  <Info className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
+                  <div className="flex-1 min-w-0 space-y-0.5">
+                    <p className="text-sm font-medium text-foreground">
+                      {t('settings.captures.sidebar.windowsCaveat.title')}
+                    </p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {t('settings.captures.sidebar.windowsCaveat.body')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Same six-gate checklist the CapturesTab empty state uses.
+              Surfaces missing models / permissions persistently while
+              users configure this page, so a red gate can't hide behind
+              a green toggle. Hidden once every gate is green — no value
+              in real estate full of checkmarks. */}
+          {!readiness.allReady && (
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold">{t('captures.readiness.title')}</h3>
+              <DictationReadinessChecklist readiness={readiness} compact />
+            </div>
+          )}
+        </>
+      }
+    >
+      <div className="space-y-10">
       <SettingSection
         title={t('settings.captures.dictation.title')}
         description={t('settings.captures.dictation.description')}
@@ -745,79 +821,6 @@ export function CapturesPage() {
         />
       </SettingSection>
       </div>
-
-      <aside className="hidden lg:block w-[280px] shrink-0 space-y-6 sticky top-0">
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold">{t('settings.captures.sidebar.aboutTitle')}</h3>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {t('settings.captures.sidebar.aboutBody')}
-          </p>
-        </div>
-
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold">{t('settings.captures.sidebar.differencesTitle')}</h3>
-          <ul className="space-y-3 text-sm text-muted-foreground">
-            <li className="flex gap-2.5">
-              <Lock className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
-              <span className="leading-relaxed">
-                <span className="text-foreground font-medium">
-                  {customLlmActive
-                    ? t('settings.captures.sidebar.remote.title')
-                    : t('settings.captures.sidebar.local.title')}
-                </span>{' '}
-                {customLlmActive
-                  ? t('settings.captures.sidebar.remote.body', { endpoint: customLlmEndpointSaved })
-                  : t('settings.captures.sidebar.local.body')}
-              </span>
-            </li>
-            <li className="flex gap-2.5">
-              <Volume2 className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
-              <span className="leading-relaxed">
-                <span className="text-foreground font-medium">
-                  {t('settings.captures.sidebar.playAs.title')}
-                </span>{' '}
-                {t('settings.captures.sidebar.playAs.body')}
-              </span>
-            </li>
-            <li className="flex gap-2.5">
-              <Laptop className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
-              <span className="leading-relaxed">
-                <span className="text-foreground font-medium">
-                  {t('settings.captures.sidebar.crossPlatform.title')}
-                </span>{' '}
-                {t('settings.captures.sidebar.crossPlatform.body')}
-              </span>
-            </li>
-          </ul>
-          {isWindows && (
-            <div className="rounded-lg border border-accent/20 bg-accent/5 px-3 py-2.5">
-              <div className="flex items-start gap-2.5">
-                <Info className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
-                <div className="flex-1 min-w-0 space-y-0.5">
-                  <p className="text-sm font-medium text-foreground">
-                    {t('settings.captures.sidebar.windowsCaveat.title')}
-                  </p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {t('settings.captures.sidebar.windowsCaveat.body')}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Same six-gate checklist the CapturesTab empty state uses.
-            Surfaces missing models / permissions persistently while
-            users configure this page, so a red gate can't hide behind
-            a green toggle. Hidden once every gate is green — no value
-            in real estate full of checkmarks. */}
-        {!readiness.allReady && (
-          <div className="space-y-2">
-            <h3 className="text-sm font-semibold">{t('captures.readiness.title')}</h3>
-            <DictationReadinessChecklist readiness={readiness} compact />
-          </div>
-        )}
-      </aside>
-    </div>
+    </SettingsPage>
   );
 }

@@ -769,6 +769,7 @@
       "general": "Général",
       "generation": "Génération",
       "captures": "Captures",
+      "storage": "Stockage",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "Journaux",
@@ -857,6 +858,24 @@
           "profiles": "Lister les voix",
           "history": "Générations passées"
         }
+      },
+      "uiScale": {
+        "title": "Taille de l'interface",
+        "description": "Agrandissez ou réduisez toute l'interface. Raccourcis : Commande (macOS) ou Contrôle (Windows) avec + pour agrandir, - pour réduire et 0 pour réinitialiser.",
+        "reset": "Réinitialiser"
+      },
+      "github": {
+        "title": "Code source",
+        "subtitle": "Signalez des problèmes et contribuez sur GitHub"
+      },
+      "aside": {
+        "machineTitle": "Cette machine",
+        "version": "Version",
+        "mode": "Accès",
+        "modeLocal": "Cette machine uniquement",
+        "modeRemote": "Accessible sur le réseau",
+        "backend": "Backend",
+        "linksTitle": "Liens"
       }
     },
     "generation": {
@@ -942,6 +961,28 @@
           "description": "Si un champ de texte est actif dans une autre application, collez-y directement. 豆芽儿·聆章 sauvegarde et restaure le contenu de votre presse-papiers."
         }
       },
+      "snippet": {
+        "title": "Extraits de lecture",
+        "description": "Conservez le passage que vous venez de lire dans un fichier Markdown, rangé sous son document source.",
+        "enabled": {
+          "title": "Capturer des extraits avec un raccourci",
+          "description": "Active la combinaison de capture globale. Elle fonctionne sans les modèles de dictée : une installation dédiée à la lecture peut donc aussi conserver des passages."
+        },
+        "chord": {
+          "title": "Raccourci de capture",
+          "description": "Pendant la lecture, appuyez sur cette combinaison pour conserver le dernier passage de texte.",
+          "change": "Modifier"
+        },
+        "rewind": {
+          "title": "Quantité à conserver",
+          "description": "Jusqu'à combien de secondes en arrière le raccourci remonte lorsqu'il conserve le passage.",
+          "seconds": "{{seconds}} secondes"
+        },
+        "chordPicker": {
+          "title": "Définir le raccourci de capture",
+          "description": "Maintenez les touches souhaitées, puis relâchez et cliquez sur Enregistrer. Choisissez une combinaison qui n'entre pas en conflit avec les raccourcis de dictée."
+        }
+      },
       "transcription": {
         "title": "Transcription",
         "description": "Choisissez quel modèle de reconnaissance vocale est utilisé pour vos captures.",
@@ -1008,6 +1049,21 @@
         "preserveTechnical": {
           "title": "Préserver les termes techniques",
           "description": "Gardez les identifiants de code, les noms de commandes et les acronymes exactement comme prononcés. Activez quand vous dictez dans une invite de code."
+        },
+        "customEndpoint": {
+          "title": "Point de terminaison LLM personnalisé (avancé)",
+          "description": "Confiez la correction et les réécritures de personnalité à n'importe quel serveur compatible OpenAI — llama.cpp, vLLM, LM Studio, LocalAI, la couche de compatibilité d'Ollama ou l'API OpenAI elle-même. Laissez vide pour utiliser le Qwen3 intégré.",
+          "endpointLabel": "URL du point de terminaison",
+          "endpointPlaceholder": "http://localhost:8090/v1",
+          "modelLabel": "Nom du modèle",
+          "modelPlaceholder": "Nom du modèle (ex. qwen3-4b)",
+          "apiKeyLabel": "Clé API",
+          "apiKeyPlaceholder": "Clé API (facultatif)",
+          "apiKeyPlaceholderReplace": "Saisissez une nouvelle clé pour remplacer celle qui est enregistrée",
+          "apiKeyConfigured": "Enregistrée",
+          "apiKeyClear": "Effacer",
+          "statusBuiltin": "Utilisation du modèle Qwen3 intégré sélectionné ci-dessus.",
+          "statusRemote": "Envoi de chaque correction et réécriture de personnalité vers {{endpoint}}."
         }
       },
       "playback": {
@@ -1045,6 +1101,10 @@
         "local": {
           "title": "Entièrement local.",
           "body": "Whisper et le LLM de correction fonctionnent sur votre matériel. Pas de cloud, pas de comptes, votre voix ne quitte jamais votre machine."
+        },
+        "remote": {
+          "title": "La correction s'exécute à distance.",
+          "body": "Whisper transcrit toujours sur votre matériel, mais les transcriptions corrigées et les réécritures de personnalité sont envoyées vers {{endpoint}}. L'audio de la voix ne quitte jamais la machine."
         },
         "playAs": {
           "title": "Lire avec n'importe quelle voix.",
@@ -1122,10 +1182,14 @@
       "active": "Actif",
       "cuda": {
         "title": "Backend CUDA",
+        "activeTitle": "Backend CUDA actif",
         "description": "Accélération GPU NVIDIA via un backend CUDA téléchargeable.",
         "downloading": "Téléchargement du backend CUDA…",
         "downloadingShort": "Téléchargement…",
         "updating": "Mise à jour…"
+      },
+      "activeBackend": {
+        "description": "L'accélération GPU est actuellement activée."
       },
       "restart": {
         "ready": "Serveur redémarré avec succès",
@@ -1157,9 +1221,46 @@
         "downloadStart": "Échec du démarrage du téléchargement",
         "restartFailed": "Échec du redémarrage",
         "switchCpu": "Échec du basculement vers CPU",
-        "deleteCuda": "Échec de la suppression du backend CUDA"
+        "deleteCuda": "Échec de la suppression du backend CUDA",
+        "deleteRocm": "Échec de la suppression du backend ROCm"
       },
-      "footer": "豆芽儿·聆章 détecte et utilise automatiquement le meilleur GPU disponible sur votre système. Sur les Mac Apple Silicon, le backend MLX fonctionne nativement sur le Neural Engine et le GPU via Metal Performance Shaders (MPS), sans configuration supplémentaire. Sur Windows et Linux, vous pouvez télécharger des backends optionnels CUDA (NVIDIA) ou ROCm (AMD) pour l'inférence accélérée par le matériel. Intel XPU et DirectML sont également pris en charge là où disponibles via PyTorch. Quand aucun GPU n'est détecté, 豆芽儿·聆章 utilise le CPU — tous les moteurs fonctionnent, mais plus lentement."
+      "footer": "豆芽儿·聆章 détecte et utilise automatiquement le meilleur GPU disponible sur votre système. Sur les Mac Apple Silicon, le backend MLX fonctionne nativement sur le Neural Engine et le GPU via Metal Performance Shaders (MPS), sans configuration supplémentaire. Sur Windows et Linux, vous pouvez télécharger des backends optionnels CUDA (NVIDIA) ou ROCm (AMD) pour l'inférence accélérée par le matériel. Intel XPU et DirectML sont également pris en charge là où disponibles via PyTorch. Quand aucun GPU n'est détecté, 豆芽儿·聆章 utilise le CPU — tous les moteurs fonctionnent, mais plus lentement.",
+      "aside": {
+        "title": "Backends en un coup d'œil",
+        "aboutTitle": "À propos de l'accélération",
+        "native": "Système",
+        "nativeHardware": "Intégré au système",
+        "cudaHardware": "Cartes NVIDIA",
+        "rocmHardware": "Cartes AMD",
+        "cpuHardware": "N'importe quelle machine",
+        "stateActive": "Actif",
+        "stateReady": "Prêt",
+        "stateMissing": "Non installé",
+        "stateFallback": "Toujours disponible"
+      },
+      "rocm": {
+        "title": "Backend ROCm AMD",
+        "activeTitle": "Backend ROCm actif",
+        "description": "Accélération GPU AMD via un backend ROCm téléchargeable.",
+        "downloading": "Téléchargement du backend ROCm…",
+        "downloadingShort": "Téléchargement…",
+        "updating": "Mise à jour…"
+      },
+      "downloadRocm": {
+        "title": "Télécharger le backend ROCm AMD",
+        "description": "~2-3 Go à télécharger. Nécessite un GPU AMD Radeon avec support ROCm.",
+        "button": "Télécharger"
+      },
+      "switchToRocm": {
+        "title": "Passer au backend ROCm",
+        "description": "Le backend ROCm est téléchargé et prêt. Redémarrez pour activer.",
+        "button": "Redémarrer"
+      },
+      "removeRocm": {
+        "title": "Supprimer le backend ROCm",
+        "description": "Supprimez le binaire ROCm téléchargé pour libérer de l'espace disque.",
+        "button": "Supprimer"
+      }
     },
     "logs": {
       "title": "Journaux du serveur",
@@ -1173,11 +1274,102 @@
     "changelog": {
       "devBadge": "dev",
       "showLess": "Afficher moins",
-      "showMore": "Afficher plus"
+      "showMore": "Afficher plus",
+      "aside": {
+        "title": "Versions"
+      }
     },
     "about": {
+      "name": "豆芽儿·聆章",
+      "nameSecondary": "Douyaer · Listenar",
+      "nameShort": "聆章",
       "tagline": "L'outil de synthèse vocale open-source. Clonez des voix, générez de la parole, appliquez des effets et créez des applications vocales — le tout en local sur votre machine.",
-      "createdBy": "Créé par"
+      "createdBy": "Créé par",
+      "creator": "曦哥",
+      "versionUnknown": "version inconnue",
+      "features": {
+        "title": "Ce que fait l'application",
+        "cloneVoice": {
+          "title": "Clonage de voix",
+          "description": "Importez un court échantillon audio et clonez une voix qui vous appartient."
+        },
+        "generateSpeech": {
+          "title": "Génération de parole",
+          "description": "Transformez du texte en parole naturelle et exportez l'audio à tout moment."
+        },
+        "applyEffects": {
+          "title": "Effets vocaux",
+          "description": "Réverbération, décalage de tonalité, compresseur et 5 autres, enchaînés comme vous le voulez."
+        },
+        "readDocuments": {
+          "title": "Lecture de documents",
+          "description": "Importez des fichiers PDF, Word ou EPUB et écoutez-les phrase par phrase."
+        },
+        "translate": {
+          "title": "Traduire, puis lire",
+          "description": "La langue du texte est détectée pour vous, un modèle déjà présent sur le disque assure la traduction, et le résultat est lu dans la langue demandée."
+        },
+        "engines": {
+          "title": "Moteurs et langues",
+          "description": "8 moteurs TTS et 23 langues. Un modèle n'est téléchargé que si vous le demandez."
+        },
+        "storage": {
+          "title": "Nettoyage du stockage",
+          "description": "Un clic supprime les téléchargements de modèles incomplets et les dossiers temporaires restants, et vous rend l'espace disque."
+        },
+        "transcribe": {
+          "title": "Parole en texte",
+          "description": "Transcrivez vos enregistrements en local et récupérez un texte modifiable."
+        },
+        "mcp": {
+          "title": "Intégration MCP",
+          "description": "Laissez les assistants IA appeler directement la synthèse vocale via MCP."
+        }
+      },
+      "localStats": {
+        "title": "Sur cette machine",
+        "voices": "voix",
+        "models": "modèles",
+        "generations": "générations",
+        "partial": "Certaines données n'ont pas pu être lues ; le backend n'est peut-être pas démarré."
+      },
+      "offlineNote": "Les modèles, l'audio et les transcriptions restent sur votre machine — rien n'est envoyé."
+    },
+    "storage": {
+      "title": "Stockage",
+      "description": "Au fil du temps, le disque accumule des choses dont plus personne n'a besoin : des modèles téléchargés à moitié, des fichiers de modèle que rien ne référence et les dossiers temporaires laissés par une fermeture forcée.",
+      "reclaimable": {
+        "title": "Récupérable",
+        "description": "{{count}} groupes de fichiers inutiles",
+        "empty": "Le disque est propre : il n'y a rien à libérer."
+      },
+      "cleanButton": "Nettoyer",
+      "cleaning": "Nettoyage…",
+      "cleanedTitle": "Nettoyage terminé",
+      "cleanedDescription": "{{size}} d'espace disque libérés.",
+      "cleanFailed": "Échec du nettoyage",
+      "loadFailed": "Impossible de lire l'utilisation du cache",
+      "refresh": {
+        "title": "Revérifier",
+        "description": "Scanner le disque une fois de plus pour voir si du nouveau s'est accumulé.",
+        "button": "Actualiser"
+      },
+      "confirm": {
+        "title": "Nettoyer maintenant ?",
+        "description": "Cela supprime tout ce qui est listé ci-dessus, {{size}} au total. Les modèles installés, vos voix et vos générations ne sont pas touchés.",
+        "action": "Nettoyer"
+      },
+      "categories": {
+        "incomplete_model": "Téléchargement de modèle jamais terminé",
+        "orphan_blob": "Fichier de modèle que rien ne référence",
+        "app_temp": "Dossier temporaire de l'application",
+        "app_cache": "Cache de l'application"
+      },
+      "aside": {
+        "title": "Répartition de l'espace",
+        "empty": "Rien à libérer",
+        "total": "Total"
+      }
     }
   },
   "models": {

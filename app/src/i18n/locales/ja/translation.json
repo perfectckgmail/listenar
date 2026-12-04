@@ -769,6 +769,7 @@
       "general": "一般",
       "generation": "生成",
       "captures": "キャプチャ",
+      "storage": "ストレージ",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "ログ",
@@ -857,6 +858,24 @@
           "profiles": "ボイス一覧",
           "history": "過去の生成"
         }
+      },
+      "uiScale": {
+        "title": "インターフェースのサイズ",
+        "description": "インターフェース全体を拡大または縮小します。ショートカット: Command(macOS)または Control(Windows)と + で拡大、- で縮小、0 でリセットします。",
+        "reset": "リセット"
+      },
+      "github": {
+        "title": "ソースコード",
+        "subtitle": "GitHub で不具合の報告やコントリビュートができます"
+      },
+      "aside": {
+        "machineTitle": "このマシン",
+        "version": "バージョン",
+        "mode": "アクセス",
+        "modeLocal": "このマシンだけ",
+        "modeRemote": "ネットワークからアクセス可",
+        "backend": "バックエンド",
+        "linksTitle": "リンク"
       }
     },
     "generation": {
@@ -940,6 +959,28 @@
         "autoPaste": {
           "title": "フォーカス中のテキストフィールドに自動貼り付け",
           "description": "他のアプリでテキスト入力欄がフォーカスされている場合、直接そこに貼り付けます。豆芽儿·聆章 はクリップボードの内容を一旦保存し、後で復元します。"
+        }
+      },
+      "snippet": {
+        "title": "朗読スニペット",
+        "description": "読み終えたばかりの箇所を Markdown ファイルとして保存し、元のドキュメントごとに整理します。",
+        "enabled": {
+          "title": "ショートカットでスニペットをキャプチャ",
+          "description": "グローバルなキャプチャ用コードを有効にします。ディクテーション用モデルがなくても動作するため、朗読だけの環境でも箇所を保存できます。"
+        },
+        "chord": {
+          "title": "キャプチャ用ショートカット",
+          "description": "朗読中にこのコードを押すと、直前に読んだ範囲を保存します。",
+          "change": "変更"
+        },
+        "rewind": {
+          "title": "保存する長さ",
+          "description": "ショートカットで遡って保存する秒数です。",
+          "seconds": "{{seconds}} 秒"
+        },
+        "chordPicker": {
+          "title": "キャプチャ用ショートカットを設定",
+          "description": "使いたいキーを押し続け、離してから「保存」をクリックします。ディクテーションのショートカットと衝突しないものを選んでください。"
         }
       },
       "transcription": {
@@ -1141,10 +1182,14 @@
       "active": "有効",
       "cuda": {
         "title": "CUDA バックエンド",
+        "activeTitle": "CUDA バックエンドが有効",
         "description": "ダウンロード可能な CUDA バックエンドによる NVIDIA GPU アクセラレーション。",
         "downloading": "CUDA バックエンドをダウンロード中…",
         "downloadingShort": "ダウンロード中…",
         "updating": "更新中…"
+      },
+      "activeBackend": {
+        "description": "GPU アクセラレーションは現在有効です。"
       },
       "restart": {
         "ready": "サーバーを正常に再起動しました",
@@ -1176,9 +1221,46 @@
         "downloadStart": "ダウンロードを開始できませんでした",
         "restartFailed": "再起動に失敗しました",
         "switchCpu": "CPU への切り替えに失敗しました",
-        "deleteCuda": "CUDA バックエンドの削除に失敗しました"
+        "deleteCuda": "CUDA バックエンドの削除に失敗しました",
+        "deleteRocm": "ROCm バックエンドの削除に失敗しました"
       },
-      "footer": "豆芽儿·聆章 はシステムで利用可能な最適な GPU を自動で検出し使用します。Apple Silicon Mac では、MLX バックエンドが Metal Performance Shaders(MPS)を介して Neural Engine と GPU 上でネイティブに動作し、追加のセットアップは不要です。Windows および Linux では、オプションの CUDA(NVIDIA)または ROCm(AMD)バックエンドをダウンロードしてハードウェアアクセラレーションによる推論が可能です。Intel XPU、DirectML も PyTorch を通じて利用可能な環境でサポートされます。GPU が検出されない場合、豆芽儿·聆章 は CPU にフォールバックし、すべてのエンジンはそのまま動作しますが速度は低下します。"
+      "footer": "豆芽儿·聆章 はシステムで利用可能な最適な GPU を自動で検出し使用します。Apple Silicon Mac では、MLX バックエンドが Metal Performance Shaders(MPS)を介して Neural Engine と GPU 上でネイティブに動作し、追加のセットアップは不要です。Windows および Linux では、オプションの CUDA(NVIDIA)または ROCm(AMD)バックエンドをダウンロードしてハードウェアアクセラレーションによる推論が可能です。Intel XPU、DirectML も PyTorch を通じて利用可能な環境でサポートされます。GPU が検出されない場合、豆芽儿·聆章 は CPU にフォールバックし、すべてのエンジンはそのまま動作しますが速度は低下します。",
+      "aside": {
+        "title": "バックエンド一覧",
+        "aboutTitle": "アクセラレーションについて",
+        "native": "システム",
+        "nativeHardware": "OS 内蔵のアクセラレーション",
+        "cudaHardware": "NVIDIA 显卡",
+        "rocmHardware": "AMD 显卡",
+        "cpuHardware": "どのマシンでも",
+        "stateActive": "使用中",
+        "stateReady": "準備完了",
+        "stateMissing": "未インストール",
+        "stateFallback": "いつでも利用可能"
+      },
+      "rocm": {
+        "title": "AMD ROCm バックエンド",
+        "activeTitle": "ROCm バックエンドが有効",
+        "description": "ダウンロード可能な ROCm バックエンドによる AMD GPU アクセラレーション。",
+        "downloading": "ROCm バックエンドをダウンロード中…",
+        "downloadingShort": "ダウンロード中…",
+        "updating": "更新中…"
+      },
+      "downloadRocm": {
+        "title": "AMD ROCm バックエンドをダウンロード",
+        "description": "約 2〜3 GB のダウンロード。ROCm 対応の AMD Radeon GPU が必要です。",
+        "button": "ダウンロード"
+      },
+      "switchToRocm": {
+        "title": "ROCm バックエンドに切り替え",
+        "description": "ROCm バックエンドはダウンロード済みです。再起動して有効にします。",
+        "button": "再起動"
+      },
+      "removeRocm": {
+        "title": "ROCm バックエンドを削除",
+        "description": "ダウンロードした ROCm バイナリを削除してディスク容量を空けます。",
+        "button": "削除"
+      }
     },
     "logs": {
       "title": "サーバーログ",
@@ -1192,11 +1274,102 @@
     "changelog": {
       "devBadge": "開発版",
       "showLess": "折りたたむ",
-      "showMore": "もっと見る"
+      "showMore": "もっと見る",
+      "aside": {
+        "title": "バージョン"
+      }
     },
     "about": {
+      "name": "豆芽儿·聆章",
+      "nameSecondary": "Douyaer · Listenar",
+      "nameShort": "聆章",
       "tagline": "オープンソースの音声合成ツール。ボイスのクローン、音声生成、エフェクトの適用、音声対応アプリの構築まで、すべてローカル環境で実行できます。",
-      "createdBy": "作者"
+      "createdBy": "作者",
+      "creator": "曦哥",
+      "versionUnknown": "バージョン不明",
+      "features": {
+        "title": "できること",
+        "cloneVoice": {
+          "title": "ボイスのクローン",
+          "description": "短い音声サンプルをアップロードすると、あなただけのボイスをクローンできます。"
+        },
+        "generateSpeech": {
+          "title": "音声生成",
+          "description": "テキストを自然な音声に変換し、オーディオはいつでも書き出せます。"
+        },
+        "applyEffects": {
+          "title": "ボイスエフェクト",
+          "description": "リバーブ、ピッチシフト、コンプレッサーなど 8 種類のエフェクトを自由に連結できます。"
+        },
+        "readDocuments": {
+          "title": "ドキュメントの朗読",
+          "description": "PDF、Word、EPUB などのファイルを読み込み、文単位で順に聞けます。"
+        },
+        "translate": {
+          "title": "翻訳してから朗読",
+          "description": "原文の言語は自動で判別され、ディスク上にあるモデルが翻訳し、指定した言語で読み上げます。"
+        },
+        "engines": {
+          "title": "エンジンと言語",
+          "description": "8 種類の TTS エンジンと 23 言語。モデルは必要なときだけダウンロードされます。"
+        },
+        "storage": {
+          "title": "ストレージのクリーンアップ",
+          "description": "ワンクリックで、途中で止まったモデルのダウンロードや残った一時フォルダを削除し、ディスク容量を空けます。"
+        },
+        "transcribe": {
+          "title": "音声からテキストへ",
+          "description": "録音をローカルで文字起こしし、編集可能なテキストとして返します。"
+        },
+        "mcp": {
+          "title": "MCP 連携",
+          "description": "AI アシスタントが MCP を通じて音声合成を直接呼び出せます。"
+        }
+      },
+      "localStats": {
+        "title": "このマシン",
+        "voices": "ボイス",
+        "models": "モデル",
+        "generations": "生成",
+        "partial": "一部のデータを読み取れませんでした。バックエンドが起動していない可能性があります。"
+      },
+      "offlineNote": "モデル、オーディオ、文字起こしはすべてこのマシンに留まり、何もアップロードされません。"
+    },
+    "storage": {
+      "title": "ストレージ",
+      "description": "使い込むうちにディスクには誰も要らなくなったものがたまります。途中で止まったモデルのダウンロード、参照されていないモデルファイル、強制終了で消えなかった一時フォルダなど。",
+      "reclaimable": {
+        "title": "回収できるもの",
+        "description": "役に立たないファイルが {{count}} 件あります",
+        "empty": "ディスクは綺麗です。回収するものはありません。"
+      },
+      "cleanButton": "クリーンアップ",
+      "cleaning": "クリーンアップ中…",
+      "cleanedTitle": "クリーンアップが完了しました",
+      "cleanedDescription": "{{size}} のディスク容量を解放しました。",
+      "cleanFailed": "クリーンアップに失敗しました",
+      "loadFailed": "キャッシュの使用量を取得できませんでした",
+      "refresh": {
+        "title": "もう一度調べる",
+        "description": "ディスクをもう一度調べて、新しいものがないか確認します。",
+        "button": "更新"
+      },
+      "confirm": {
+        "title": "クリーンアップしますか？",
+        "description": "上に挙げたものをすべて削除します。合計 {{size}} です。インストール済みのモデル、あなたの声、生成した音声には触れません。",
+        "action": "クリーンアップ"
+      },
+      "categories": {
+        "incomplete_model": "完了しなかったモデルのダウンロード",
+        "orphan_blob": "参照されていないモデルファイル",
+        "app_temp": "アプリの一時フォルダ",
+        "app_cache": "アプリのキャッシュ"
+      },
+      "aside": {
+        "title": "容量の内訳",
+        "empty": "回収できるものはありません",
+        "total": "合計"
+      }
     }
   },
   "models": {

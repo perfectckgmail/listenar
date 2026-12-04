@@ -26,6 +26,7 @@ import { useServerStore } from '@/stores/serverStore';
 import { CloudSection } from './CloudSection';
 import { LanguageSelect } from './LanguageSelect';
 import { SettingRow, SettingSection } from './SettingRow';
+import { SideCard, SideFact, SettingsPage } from './SettingsPage';
 import { ThemeSelect } from './ThemeSelect';
 import { UiScaleControl } from './UiScaleControl';
 
@@ -81,150 +82,205 @@ export function GeneralPage() {
   }
 
   return (
-    <div className="space-y-8 max-w-2xl">
-      <div className="grid grid-cols-2 gap-3">
-        <a
-          href={DOCS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group flex items-center gap-3 rounded-lg border border-border/60 p-4 transition-colors hover:bg-muted/50"
-        >
-          <Book className="h-5 w-5 shrink-0 text-accent" strokeWidth={2.5} />
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-medium">{t('settings.general.docs.title')}</div>
-            <div className="text-xs text-muted-foreground">
-              {REPO_OWNER}/{REPO_NAME} · docs
-            </div>
-          </div>
-          <ArrowUpRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
-        </a>
-        <a
-          href={REPO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group flex items-center gap-3 rounded-lg border border-border/60 p-4 transition-colors hover:bg-muted/50"
-        >
-          <Github className="h-5 w-5 shrink-0 text-accent" strokeWidth={2.5} />
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-medium">{t('settings.general.github.title')}</div>
-            <div className="text-xs text-muted-foreground">
-              {t('settings.general.github.subtitle')}
-            </div>
-          </div>
-          <ArrowUpRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
-        </a>
-      </div>
-
-      <SettingSection>
-        <SettingRow
-          title={t('settings.general.serverUrl.title')}
-          description={t('settings.general.serverUrl.description')}
-          action={
-            <ConnectionStatus health={health} isLoading={isLoading} healthError={healthError} />
-          }
-        >
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-2">
-              <FormField
-                control={form.control}
-                name="serverUrl"
-                render={({ field }) => (
-                  <FormItem className="flex-1">
-                    <FormControl>
-                      <Input placeholder="http://127.0.0.1:17493" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {isDirty && (
-                <Button type="submit" size="sm">
-                  {t('common.save')}
-                </Button>
-              )}
-            </form>
-          </Form>
-        </SettingRow>
-
-        <SettingRow
-          title={t('settings.general.keepServerRunning.title')}
-          description={t('settings.general.keepServerRunning.description')}
-          htmlFor="keepServerRunning"
-          action={
-            <Toggle
-              id="keepServerRunning"
-              checked={keepServerRunningOnClose}
-              onCheckedChange={(checked: boolean) => {
-                setKeepServerRunningOnClose(checked);
-                platform.lifecycle.setKeepServerRunning(checked).catch((error) => {
-                  console.error('Failed to sync setting to Rust:', error);
-                  setKeepServerRunningOnClose(!checked);
-                  toast({
-                    title: t('settings.general.keepServerRunning.failedTitle'),
-                    description: t('settings.general.keepServerRunning.failedDescription'),
-                    variant: 'destructive',
-                  });
-                  return;
-                });
-                toast({
-                  title: t('settings.general.keepServerRunning.updatedTitle'),
-                  description: checked
-                    ? t('settings.general.keepServerRunning.runningDescription')
-                    : t('settings.general.keepServerRunning.stoppedDescription'),
-                });
-              }}
-            />
-          }
-        />
-
-        {platform.metadata.isTauri && (
+    <SettingsPage aside={<GeneralAside health={health} />}>
+      <div className="space-y-8">
+        <SettingSection>
           <SettingRow
-            title={t('settings.general.networkAccess.title')}
-            description={t('settings.general.networkAccess.description')}
-            htmlFor="allowNetworkAccess"
+            title={t('settings.general.serverUrl.title')}
+            description={t('settings.general.serverUrl.description')}
+            action={
+              <ConnectionStatus health={health} isLoading={isLoading} healthError={healthError} />
+            }
+          >
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-2">
+                <FormField
+                  control={form.control}
+                  name="serverUrl"
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormControl>
+                        <Input placeholder="http://127.0.0.1:17493" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {isDirty && (
+                  <Button type="submit" size="sm">
+                    {t('common.save')}
+                  </Button>
+                )}
+              </form>
+            </Form>
+          </SettingRow>
+
+          <SettingRow
+            title={t('settings.general.keepServerRunning.title')}
+            description={t('settings.general.keepServerRunning.description')}
+            htmlFor="keepServerRunning"
             action={
               <Toggle
-                id="allowNetworkAccess"
-                checked={mode === 'remote'}
+                id="keepServerRunning"
+                checked={keepServerRunningOnClose}
                 onCheckedChange={(checked: boolean) => {
-                  setMode(checked ? 'remote' : 'local');
+                  setKeepServerRunningOnClose(checked);
+                  platform.lifecycle.setKeepServerRunning(checked).catch((error) => {
+                    console.error('Failed to sync setting to Rust:', error);
+                    setKeepServerRunningOnClose(!checked);
+                    toast({
+                      title: t('settings.general.keepServerRunning.failedTitle'),
+                      description: t('settings.general.keepServerRunning.failedDescription'),
+                      variant: 'destructive',
+                    });
+                    return;
+                  });
                   toast({
-                    title: t('settings.general.networkAccess.updatedTitle'),
+                    title: t('settings.general.keepServerRunning.updatedTitle'),
                     description: checked
-                      ? t('settings.general.networkAccess.enabled')
-                      : t('settings.general.networkAccess.disabled'),
+                      ? t('settings.general.keepServerRunning.runningDescription')
+                      : t('settings.general.keepServerRunning.stoppedDescription'),
                   });
                 }}
               />
             }
           />
-        )}
 
-        <SettingRow
-          title={t('settings.language.label')}
-          description={t('settings.language.description')}
-          action={<LanguageSelect />}
-        />
+          {platform.metadata.isTauri && (
+            <SettingRow
+              title={t('settings.general.networkAccess.title')}
+              description={t('settings.general.networkAccess.description')}
+              htmlFor="allowNetworkAccess"
+              action={
+                <Toggle
+                  id="allowNetworkAccess"
+                  checked={mode === 'remote'}
+                  onCheckedChange={(checked: boolean) => {
+                    setMode(checked ? 'remote' : 'local');
+                    toast({
+                      title: t('settings.general.networkAccess.updatedTitle'),
+                      description: checked
+                        ? t('settings.general.networkAccess.enabled')
+                        : t('settings.general.networkAccess.disabled'),
+                    });
+                  }}
+                />
+              }
+            />
+          )}
 
-        <SettingRow
-          title={t('settings.theme.label')}
-          description={t('settings.theme.description')}
-          action={<ThemeSelect />}
-        />
+          <SettingRow
+            title={t('settings.language.label')}
+            description={t('settings.language.description')}
+            action={<LanguageSelect />}
+          />
 
-        <SettingRow
-          title={t('settings.general.uiScale.title')}
-          description={t('settings.general.uiScale.description')}
-          action={<UiScaleControl />}
-        />
-      </SettingSection>
+          <SettingRow
+            title={t('settings.theme.label')}
+            description={t('settings.theme.description')}
+            action={<ThemeSelect />}
+          />
 
-      {health?.cloud_enabled && <CloudSection />}
+          <SettingRow
+            title={t('settings.general.uiScale.title')}
+            description={t('settings.general.uiScale.description')}
+            action={<UiScaleControl />}
+          />
+        </SettingSection>
 
-      <ApiReferenceCard serverUrl={serverUrl} />
+        {health?.cloud_enabled && <CloudSection />}
 
-      {platform.metadata.isTauri && <UpdatesSection />}
-    </div>
+        <ApiReferenceCard serverUrl={serverUrl} />
+
+        {platform.metadata.isTauri && <UpdatesSection />}
+      </div>
+    </SettingsPage>
+  );
+}
+
+/**
+ * What this machine is, and where to go next.
+ *
+ * The links used to sit at the top of the page, where they pushed the
+ * settings down and left a wide, empty band on the right.  They read
+ * better as a side column, next to the state they describe.
+ */
+function GeneralAside({
+  health,
+}: {
+  health: ReturnType<typeof useServerHealth>['data'];
+}) {
+  const { t } = useTranslation();
+  const platform = usePlatform();
+  const mode = useServerStore((state) => state.mode);
+  const [version, setVersion] = useState<string | null>(null);
+
+  useEffect(() => {
+    platform.metadata
+      .getVersion()
+      .then(setVersion)
+      .catch(() => setVersion(null));
+  }, [platform]);
+
+  const backend = health?.backend_variant?.toUpperCase();
+
+  return (
+    <>
+      <SideCard title={t('settings.general.aside.machineTitle')}>
+        <dl className="space-y-2 text-sm">
+          <SideFact
+            label={t('settings.general.aside.version')}
+            value={version ? `v${version}` : t('common.unknown')}
+          />
+          <SideFact
+            label={t('settings.general.aside.mode')}
+            value={
+              mode === 'remote'
+                ? t('settings.general.aside.modeRemote')
+                : t('settings.general.aside.modeLocal')
+            }
+          />
+          <SideFact
+            label={t('settings.general.aside.backend')}
+            value={backend ?? t('common.unknown')}
+          />
+        </dl>
+      </SideCard>
+
+      <SideCard title={t('settings.general.aside.linksTitle')}>
+        <a
+          href={DOCS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex items-center gap-3 rounded-md border border-border/60 p-3 transition-colors hover:bg-muted/50"
+        >
+          <Book className="h-4 w-4 shrink-0 text-accent" strokeWidth={2.5} />
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-medium">{t('settings.general.docs.title')}</div>
+            <div className="truncate text-xs text-muted-foreground">
+              {REPO_OWNER}/{REPO_NAME} · docs
+            </div>
+          </div>
+          <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/40 transition-colors group-hover:text-muted-foreground" />
+        </a>
+
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group mt-2 flex items-center gap-3 rounded-md border border-border/60 p-3 transition-colors hover:bg-muted/50"
+        >
+          <Github className="h-4 w-4 shrink-0 text-accent" strokeWidth={2.5} />
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-medium">{t('settings.general.github.title')}</div>
+            <div className="truncate text-xs text-muted-foreground">
+              {t('settings.general.github.subtitle')}
+            </div>
+          </div>
+          <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/40 transition-colors group-hover:text-muted-foreground" />
+        </a>
+      </SideCard>
+    </>
   );
 }
 

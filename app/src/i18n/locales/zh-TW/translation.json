@@ -769,6 +769,7 @@
       "general": "一般",
       "generation": "生成",
       "captures": "擷取",
+      "storage": "儲存",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "日誌",
@@ -857,6 +858,24 @@
           "profiles": "聲音清單",
           "history": "歷史生成"
         }
+      },
+      "uiScale": {
+        "title": "介面大小",
+        "description": "整體放大或縮小介面文字。快捷鍵：⌘（macOS）或 Ctrl（Windows）加加號放大、減號縮小，0 鍵重設。",
+        "reset": "重設"
+      },
+      "github": {
+        "title": "原始碼",
+        "subtitle": "在 GitHub 上回報問題與參與貢獻"
+      },
+      "aside": {
+        "machineTitle": "這台機器",
+        "version": "版本",
+        "mode": "存取方式",
+        "modeLocal": "僅本機",
+        "modeRemote": "區域網路可存取",
+        "backend": "推論後端",
+        "linksTitle": "相關連結"
       }
     },
     "generation": {
@@ -942,6 +961,28 @@
           "description": "若另一個 App 中已聚焦於文字輸入,直接貼進去。豆芽儿·聆章 會儲存並還原您原本剪貼簿上的內容。"
         }
       },
+      "snippet": {
+        "title": "閱讀片段",
+        "description": "把剛讀過的段落存成 Markdown 檔案，並依來源文件歸檔。",
+        "enabled": {
+          "title": "用快捷鍵擷取片段",
+          "description": "啟用全域擷取組合鍵。它不依賴口述模型，只用來閱讀的使用者也能保留片段。"
+        },
+        "chord": {
+          "title": "擷取快捷鍵",
+          "description": "朗讀時按下此組合鍵，即可保留最近讀過的這段文字。",
+          "change": "變更"
+        },
+        "rewind": {
+          "title": "保留長度",
+          "description": "快捷鍵回溯多少秒來保留片段。",
+          "seconds": "{{seconds}} 秒"
+        },
+        "chordPicker": {
+          "title": "設定擷取快捷鍵",
+          "description": "按住您要使用的按鍵，然後放開並點選「儲存」。請選擇與口述快捷鍵不衝突的按鍵。"
+        }
+      },
       "transcription": {
         "title": "轉錄",
         "description": "選擇用於擷取的語音轉文字模型。",
@@ -1008,6 +1049,21 @@
         "preserveTechnical": {
           "title": "保留技術術語",
           "description": "完整保留所說的程式碼識別字、指令名稱與縮寫。當您要對程式碼提示進行口述時請開啟。"
+        },
+        "customEndpoint": {
+          "title": "自訂 LLM 端點（進階）",
+          "description": "把精修與人設改寫交給任何相容 OpenAI 的伺服器——llama.cpp、vLLM、LM Studio、LocalAI、Ollama 的相容層，或直接使用 OpenAI API。留空則使用內建的 Qwen3。",
+          "endpointLabel": "端點 URL",
+          "endpointPlaceholder": "http://localhost:8090/v1",
+          "modelLabel": "模型名稱",
+          "modelPlaceholder": "模型名稱（例如 qwen3-4b）",
+          "apiKeyLabel": "API 金鑰",
+          "apiKeyPlaceholder": "API 金鑰（選填）",
+          "apiKeyPlaceholderReplace": "輸入新的金鑰即可取代已儲存的金鑰",
+          "apiKeyConfigured": "已儲存",
+          "apiKeyClear": "清除",
+          "statusBuiltin": "使用上方選取的內建 Qwen3 模型。",
+          "statusRemote": "所有精修與人設改寫都會傳送到 {{endpoint}}。"
         }
       },
       "playback": {
@@ -1045,6 +1101,10 @@
         "local": {
           "title": "完全在本機。",
           "body": "Whisper 與精修 LLM 都在您的硬體上執行。沒有雲端、沒有帳號,您的聲音永遠不會離開電腦。"
+        },
+        "remote": {
+          "title": "精修在遠端執行。",
+          "body": "Whisper 仍在本機轉錄，但精修後的文字與人設改寫會傳送到 {{endpoint}}。語音本身永遠不會離開本機。"
         },
         "playAs": {
           "title": "以任何聲音播放。",
@@ -1122,10 +1182,14 @@
       "active": "啟用中",
       "cuda": {
         "title": "CUDA 後端",
+        "activeTitle": "CUDA 後端已啟用",
         "description": "透過可下載的 CUDA 後端實現 NVIDIA GPU 加速。",
         "downloading": "下載 CUDA 後端中…",
         "downloadingShort": "下載中…",
         "updating": "更新中…"
+      },
+      "activeBackend": {
+        "description": "目前已啟用 GPU 加速。"
       },
       "restart": {
         "ready": "伺服器重新啟動成功",
@@ -1157,9 +1221,46 @@
         "downloadStart": "啟動下載失敗",
         "restartFailed": "重新啟動失敗",
         "switchCpu": "切換到 CPU 失敗",
-        "deleteCuda": "刪除 CUDA 後端失敗"
+        "deleteCuda": "刪除 CUDA 後端失敗",
+        "deleteRocm": "刪除 ROCm 後端失敗"
       },
-      "footer": "豆芽儿·聆章 會自動偵測並使用系統上可用的最佳 GPU。在 Apple Silicon Mac 上,MLX 後端透過 Metal Performance Shaders (MPS) 在神經引擎與 GPU 上原生執行,無需額外設定。在 Windows 與 Linux 上,可以下載選用的 CUDA (NVIDIA) 或 ROCm (AMD) 後端以取得硬體加速推論。Intel XPU 與 DirectML 也透過 PyTorch 獲得支援。未偵測到 GPU 時,豆芽儿·聆章 會退回到 CPU——所有引擎仍可運作,只是速度較慢。"
+      "footer": "豆芽儿·聆章 會自動偵測並使用系統上可用的最佳 GPU。在 Apple Silicon Mac 上,MLX 後端透過 Metal Performance Shaders (MPS) 在神經引擎與 GPU 上原生執行,無需額外設定。在 Windows 與 Linux 上,可以下載選用的 CUDA (NVIDIA) 或 ROCm (AMD) 後端以取得硬體加速推論。Intel XPU 與 DirectML 也透過 PyTorch 獲得支援。未偵測到 GPU 時,豆芽儿·聆章 會退回到 CPU——所有引擎仍可運作,只是速度較慢。",
+      "aside": {
+        "title": "後端對照",
+        "aboutTitle": "關於加速後端",
+        "native": "系統加速",
+        "nativeHardware": "系統自帶加速",
+        "cudaHardware": "NVIDIA 顯示卡",
+        "rocmHardware": "AMD 顯示卡",
+        "cpuHardware": "任何機器",
+        "stateActive": "使用中",
+        "stateReady": "已就緒",
+        "stateMissing": "未安裝",
+        "stateFallback": "隨時可用"
+      },
+      "rocm": {
+        "title": "AMD ROCm 後端",
+        "activeTitle": "ROCm 後端已啟用",
+        "description": "透過可下載的 ROCm 後端提供 AMD GPU 加速。",
+        "downloading": "下載 ROCm 後端中…",
+        "downloadingShort": "下載中…",
+        "updating": "更新中…"
+      },
+      "downloadRocm": {
+        "title": "下載 AMD ROCm 後端",
+        "description": "約 2-3 GB 下載。需要支援 ROCm 的 AMD Radeon 顯示卡。",
+        "button": "下載"
+      },
+      "switchToRocm": {
+        "title": "切換到 ROCm 後端",
+        "description": "ROCm 後端已下載完成。重新啟動以啟用。",
+        "button": "重新啟動"
+      },
+      "removeRocm": {
+        "title": "移除 ROCm 後端",
+        "description": "刪除已下載的 ROCm 二進位檔以釋放磁碟空間。",
+        "button": "移除"
+      }
     },
     "logs": {
       "title": "伺服器日誌",
@@ -1173,11 +1274,102 @@
     "changelog": {
       "devBadge": "開發版",
       "showLess": "收合",
-      "showMore": "展開"
+      "showMore": "展開",
+      "aside": {
+        "title": "版本"
+      }
     },
     "about": {
+      "name": "豆芽儿·聆章",
+      "nameSecondary": "Douyaer · Listenar",
+      "nameShort": "聆章",
       "tagline": "開源語音合成工具。複製聲音、生成語音、套用效果、打造語音驅動的應用程式——全部在您的本機執行。",
-      "createdBy": "作者"
+      "createdBy": "作者",
+      "creator": "曦哥",
+      "versionUnknown": "版本不明",
+      "features": {
+        "title": "能做什麼",
+        "cloneVoice": {
+          "title": "聲音複製",
+          "description": "上傳一段音訊樣本，複製出屬於你自己的音色。"
+        },
+        "generateSpeech": {
+          "title": "語音生成",
+          "description": "把文字變成自然流暢的語音，隨時匯出音訊。"
+        },
+        "applyEffects": {
+          "title": "聲音效果",
+          "description": "混響、變調、壓縮等 8 種效果，可自由組合成效果鏈。"
+        },
+        "readDocuments": {
+          "title": "文件朗讀",
+          "description": "匯入 PDF、Word、EPUB 等文件，自動分句逐段朗讀。"
+        },
+        "translate": {
+          "title": "翻譯後朗讀",
+          "description": "自動判斷原文是什麼語言，挑一個已經裝好的模型翻譯，再用你要的語言讀出來。"
+        },
+        "engines": {
+          "title": "多引擎多語言",
+          "description": "8 種 TTS 引擎、23 種語言。模型按需下載，還沒下載時會先問你要不要。"
+        },
+        "storage": {
+          "title": "儲存空間清理",
+          "description": "一鍵清掉沒下完的模型和殘留的暫存目錄，把磁碟空間還回來。"
+        },
+        "transcribe": {
+          "title": "語音轉文字",
+          "description": "在本機轉錄錄音，把語音變成可編輯的文字。"
+        },
+        "mcp": {
+          "title": "MCP 整合",
+          "description": "讓 AI 助手透過 MCP 直接呼叫語音合成。"
+        }
+      },
+      "localStats": {
+        "title": "本機概況",
+        "voices": "聲音",
+        "models": "模型",
+        "generations": "生成記錄",
+        "partial": "部分資料無法讀取，後端可能尚未啟動。"
+      },
+      "offlineNote": "模型、音訊、轉錄全程留在本機，不上傳任何資料。"
+    },
+    "storage": {
+      "title": "儲存",
+      "description": "用久了，磁碟上會積下一些不再需要的東西：下了一半的模型、沒有任何參照的模型檔案、應用程式被強制關閉時沒來得及刪除的暫存目錄。",
+      "reclaimable": {
+        "title": "可清理的內容",
+        "description": "共 {{count}} 項沒有用處的檔案",
+        "empty": "磁碟上很乾淨，沒有需要清理的東西。"
+      },
+      "cleanButton": "清理",
+      "cleaning": "清理中…",
+      "cleanedTitle": "清理完成",
+      "cleanedDescription": "已釋放 {{size}} 磁碟空間。",
+      "cleanFailed": "清理失敗",
+      "loadFailed": "讀取快取資訊失敗",
+      "refresh": {
+        "title": "重新檢查",
+        "description": "重新掃描磁碟，看看有沒有新的垃圾。",
+        "button": "重新整理"
+      },
+      "confirm": {
+        "title": "確認清理？",
+        "description": "將刪除上面列出的內容，共 {{size}}。已經裝好的模型和你的聲音、生成記錄都不會受影響。",
+        "action": "確認清理"
+      },
+      "categories": {
+        "incomplete_model": "沒有下完的模型",
+        "orphan_blob": "沒有任何參照的模型檔案",
+        "app_temp": "應用程式暫存目錄",
+        "app_cache": "應用程式快取"
+      },
+      "aside": {
+        "title": "佔用構成",
+        "empty": "沒有可清理的內容",
+        "total": "合計"
+      }
     }
   },
   "models": {

@@ -927,6 +927,15 @@
       "github": {
         "title": "Source Code",
         "subtitle": "Report issues & contribute on GitHub"
+      },
+      "aside": {
+        "machineTitle": "This machine",
+        "version": "Version",
+        "mode": "Access",
+        "modeLocal": "Local only",
+        "modeRemote": "Reachable on the network",
+        "backend": "Backend",
+        "linksTitle": "Links"
       }
     },
     "generation": {
@@ -1003,6 +1012,11 @@
         "orphan_blob": "Model file nothing points at",
         "app_temp": "Application temp folder",
         "app_cache": "Application cache"
+      },
+      "aside": {
+        "title": "What is taking the space",
+        "empty": "Nothing to reclaim",
+        "total": "Total"
       }
     },
     "captures": {
@@ -1307,6 +1321,19 @@
         "deleteRocm": "Failed to delete ROCm backend"
       },
       "footer": "豆芽儿·聆章 automatically detects and uses the best available GPU on your system. On Apple Silicon Macs, the MLX backend runs natively on the Neural Engine and GPU via Metal Performance Shaders (MPS), with no additional setup required. On Windows and Linux, you can download optional CUDA (NVIDIA) or ROCm (AMD) backends for hardware-accelerated inference. Intel XPU and DirectML are also supported where available through PyTorch. When no GPU is detected, 豆芽儿·聆章 falls back to CPU — all engines still work, just slower.",
+      "aside": {
+        "title": "Backends at a glance",
+        "aboutTitle": "About acceleration",
+        "native": "System",
+        "nativeHardware": "Built into the OS",
+        "cudaHardware": "NVIDIA cards",
+        "rocmHardware": "AMD cards",
+        "cpuHardware": "Any machine",
+        "stateActive": "In use",
+        "stateReady": "Ready",
+        "stateMissing": "Not installed",
+        "stateFallback": "Always available"
+      },
       "rocm": {
         "title": "AMD ROCm Backend",
         "activeTitle": "ROCm Backend Active",
@@ -1343,7 +1370,10 @@
     "changelog": {
       "devBadge": "dev",
       "showLess": "Show less",
-      "showMore": "Show more"
+      "showMore": "Show more",
+      "aside": {
+        "title": "Versions"
+      }
     },
     "about": {
       "name": "Douyaer · Listenar",

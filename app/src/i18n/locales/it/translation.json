@@ -769,6 +769,7 @@
       "general": "Generali",
       "generation": "Generazione",
       "captures": "Acquisizioni",
+      "storage": "Archiviazione",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "Log",
@@ -857,6 +858,24 @@
           "profiles": "Elenca voci",
           "history": "Generazioni passate"
         }
+      },
+      "uiScale": {
+        "title": "Dimensione dell'interfaccia",
+        "description": "Rendi l'intera interfaccia più grande o più piccola. Scorciatoie: Comando (macOS) o Control (Windows) con + per ingrandire, - per ridurre e 0 per ripristinare.",
+        "reset": "Ripristina"
+      },
+      "github": {
+        "title": "Codice sorgente",
+        "subtitle": "Segnala problemi e contribuisci su GitHub"
+      },
+      "aside": {
+        "machineTitle": "Questa macchina",
+        "version": "Versione",
+        "mode": "Accesso",
+        "modeLocal": "Solo questa macchina",
+        "modeRemote": "Accessibile in rete",
+        "backend": "Backend",
+        "linksTitle": "Collegamenti"
       }
     },
     "generation": {
@@ -942,6 +961,28 @@
           "description": "Se un campo di inserimento testo è attivo in un'altra app, incolla direttamente al suo interno. 豆芽儿·聆章 salva e ripristina il contenuto precedente dei tuoi appunti."
         }
       },
+      "snippet": {
+        "title": "Frammenti di lettura",
+        "description": "Salva il frammento che hai appena letto come file Markdown, archiviato sotto il documento di origine.",
+        "enabled": {
+          "title": "Acquisisci frammenti con una scorciatoia",
+          "description": "Attiva la combinazione globale di acquisizione. Funziona senza i modelli di dettatura, quindi anche chi usa l'app solo per la lettura può conservare i frammenti."
+        },
+        "chord": {
+          "title": "Scorciatoia di acquisizione",
+          "description": "Durante la lettura, premi questa combinazione per conservare l'ultimo tratto di testo.",
+          "change": "Cambia"
+        },
+        "rewind": {
+          "title": "Quanto conservare",
+          "description": "Quanti secondi indietro risale la scorciatoia quando conserva il frammento.",
+          "seconds": "{{seconds}} secondi"
+        },
+        "chordPicker": {
+          "title": "Imposta la scorciatoia di acquisizione",
+          "description": "Tieni premuti i tasti che vuoi usare, poi rilasciali e fai clic su Salva. Scegli una combinazione che non entri in conflitto con le scorciatoie di dettatura."
+        }
+      },
       "transcription": {
         "title": "Trascrizione",
         "description": "Scegli quale modello di riconoscimento vocale (speech-to-text) eseguire sulle tue acquisizioni.",
@@ -1008,6 +1049,21 @@
         "preserveTechnical": {
           "title": "Preserva i termini tecnici",
           "description": "Mantieni gli identificatori di codice, i nomi dei comandi e gli acronimi esattamente come vengono pronunciati. Attiva questa opzione quando detti all'interno di un prompt di codice."
+        },
+        "customEndpoint": {
+          "title": "Endpoint LLM personalizzato (avanzato)",
+          "description": "Delega il perfezionamento e le riscritture della personalità a qualsiasi server compatibile con OpenAI — llama.cpp, vLLM, LM Studio, LocalAI, lo shim di Ollama o la stessa API di OpenAI. Lascia vuoto per usare il Qwen3 integrato.",
+          "endpointLabel": "URL dell'endpoint",
+          "endpointPlaceholder": "http://localhost:8090/v1",
+          "modelLabel": "Nome del modello",
+          "modelPlaceholder": "Nome del modello (es. qwen3-4b)",
+          "apiKeyLabel": "Chiave API",
+          "apiKeyPlaceholder": "Chiave API (facoltativa)",
+          "apiKeyPlaceholderReplace": "Inserisci una nuova chiave per sostituire quella salvata",
+          "apiKeyConfigured": "Salvata",
+          "apiKeyClear": "Svuota",
+          "statusBuiltin": "Si usa il modello Qwen3 integrato selezionato sopra.",
+          "statusRemote": "Tutti i perfezionamenti e le riscritture della personalità vengono inviati a {{endpoint}}."
         }
       },
       "playback": {
@@ -1045,6 +1101,10 @@
         "local": {
           "title": "Interamente locale.",
           "body": "Whisper e il modello LLM di perfezionamento vengono eseguiti sull'hardware del tuo computer. Nessun cloud, nessun account, la tua voce non lascia mai la macchina."
+        },
+        "remote": {
+          "title": "Il perfezionamento viene eseguito in remoto.",
+          "body": "Whisper continua a trascrivere sul tuo hardware, ma le trascrizioni perfezionate e le riscritture della personalità vengono inviate a {{endpoint}}. L'audio vocale non lascia mai la macchina."
         },
         "playAs": {
           "title": "Riproduci con qualsiasi voce.",
@@ -1165,6 +1225,19 @@
         "deleteRocm": "Impossibile eliminare il backend ROCm"
       },
       "footer": "豆芽儿·聆章 rileva e utilizza automaticamente la migliore GPU disponibile sul tuo sistema. Sui Mac con chip Apple Silicon, il backend MLX viene eseguito nativamente sul Neural Engine e sulla GPU tramite Metal Performance Shaders (MPS), senza richiedere alcuna configurazione aggiuntiva. Su Windows e Linux, puoi scaricare i backend opzionali CUDA (NVIDIA) o ROCm (AMD) per l'inferenza con accelerazione hardware. Dove disponibili tramite PyTorch, sono supportati anche Intel XPU e DirectML. Quando non viene rilevata alcuna GPU, 豆芽儿·聆章 si affida alla CPU — tutti i motori continuano a funzionare, solo più lentamente.",
+      "aside": {
+        "title": "Backend a colpo d'occhio",
+        "aboutTitle": "Sull'accelerazione",
+        "native": "Sistema",
+        "nativeHardware": "Integrato nel sistema",
+        "cudaHardware": "Schede NVIDIA",
+        "rocmHardware": "Schede AMD",
+        "cpuHardware": "Qualsiasi macchina",
+        "stateActive": "In uso",
+        "stateReady": "Pronto",
+        "stateMissing": "Non installato",
+        "stateFallback": "Sempre disponibile"
+      },
       "rocm": {
         "title": "Backend AMD ROCm",
         "activeTitle": "Backend ROCm attivo",
@@ -1201,11 +1274,102 @@
     "changelog": {
       "devBadge": "sviluppo",
       "showLess": "Mostra meno",
-      "showMore": "Mostra di più"
+      "showMore": "Mostra di più",
+      "aside": {
+        "title": "Versioni"
+      }
     },
     "about": {
+      "name": "Douyaer · Listenar",
+      "nameSecondary": "Douyaer · Listenar",
+      "nameShort": "Listenar",
       "tagline": "Lo strumento di sintesi vocale open source. Clona voci, genera testo parlato, applica effetti e sviluppa applicazioni vocali — tutto eseguito localmente sul tuo computer.",
-      "createdBy": "Creato da"
+      "createdBy": "Creato da",
+      "creator": "曦哥",
+      "versionUnknown": "versione sconosciuta",
+      "features": {
+        "title": "Cosa fa",
+        "cloneVoice": {
+          "title": "Clonazione vocale",
+          "description": "Carica un breve campione audio e clona una voce tutta tua."
+        },
+        "generateSpeech": {
+          "title": "Generazione vocale",
+          "description": "Trasforma il testo in voce naturale ed esporta l'audio quando vuoi."
+        },
+        "applyEffects": {
+          "title": "Effetti vocali",
+          "description": "Riverbero, Pitch Shift, compressore e altri 5, concatenati come vuoi."
+        },
+        "readDocuments": {
+          "title": "Lettura di documenti",
+          "description": "Importa file PDF, Word o EPUB e ascoltali frase per frase."
+        },
+        "translate": {
+          "title": "Traduci, poi leggi",
+          "description": "La lingua del testo viene rilevata automaticamente, un modello già presente sul disco esegue la traduzione e il risultato viene letto nella lingua che hai richiesto."
+        },
+        "engines": {
+          "title": "Motori e lingue",
+          "description": "8 motori TTS e 23 lingue. Un modello viene scaricato solo quando lo richiedi."
+        },
+        "storage": {
+          "title": "Pulizia dell'archiviazione",
+          "description": "Un clic elimina i download di modelli incompleti e le cartelle temporanee rimaste, restituendo spazio su disco."
+        },
+        "transcribe": {
+          "title": "Da voce a testo",
+          "description": "Trascrivi le registrazioni localmente e ottieni testo modificabile."
+        },
+        "mcp": {
+          "title": "Integrazione MCP",
+          "description": "Consenti agli assistenti IA di chiamare direttamente la sintesi vocale tramite MCP."
+        }
+      },
+      "localStats": {
+        "title": "Su questa macchina",
+        "voices": "voci",
+        "models": "modelli",
+        "generations": "generazioni",
+        "partial": "Non è stato possibile leggere alcuni dati; il backend potrebbe non essere in esecuzione."
+      },
+      "offlineNote": "Modelli, audio e trascrizioni restano sul tuo computer: non viene caricato nulla."
+    },
+    "storage": {
+      "title": "Archiviazione",
+      "description": "Con il tempo il disco accumula cose che non servono più a nessuno: modelli scaricati a metà, file di modello a cui non punta nessuno e le cartelle temporanee lasciate da una chiusura forzata.",
+      "reclaimable": {
+        "title": "Recuperabile",
+        "description": "{{count}} gruppi di file inutili",
+        "empty": "Il disco è pulito: non c'è nulla da liberare."
+      },
+      "cleanButton": "Pulisci",
+      "cleaning": "Pulizia…",
+      "cleanedTitle": "Pulizia completata",
+      "cleanedDescription": "Liberati {{size}} di spazio su disco.",
+      "cleanFailed": "Pulizia non riuscita",
+      "loadFailed": "Impossibile leggere l'uso della cache",
+      "refresh": {
+        "title": "Controlla di nuovo",
+        "description": "Scansiona il disco ancora una volta per vedere se è comparso qualcosa di nuovo.",
+        "button": "Aggiorna"
+      },
+      "confirm": {
+        "title": "Pulire ora?",
+        "description": "Questo elimina tutto ciò che è elencato sopra, {{size}} in tutto. I modelli installati, le tue voci e le tue generazioni non vengono toccati.",
+        "action": "Pulisci"
+      },
+      "categories": {
+        "incomplete_model": "Download del modello mai finito",
+        "orphan_blob": "File di modello a cui non punta nessuno",
+        "app_temp": "Cartella temporanea dell'applicazione",
+        "app_cache": "Cache dell'applicazione"
+      },
+      "aside": {
+        "title": "Composizione dello spazio",
+        "empty": "Non c'è nulla da liberare",
+        "total": "Totale"
+      }
     }
   },
   "models": {

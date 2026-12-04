@@ -769,6 +769,7 @@
       "general": "General",
       "generation": "Generación",
       "captures": "Capturas",
+      "storage": "Almacenamiento",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "Registros",
@@ -857,6 +858,24 @@
           "profiles": "Listar voces",
           "history": "Generaciones anteriores"
         }
+      },
+      "uiScale": {
+        "title": "Tamaño de la interfaz",
+        "description": "Haz que toda la interfaz sea más grande o más pequeña. Atajos: Comando (macOS) o Control (Windows) con + para ampliar, - para reducir y 0 para restablecer.",
+        "reset": "Restablecer"
+      },
+      "github": {
+        "title": "Código fuente",
+        "subtitle": "Informa de problemas y contribuye en GitHub"
+      },
+      "aside": {
+        "machineTitle": "Este equipo",
+        "version": "Versión",
+        "mode": "Acceso",
+        "modeLocal": "Solo este equipo",
+        "modeRemote": "Accesible en la red",
+        "backend": "Backend",
+        "linksTitle": "Enlaces"
       }
     },
     "generation": {
@@ -942,6 +961,28 @@
           "description": "Si hay un campo de texto activo en otra app, pega directamente en él. 豆芽儿·聆章 guarda y restaura lo que hubiera en tu portapapeles."
         }
       },
+      "snippet": {
+        "title": "Fragmentos de lectura",
+        "description": "Guarda el fragmento que acabas de leer como archivo Markdown, archivado bajo su documento de origen.",
+        "enabled": {
+          "title": "Capturar fragmentos con un atajo",
+          "description": "Activa la combinación global de captura. Funciona sin los modelos de dictado, así que una instalación solo de lectura también puede conservar fragmentos."
+        },
+        "chord": {
+          "title": "Atajo de captura",
+          "description": "Durante la lectura, pulsa esta combinación para conservar el último fragmento de texto.",
+          "change": "Cambiar"
+        },
+        "rewind": {
+          "title": "Cuánto conservar",
+          "description": "Cuántos segundos atrás llega el atajo al conservar el fragmento.",
+          "seconds": "{{seconds}} segundos"
+        },
+        "chordPicker": {
+          "title": "Definir el atajo de captura",
+          "description": "Mantén pulsadas las teclas que quieras usar, luego suéltalas y pulsa Guardar. Elige una combinación que no entre en conflicto con los atajos de dictado."
+        }
+      },
       "transcription": {
         "title": "Transcripción",
         "description": "Elige qué modelo de voz a texto se ejecuta en tus capturas.",
@@ -1008,6 +1049,21 @@
         "preserveTechnical": {
           "title": "Conservar términos técnicos",
           "description": "Mantén los identificadores de código, nombres de comandos y siglas exactamente como se dicen. Actívalo cuando dictes en un prompt de código."
+        },
+        "customEndpoint": {
+          "title": "Endpoint de LLM personalizado (avanzado)",
+          "description": "Delega el refinamiento y las reescrituras de personalidad a cualquier servidor compatible con OpenAI — llama.cpp, vLLM, LM Studio, LocalAI, el shim de Ollama o la propia API de OpenAI. Déjalo en blanco para usar el Qwen3 integrado.",
+          "endpointLabel": "URL del endpoint",
+          "endpointPlaceholder": "http://localhost:8090/v1",
+          "modelLabel": "Nombre del modelo",
+          "modelPlaceholder": "Nombre del modelo (p. ej. qwen3-4b)",
+          "apiKeyLabel": "Clave de API",
+          "apiKeyPlaceholder": "Clave de API (opcional)",
+          "apiKeyPlaceholderReplace": "Introduce una clave nueva para sustituir la guardada",
+          "apiKeyConfigured": "Guardada",
+          "apiKeyClear": "Limpiar",
+          "statusBuiltin": "Se usa el modelo Qwen3 integrado seleccionado arriba.",
+          "statusRemote": "Se envían todos los refinamientos y reescrituras de personalidad a {{endpoint}}."
         }
       },
       "playback": {
@@ -1045,6 +1101,10 @@
         "local": {
           "title": "Totalmente local.",
           "body": "Whisper y el LLM de refinamiento se ejecutan en tu hardware. Sin nube, sin cuentas; tu voz nunca sale del equipo."
+        },
+        "remote": {
+          "title": "El refinamiento se ejecuta en remoto.",
+          "body": "Whisper sigue transcribiendo en tu hardware, pero las transcripciones refinadas y las reescrituras de personalidad se envían a {{endpoint}}. El audio de voz nunca sale del equipo."
         },
         "playAs": {
           "title": "Reproduce con cualquier voz.",
@@ -1162,6 +1222,19 @@
         "deleteRocm": "Error al eliminar el backend ROCm"
       },
       "footer": "豆芽儿·聆章 detecta y usa automáticamente la mejor GPU disponible en tu sistema. En Macs con Apple Silicon, el backend MLX se ejecuta de forma nativa en el Neural Engine y la GPU mediante Metal Performance Shaders (MPS), sin configuración adicional. En Windows y Linux, puedes descargar backends opcionales CUDA (NVIDIA) o ROCm (AMD) para inferencia acelerada por hardware. Intel XPU y DirectML también son compatibles cuando están disponibles a través de PyTorch. Cuando no se detecta ninguna GPU, 豆芽儿·聆章 recurre a la CPU: todos los motores siguen funcionando, solo que más despacio.",
+      "aside": {
+        "title": "Backends de un vistazo",
+        "aboutTitle": "Sobre la aceleración",
+        "native": "Sistema",
+        "nativeHardware": "Integrado en el sistema",
+        "cudaHardware": "Tarjetas NVIDIA",
+        "rocmHardware": "Tarjetas AMD",
+        "cpuHardware": "Cualquier equipo",
+        "stateActive": "En uso",
+        "stateReady": "Listo",
+        "stateMissing": "No instalado",
+        "stateFallback": "Siempre disponible"
+      },
       "activeBackend": {
         "description": "La aceleración por GPU está habilitada actualmente."
       },
@@ -1201,11 +1274,102 @@
     "changelog": {
       "devBadge": "dev",
       "showLess": "Mostrar menos",
-      "showMore": "Mostrar más"
+      "showMore": "Mostrar más",
+      "aside": {
+        "title": "Versiones"
+      }
     },
     "about": {
+      "name": "Douyaer · Listenar",
+      "nameSecondary": "Douyaer · Listenar",
+      "nameShort": "Listenar",
       "tagline": "La herramienta de síntesis de voz de código abierto. Clona voces, genera voz, aplica efectos y crea apps con voz, todo ejecutándose localmente en tu equipo.",
-      "createdBy": "Creado por"
+      "createdBy": "Creado por",
+      "creator": "曦哥",
+      "versionUnknown": "versión desconocida",
+      "features": {
+        "title": "Qué hace",
+        "cloneVoice": {
+          "title": "Clonación de voz",
+          "description": "Sube una muestra de audio corta y clona una voz que sea tuya."
+        },
+        "generateSpeech": {
+          "title": "Generación de voz",
+          "description": "Convierte texto en voz natural y exporta el audio cuando quieras."
+        },
+        "applyEffects": {
+          "title": "Efectos de voz",
+          "description": "Reverberación, cambio de tono, compresor y 5 más, encadenados como quieras."
+        },
+        "readDocuments": {
+          "title": "Lectura de documentos",
+          "description": "Importa archivos PDF, Word o EPUB y escúchalos frase por frase."
+        },
+        "translate": {
+          "title": "Traducir y luego leer",
+          "description": "Se detecta el idioma del texto por ti, un modelo que ya está en el disco hace la traducción y el resultado se lee en el idioma que pediste."
+        },
+        "engines": {
+          "title": "Motores e idiomas",
+          "description": "8 motores de TTS y 23 idiomas. Un modelo solo se descarga cuando lo pides."
+        },
+        "storage": {
+          "title": "Limpieza de almacenamiento",
+          "description": "Un clic borra las descargas de modelos a medias y las carpetas temporales sobrantes, y devuelve el espacio del disco."
+        },
+        "transcribe": {
+          "title": "Voz a texto",
+          "description": "Transcribe grabaciones localmente y obtén texto editable."
+        },
+        "mcp": {
+          "title": "Integración con MCP",
+          "description": "Permite que los asistentes de IA llamen directamente a la síntesis de voz a través de MCP."
+        }
+      },
+      "localStats": {
+        "title": "En este equipo",
+        "voices": "voces",
+        "models": "modelos",
+        "generations": "generaciones",
+        "partial": "No se pudieron leer algunos datos; puede que el backend no esté en marcha."
+      },
+      "offlineNote": "Los modelos, el audio y las transcripciones se quedan en tu equipo: no se sube nada."
+    },
+    "storage": {
+      "title": "Almacenamiento",
+      "description": "Con el tiempo, el disco acumula cosas que ya no necesita nadie: descargas de modelos a medias, archivos de modelo que no referencia nada y las carpetas temporales que dejó un cierre forzado.",
+      "reclaimable": {
+        "title": "Recuperable",
+        "description": "{{count}} grupos de archivos que no sirven de nada",
+        "empty": "El disco está limpio: no hay nada que recuperar."
+      },
+      "cleanButton": "Limpiar",
+      "cleaning": "Limpiando…",
+      "cleanedTitle": "Limpieza terminada",
+      "cleanedDescription": "Se liberaron {{size}} de espacio en disco.",
+      "cleanFailed": "La limpieza falló",
+      "loadFailed": "No se pudo leer el uso de la caché",
+      "refresh": {
+        "title": "Comprobar de nuevo",
+        "description": "Vuelve a escanear el disco para ver si ha aparecido algo nuevo.",
+        "button": "Actualizar"
+      },
+      "confirm": {
+        "title": "¿Limpiar ahora?",
+        "description": "Esto borra todo lo de la lista, {{size}} en total. Los modelos instalados, tus voces y tus generaciones no se tocan.",
+        "action": "Limpiar"
+      },
+      "categories": {
+        "incomplete_model": "Descarga de modelo que nunca terminó",
+        "orphan_blob": "Archivo de modelo que no referencia nada",
+        "app_temp": "Carpeta temporal de la aplicación",
+        "app_cache": "Caché de la aplicación"
+      },
+      "aside": {
+        "title": "Reparto del espacio",
+        "empty": "No hay nada que liberar",
+        "total": "Total"
+      }
     }
   },
   "models": {

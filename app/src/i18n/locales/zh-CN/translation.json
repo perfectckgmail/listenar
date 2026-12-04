@@ -927,6 +927,15 @@
       "github": {
         "title": "源码仓库",
         "subtitle": "在 GitHub 上反馈与参与"
+      },
+      "aside": {
+        "machineTitle": "这台机器",
+        "version": "版本",
+        "mode": "访问方式",
+        "modeLocal": "仅本机",
+        "modeRemote": "局域网可访问",
+        "backend": "推理后端",
+        "linksTitle": "相关链接"
       }
     },
     "generation": {
@@ -1003,6 +1012,11 @@
         "orphan_blob": "没有任何引用的模型文件",
         "app_temp": "应用临时目录",
         "app_cache": "应用缓存"
+      },
+      "aside": {
+        "title": "占用构成",
+        "empty": "没有可清理的内容",
+        "total": "合计"
       }
     },
     "captures": {
@@ -1304,6 +1318,19 @@
         "deleteRocm": "删除 ROCm 后端失败"
       },
       "footer": "豆芽儿·聆章 会自动检测并使用系统上可用的最佳 GPU。在 Apple Silicon Mac 上,MLX 后端通过 Metal Performance Shaders (MPS) 在神经引擎和 GPU 上原生运行,无需额外设置。在 Windows 和 Linux 上,您可以下载可选的 CUDA (NVIDIA) 或 ROCm (AMD) 后端以获得硬件加速推理。Intel XPU 和 DirectML 也通过 PyTorch 获得支持。未检测到 GPU 时,豆芽儿·聆章 会退回到 CPU——所有引擎仍可工作,只是速度较慢。",
+      "aside": {
+        "title": "后端对照",
+        "aboutTitle": "关于加速后端",
+        "native": "系统加速",
+        "nativeHardware": "系统自带加速",
+        "cudaHardware": "NVIDIA 显卡",
+        "rocmHardware": "AMD 显卡",
+        "cpuHardware": "任何机器",
+        "stateActive": "使用中",
+        "stateReady": "已就绪",
+        "stateMissing": "未安装",
+        "stateFallback": "随时可用"
+      },
       "activeBackend": {
         "description": "当前已启用 GPU 加速。"
       },
@@ -1343,7 +1370,10 @@
     "changelog": {
       "devBadge": "开发版",
       "showLess": "收起",
-      "showMore": "展开"
+      "showMore": "展开",
+      "aside": {
+        "title": "版本"
+      }
     },
     "about": {
       "name": "豆芽儿·聆章",

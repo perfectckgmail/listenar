@@ -15,6 +15,7 @@ import { useCaptureSettings } from '@/lib/hooks/useSettings';
 import { useServerStore } from '@/stores/serverStore';
 import { formatDate } from '@/lib/utils/format';
 import { SettingRow, SettingSection } from './SettingRow';
+import { SettingsPage } from './SettingsPage';
 
 function getStdioShimCommand(): string {
   if (typeof navigator === 'undefined') {
@@ -70,8 +71,46 @@ export function MCPPage() {
   };
 
   return (
-    <div className="flex gap-8 items-start max-w-5xl">
-      <div className="flex-1 min-w-0 max-w-2xl space-y-8">
+    <SettingsPage
+      aside={
+        <>
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold">{t('settings.mcp.sidebar.aboutTitle')}</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {t('settings.mcp.sidebar.aboutBody')}
+            </p>
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold">{t('settings.mcp.sidebar.toolsTitle')}</h3>
+            <ul className="text-sm text-muted-foreground space-y-1.5 leading-relaxed">
+              <li>
+                <code className="text-accent">listenar_speak</code>
+                <div>{t('settings.mcp.sidebar.tools.speak')}</div>
+              </li>
+              <li>
+                <code className="text-accent">listenar_transcribe</code>
+                <div>{t('settings.mcp.sidebar.tools.transcribe')}</div>
+              </li>
+              <li>
+                <code className="text-accent">listenar_list_captures</code>
+                <div>{t('settings.mcp.sidebar.tools.listCaptures')}</div>
+              </li>
+              <li>
+                <code className="text-accent">listenar_list_profiles</code>
+                <div>{t('settings.mcp.sidebar.tools.listProfiles')}</div>
+              </li>
+            </ul>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Waypoints className="h-3.5 w-3.5 text-accent" />
+            <span>
+              <Trans i18nKey="settings.mcp.sidebar.postSpeak" components={{ code: <code /> }} />
+            </span>
+          </div>
+        </>
+      }
+    >
+      <div className="space-y-8">
         <SettingSection
           title={t('settings.mcp.install.title')}
           description={t('settings.mcp.install.description')}
@@ -264,43 +303,7 @@ export function MCPPage() {
           </div>
         </SettingSection>
       </div>
-
-      <aside className="hidden lg:block w-[280px] shrink-0 space-y-6 sticky top-0">
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold">{t('settings.mcp.sidebar.aboutTitle')}</h3>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {t('settings.mcp.sidebar.aboutBody')}
-          </p>
-        </div>
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold">{t('settings.mcp.sidebar.toolsTitle')}</h3>
-          <ul className="text-sm text-muted-foreground space-y-1.5 leading-relaxed">
-            <li>
-              <code className="text-accent">listenar_speak</code>
-              <div>{t('settings.mcp.sidebar.tools.speak')}</div>
-            </li>
-            <li>
-              <code className="text-accent">listenar_transcribe</code>
-              <div>{t('settings.mcp.sidebar.tools.transcribe')}</div>
-            </li>
-            <li>
-              <code className="text-accent">listenar_list_captures</code>
-              <div>{t('settings.mcp.sidebar.tools.listCaptures')}</div>
-            </li>
-            <li>
-              <code className="text-accent">listenar_list_profiles</code>
-              <div>{t('settings.mcp.sidebar.tools.listProfiles')}</div>
-            </li>
-          </ul>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Waypoints className="h-3.5 w-3.5 text-accent" />
-          <span>
-            <Trans i18nKey="settings.mcp.sidebar.postSpeak" components={{ code: <code /> }} />
-          </span>
-        </div>
-      </aside>
-    </div>
+    </SettingsPage>
   );
 }
 
