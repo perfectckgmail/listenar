@@ -87,6 +87,8 @@
       "playAsFailed": "以聲音播放失敗",
       "noVoice": "無聲音檔案",
       "noVoiceDescription": "使用「以聲音播放」前請先建立聲音檔案。",
+      "voiceCannotSpeak": "這個聲音讀不了該語言",
+      "voiceCannotSpeakDescription": "「{{language}}」的譯文需要換成一個能說該語言的聲音來朗讀。",
       "transcriptCopied": "已複製轉錄文字",
       "copyFailed": "複製失敗",
       "exportSuccess": "已匯出至 {{path}}",
@@ -282,7 +284,10 @@
       "defaultEffectsHint": "自動套用於使用此聲音所有新生成的效果。",
       "personalityLabel": "個性",
       "personalityPlaceholder": "例如:「一位脾氣暴躁的海盜,只會用航海比喻說話」",
-      "personalityHint": "這個聲音是誰以及他們如何說話。會驅動生成頁面上的「撰寫」按鈕和角色化重寫切換。留空則兩者都隱藏。"
+      "personalityHint": "這個聲音是誰以及他們如何說話。會驅動生成頁面上的「撰寫」按鈕和角色化重寫切換。留空則兩者都隱藏。",
+      "referenceTextHint": "這是您音訊裡說的原話。複製模型靠它把音訊和文字對齊，轉錄錯誤會影響合成效果。",
+      "referenceTextFromAudio": "來自轉錄",
+      "referenceTextCompare": "對照朗讀文本：{{text}}"
     },
     "avatar": {
       "alt": "頭像預覽"
@@ -346,7 +351,22 @@
       "sampleFailed": "新增樣本失敗",
       "sampleFailedDescription": "新增樣本失敗。",
       "sampleFailedRolledBack": "新增樣本失敗。檔案已復原。",
-      "saveFailed": "儲存檔案失敗"
+      "saveFailed": "儲存檔案失敗",
+      "transcribeComplete": "轉錄完成",
+      "transcribeCompleteDescription": "參考文字已經填好了。在右邊填個名稱，然後點底部的「建立檔案」。"
+    },
+    "steps": {
+      "prepare": "準備一段音訊",
+      "align": "轉錄對齊",
+      "finish": "填好名稱後，點底部的「建立檔案」就完成了。",
+      "finishTitle": "完成",
+      "settings": "聲音設定"
+    },
+    "phrase": {
+      "title": "朗讀文本",
+      "next": "換一段",
+      "hint": "錄這段音訊時把上面這段念一遍，轉錄後會自動填到右邊的「參考文字」。",
+      "fallbackHint": "這個語言暫時沒有內建的朗讀文本，這裡顯示的是中文。也可以用該語言念任何內容，轉錄後再手動修正參考文字。"
     }
   },
   "audioSample": {
@@ -433,7 +453,11 @@
     "deleteDialog": {
       "title": "刪除聲音檔案",
       "body": "確定要刪除 \"{{name}}\" 嗎?使用此聲音建立的所有生成(包括其音訊檔案)也會一併刪除。此操作無法復原。",
-      "deleting": "刪除中…"
+      "deleting": "刪除中…",
+      "action": "刪除這個聲音",
+      "deleted": "聲音已刪除",
+      "deletedDescription": "「{{name}}」及其產生的音訊已被刪除。",
+      "deleteFailed": "刪除失敗"
     }
   },
   "effects": {
@@ -709,6 +733,23 @@
       "apply": "套用",
       "applying": "套用中…"
     },
+    "translated": "翻譯",
+    "translatedFrom": "由{{language}}翻譯而來",
+    "original": "原文",
+    "showOriginal": "點一下看原文",
+    "showTranslation": "點一下看譯文",
+    "selectAll": "全選",
+    "selectNone": "取消全選",
+    "selectRow": "選取這筆生成",
+    "deleteSelected": "刪除所選（{{count}}）",
+    "batchDelete": {
+      "title": "刪除所選生成",
+      "body": "將從歷史記錄中永久刪除 {{count}} 筆生成。此操作無法復原。",
+      "deleting": "刪除中…",
+      "deleteAll": "全部刪除",
+      "done": "已刪除 {{count}} 筆生成",
+      "failed": "刪除失敗"
+    },
     "progress": {
       "loadingModel": "載入模型…",
       "generating": "生成中",
@@ -734,7 +775,8 @@
       "show": "顯示傳達指示",
       "hide": "隱藏傳達指示",
       "tooltip": "傳達指示 (語氣、情感、節奏)",
-      "placeholder": "傳達指示——例如:溫柔緩慢地說、威嚴清晰…"
+      "placeholder": "傳達指示——例如:溫柔緩慢地說、威嚴清晰…",
+      "placeholderOmnivoice": "聲音屬性，用逗號分隔——例如 female、low pitch、british accent（固定詞彙：性別、年齡、音高、氣聲、口音）"
     },
     "voiceSelector": {
       "placeholder": "選擇聲音…"
@@ -754,6 +796,24 @@
       "tooltipInactive": "以角色發話",
       "ariaLabelActive": "以角色發話中",
       "ariaLabelInactive": "以角色發話"
+    },
+    "profile": {
+      "noneTitle": "未選擇聲音",
+      "noneDescription": "請先在上方選擇一個聲音檔案，再生成語音。",
+      "missingTitle": "聲音無法使用",
+      "missingDescription": "這個聲音已被刪除或無法使用，請在上方重新選擇一個聲音。"
+    },
+    "modelMissing": {
+      "title": "需要先準備一個模型",
+      "description": "「{{name}}」還沒有下載到本機，需要先準備好才能朗讀。現在該怎麼辦？",
+      "descriptionWithSize": "「{{name}}」還沒有下載到本機，需要佔用約 {{size}} 的磁碟空間。現在該怎麼辦？",
+      "chooseLocal": "改用一個已經在本機的模型：",
+      "localPlaceholder": "選擇本機已有的模型",
+      "noLocalModel": "本機還沒有其他可用的模型，只能先下載。",
+      "cancel": "取消",
+      "download": "下載後朗讀",
+      "useLocal": "用本機模型朗讀",
+      "downloadFailed": "下載失敗"
     }
   },
   "main": {
@@ -929,6 +989,42 @@
           "title": "代理就緒。",
           "body": "REST API 提供逐一聲音檔案的控制——讓任何 AI 擁有您複製過的聲音。"
         }
+      }
+    },
+    "storage": {
+      "title": "儲存",
+      "description": "用久了，磁碟上會積下一些不再需要的東西：下了一半的模型、沒有任何參照的模型檔案、應用程式被強制關閉時沒來得及刪除的暫存目錄。",
+      "reclaimable": {
+        "title": "可清理的內容",
+        "description": "共 {{count}} 項沒有用處的檔案",
+        "empty": "磁碟上很乾淨，沒有需要清理的東西。"
+      },
+      "cleanButton": "清理",
+      "cleaning": "清理中…",
+      "cleanedTitle": "清理完成",
+      "cleanedDescription": "已釋放 {{size}} 磁碟空間。",
+      "cleanFailed": "清理失敗",
+      "loadFailed": "讀取快取資訊失敗",
+      "refresh": {
+        "title": "重新檢查",
+        "description": "重新掃描磁碟，看看有沒有新的垃圾。",
+        "button": "重新整理"
+      },
+      "confirm": {
+        "title": "確認清理？",
+        "description": "將刪除上面列出的內容，共 {{size}}。已經裝好的模型和你的聲音、生成記錄都不會受影響。",
+        "action": "確認清理"
+      },
+      "categories": {
+        "incomplete_model": "沒有下完的模型",
+        "orphan_blob": "沒有任何參照的模型檔案",
+        "app_temp": "應用程式暫存目錄",
+        "app_cache": "應用程式快取"
+      },
+      "aside": {
+        "title": "佔用構成",
+        "empty": "沒有可清理的內容",
+        "total": "合計"
       }
     },
     "captures": {
@@ -1343,42 +1439,6 @@
       },
       "offlineNote": "模型、音訊、轉錄全程留在本機，不上傳任何資料。"
     },
-    "storage": {
-      "title": "儲存",
-      "description": "用久了，磁碟上會積下一些不再需要的東西：下了一半的模型、沒有任何參照的模型檔案、應用程式被強制關閉時沒來得及刪除的暫存目錄。",
-      "reclaimable": {
-        "title": "可清理的內容",
-        "description": "共 {{count}} 項沒有用處的檔案",
-        "empty": "磁碟上很乾淨，沒有需要清理的東西。"
-      },
-      "cleanButton": "清理",
-      "cleaning": "清理中…",
-      "cleanedTitle": "清理完成",
-      "cleanedDescription": "已釋放 {{size}} 磁碟空間。",
-      "cleanFailed": "清理失敗",
-      "loadFailed": "讀取快取資訊失敗",
-      "refresh": {
-        "title": "重新檢查",
-        "description": "重新掃描磁碟，看看有沒有新的垃圾。",
-        "button": "重新整理"
-      },
-      "confirm": {
-        "title": "確認清理？",
-        "description": "將刪除上面列出的內容，共 {{size}}。已經裝好的模型和你的聲音、生成記錄都不會受影響。",
-        "action": "確認清理"
-      },
-      "categories": {
-        "incomplete_model": "沒有下完的模型",
-        "orphan_blob": "沒有任何參照的模型檔案",
-        "app_temp": "應用程式暫存目錄",
-        "app_cache": "應用程式快取"
-      },
-      "aside": {
-        "title": "佔用構成",
-        "empty": "沒有可清理的內容",
-        "total": "合計"
-      }
-    },
     "saveFailed": {
       "title": "設定沒能儲存"
     }
@@ -1394,7 +1454,10 @@
       "languageModels": "語言模型"
     },
     "status": {
-      "loaded": "已載入"
+      "loaded": "已載入",
+      "downloaded": "已下載",
+      "notDownloaded": "需下載",
+      "downloading": "下載中"
     },
     "storage": {
       "location": "儲存位置",
@@ -1441,6 +1504,7 @@
       "title": "刪除模型",
       "body": "確定要刪除 <strong>{{name}}</strong> 嗎?",
       "sizeNote": "這將釋放 {{size}} 磁碟空間。若要再次使用該模型,必須重新下載。",
+      "loadedNote": "該模型目前已載入，刪除時會先自動卸載。",
       "deleting": "刪除中…"
     },
     "migrateDialog": {
@@ -1473,7 +1537,13 @@
       "migrationFailed": "遷移失敗",
       "migrationFailedGeneric": "遷移模型失敗",
       "migrationConnectionLost": "遷移期間連線中斷"
-    }
+    },
+    "downloaded": {
+      "title": "已下載的模型",
+      "total": "共佔用 {{size}}",
+      "hint": "刪除後會釋放磁碟空間；下次再用這個模型時需要重新下載。"
+    },
+    "sections.translation": "翻譯模型"
   },
   "microphonePermission": {
     "title": "麥克風存取已被封鎖",
@@ -1491,5 +1561,95 @@
     "retry": "重試",
     "retrying": "正在重試…",
     "openSettings": "開啟隱私權設定"
+  },
+  "documents": {
+    "title": "文件",
+    "open": "開啟文件",
+    "history": "最近閱讀",
+    "emptyHistory": "還沒有讀過文件。",
+    "snippets": "片段",
+    "emptySnippets": "還沒有擷取片段。",
+    "emptyState": "開啟一個文件開始朗讀。",
+    "fileFilter": "文件",
+    "dropHint": "放開即可開啟這個文件",
+    "sentences": "句",
+    "chunks": "區塊",
+    "play": "播放",
+    "pause": "暫停",
+    "rate": "語速",
+    "volume": "音量",
+    "captureSnippet": "擷取片段",
+    "snippetRange": "句子",
+    "saveSnippet": "儲存",
+    "snippetSaved": "片段已儲存",
+    "forget": "從歷史記錄中移除",
+    "deleteSnippet": "刪除片段",
+    "errorTitle": "出了點問題",
+    "voice": "音色",
+    "cloned": "複製",
+    "memoryWarning": "記憶體偏緊，合成速度會明顯下降、朗讀可能跟不上——關掉其他應用程式會快很多。",
+    "pitch": "音調",
+    "snippetNothingRead": "還沒有朗讀內容",
+    "snippetNothingReadDescription": "請先開始朗讀文件——擷取片段會保留剛剛讀過的這一段。",
+    "snippetExtendStart": "往前多包含一句",
+    "snippetShrinkStart": "去掉第一句",
+    "snippetShrinkEnd": "去掉最後一句",
+    "snippetExtendEnd": "往後多包含一句",
+    "openSnippetHint": "按兩下以開啟片段檔案",
+    "snippetFileHint": "片段在磁碟上的原始內容",
+    "mixedLanguage": "中英混排",
+    "exports": "匯出任務",
+    "emptyExports": "還沒有匯出任務。",
+    "exportToMp3": "匯出 MP3",
+    "exportStarted": "匯出已開始，背景會繼續合成。",
+    "exportSaved": "已儲存 {{name}}",
+    "exportCancel": "取消匯出",
+    "exportDownload": "下載 MP3",
+    "exportDelete": "刪除匯出任務",
+    "exportStatus": {
+      "pending": "排隊中",
+      "running": "合成中",
+      "done": "已完成",
+      "failed": "失敗",
+      "cancelled": "已取消"
+    },
+    "exportTranslationMp3": "匯出譯文 MP3"
+  },
+  "translation": {
+    "toggle": "翻譯",
+    "source": "來源語言",
+    "target": "目標語言",
+    "autoDetect": "自動偵測",
+    "autoDetected": "{{language}} (自動)",
+    "apply": "翻譯",
+    "retranslate": "重新翻譯",
+    "clear": "取消翻譯",
+    "restore": "還原原文",
+    "done": "翻譯完成",
+    "errorTitle": "翻譯失敗",
+    "appliedTo": "已譯為{{language}}",
+    "voiceSwitched": "已換用「{{name}}」",
+    "voiceSwitchedDescription": "原本的音色讀不了{{language}}，換了一個能讀的。",
+    "model": {
+      "placeholder": "選擇翻譯模型",
+      "anyPair": "任意語言對",
+      "shared": "共用"
+    },
+    "download": {
+      "title": "需要下載翻譯模型",
+      "description": "「{{name}}」還沒有下載，需要佔用約 {{size}} 的磁碟空間。現在下載嗎？",
+      "cancel": "取消",
+      "confirm": "下載並繼續",
+      "downloading": "下載中…"
+    },
+    "capture": {
+      "action": "翻譯",
+      "done": "轉錄已翻譯"
+    },
+    "modelsHint": "翻譯用的模型。Qwen3 與上面的「語言模型」共用同一份權重，只下載一次。",
+    "multilingual": "多語言模型",
+    "singlePair": "單一語言對模型（Marian）",
+    "noPair": "這一對語言沒有單獨的小模型，請用上面的多語言模型。",
+    "noModel": "沒有可用的翻譯模型"
   }
 }

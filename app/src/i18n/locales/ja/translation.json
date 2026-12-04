@@ -87,6 +87,8 @@
       "playAsFailed": "ボイスでの再生に失敗しました",
       "noVoice": "ボイスプロファイルがありません",
       "noVoiceDescription": "「ボイスで再生」を使う前にボイスプロファイルを作成してください。",
+      "voiceCannotSpeak": "このボイスはその言語を話せません",
+      "voiceCannotSpeakDescription": "「{{language}}」の翻訳を読み上げるには、その言語を話せるボイスが必要です。",
       "transcriptCopied": "文字起こしをコピーしました",
       "copyFailed": "コピーに失敗しました",
       "exportSuccess": "{{path}} に書き出しました",
@@ -282,7 +284,10 @@
       "defaultEffectsHint": "このボイスで新しく生成するすべてのものに自動適用されるエフェクトです。",
       "personalityLabel": "パーソナリティ",
       "personalityPlaceholder": "例:「航海の比喩でしか話さない不機嫌な海賊」",
-      "personalityHint": "このボイスがどんな人物で、どのように話すか。生成ページの「Compose」ボタンとキャラクター書き換えトグルに反映されます。空欄にすると両方とも表示されません。"
+      "personalityHint": "このボイスがどんな人物で、どのように話すか。生成ページの「Compose」ボタンとキャラクター書き換えトグルに反映されます。空欄にすると両方とも表示されません。",
+      "referenceTextHint": "オーディオで話した正確な言葉です。クローンモデルはこのテキストに合わせてオーディオを揃えるため、誤った転写は結果に影響します。",
+      "referenceTextFromAudio": "転写から取得",
+      "referenceTextCompare": "読み上げテキスト: {{text}}"
     },
     "avatar": {
       "alt": "アバタープレビュー"
@@ -346,7 +351,22 @@
       "sampleFailed": "サンプルの追加に失敗しました",
       "sampleFailedDescription": "サンプルの追加に失敗しました。",
       "sampleFailedRolledBack": "サンプルの追加に失敗しました。プロファイルはロールバックされました。",
-      "saveFailed": "プロファイルの保存に失敗しました"
+      "saveFailed": "プロファイルの保存に失敗しました",
+      "transcribeComplete": "転写が完了しました",
+      "transcribeCompleteDescription": "リファレンステキストが入力されました。右側でプロファイルに名前を付け、下の「プロファイルを作成」を押してください。"
+    },
+    "steps": {
+      "prepare": "サンプルを準備",
+      "align": "転写して合わせる",
+      "finish": "名前を付けて、下の「プロファイルを作成」を押してください。",
+      "finishTitle": "仕上げ",
+      "settings": "ボイス設定"
+    },
+    "phrase": {
+      "title": "読み上げテキスト",
+      "next": "別のにする",
+      "hint": "録音しながら声に出して読んでください。転写すると隣の列のリファレンステキストに自動的に入力されます。",
+      "fallbackHint": "この言語の組込みの読み上げテキストはまだないため、ここは中国語です。自分の言語で読んでから、転写後に参照テキストを直すこともできます。"
     }
   },
   "audioSample": {
@@ -433,7 +453,11 @@
     "deleteDialog": {
       "title": "プロファイルを削除",
       "body": "「{{name}}」を本当に削除しますか? この声で作成したすべての生成(音声ファイルを含む)も削除されます。この操作は元に戻せません。",
-      "deleting": "削除中…"
+      "deleting": "削除中…",
+      "action": "このボイスを削除",
+      "deleted": "ボイスを削除しました",
+      "deletedDescription": "「{{name}}」と生成された音声が削除されました。",
+      "deleteFailed": "削除に失敗しました"
     }
   },
   "effects": {
@@ -709,6 +733,23 @@
       "apply": "適用",
       "applying": "適用中…"
     },
+    "translated": "翻訳",
+    "translatedFrom": "{{language}} から翻訳",
+    "original": "原文",
+    "showOriginal": "クリックして原文を読む",
+    "showTranslation": "クリックして翻訳を読む",
+    "selectAll": "すべて選択",
+    "selectNone": "選択を解除",
+    "selectRow": "この生成を選択",
+    "deleteSelected": "選択項目を削除 ({{count}})",
+    "batchDelete": {
+      "title": "選択した生成を削除",
+      "body": "履歴から {{count}} 件の生成を完全に削除します。この操作は元に戻せません。",
+      "deleting": "削除中…",
+      "deleteAll": "すべて削除",
+      "done": "{{count}} 件の生成を削除しました",
+      "failed": "削除できませんでした"
+    },
     "progress": {
       "loadingModel": "モデルを読み込み中…",
       "generating": "生成中",
@@ -734,7 +775,8 @@
       "show": "デリバリー指示を表示",
       "hide": "デリバリー指示を非表示",
       "tooltip": "デリバリー指示(トーン、感情、ペース)",
-      "placeholder": "デリバリー指示 — 例:暖かくゆっくり話す、はっきりと威厳をもって…"
+      "placeholder": "デリバリー指示 — 例:暖かくゆっくり話す、はっきりと威厳をもって…",
+      "placeholderOmnivoice": "声の属性をカンマ区切りで — 例: female、low pitch、british accent(固定語彙: 性別、年齢、ピッチ、ささやき声、口音)"
     },
     "voiceSelector": {
       "placeholder": "ボイスを選択…"
@@ -754,6 +796,24 @@
       "tooltipInactive": "キャラクターとして発話",
       "ariaLabelActive": "キャラクターとして発話中",
       "ariaLabelInactive": "キャラクターとして発話"
+    },
+    "profile": {
+      "noneTitle": "ボイスが選択されていません",
+      "noneDescription": "音声を生成する前に、上でボイスプロファイルを選択してください。",
+      "missingTitle": "ボイスを利用できません",
+      "missingDescription": "このボイスは削除されたか、利用できなくなりました。上で別のボイスを選択してください。"
+    },
+    "modelMissing": {
+      "title": "先にモデルを準備する必要があります",
+      "description": "「{{name}}」はまだディスクにないため、テキストを読む前に準備が必要です。どうしますか?",
+      "descriptionWithSize": "「{{name}}」はまだディスクになく、約 {{size}} の空き容量が必要です。どうしますか?",
+      "chooseLocal": "すでにディスクにあるモデルを使う:",
+      "localPlaceholder": "ローカルのモデルを選択",
+      "noLocalModel": "ディスクには他のモデルがまだないため、先にダウンロードする必要があります。",
+      "cancel": "キャンセル",
+      "download": "ダウンロードして読み上げる",
+      "useLocal": "ローカルモデルで読み上げる",
+      "downloadFailed": "ダウンロードに失敗しました"
     }
   },
   "main": {
@@ -1394,7 +1454,10 @@
       "languageModels": "言語モデル"
     },
     "status": {
-      "loaded": "読み込み済み"
+      "loaded": "読み込み済み",
+      "downloaded": "ダウンロード済み",
+      "notDownloaded": "ダウンロードが必要",
+      "downloading": "ダウンロード中"
     },
     "storage": {
       "location": "保存場所",
@@ -1441,6 +1504,7 @@
       "title": "モデルを削除",
       "body": "<strong>{{name}}</strong> を本当に削除しますか?",
       "sizeNote": "これにより {{size}} のディスク容量が解放されます。再度使用する場合は再ダウンロードが必要です。",
+      "loadedNote": "このモデルは読み込み中のため、ファイルを削除する前にアンロードされます。",
       "deleting": "削除中…"
     },
     "migrateDialog": {
@@ -1473,7 +1537,13 @@
       "migrationFailed": "移行に失敗しました",
       "migrationFailedGeneric": "モデルの移行に失敗しました",
       "migrationConnectionLost": "移行中に接続が切断されました"
-    }
+    },
+    "downloaded": {
+      "title": "ダウンロード済みのモデル",
+      "total": "ディスクに {{size}}",
+      "hint": "削除するとディスク容量が解放されます。再度使うにはダウンロードし直す必要があります。"
+    },
+    "sections.translation": "翻訳モデル"
   },
   "microphonePermission": {
     "title": "マイクへのアクセスがブロックされています",
@@ -1491,5 +1561,95 @@
     "retry": "再試行",
     "retrying": "再試行中…",
     "openSettings": "プライバシー設定を開く"
+  },
+  "documents": {
+    "title": "ドキュメント",
+    "open": "ドキュメントを開く",
+    "history": "最近",
+    "emptyHistory": "まだ読んでいません。",
+    "snippets": "スニペット",
+    "emptySnippets": "まだスニペットがありません。",
+    "emptyState": "ドキュメントを開いて読み始めましょう。",
+    "fileFilter": "ドキュメント",
+    "dropHint": "ドロップするとこのドキュメントを開きます",
+    "sentences": "文",
+    "chunks": "チャンク",
+    "play": "再生",
+    "pause": "一時停止",
+    "rate": "速度",
+    "volume": "音量",
+    "captureSnippet": "スニペットを取得",
+    "snippetRange": "文",
+    "saveSnippet": "保存",
+    "snippetSaved": "スニペットを保存しました",
+    "forget": "履歴から削除",
+    "deleteSnippet": "スニペットを削除",
+    "errorTitle": "問題が発生しました",
+    "voice": "ボイス",
+    "cloned": "クローン",
+    "memoryWarning": "メモリが不足しています。合成が遅くなり、朗読が追いつかないことがあります — 他のアプリを閉じると速くなります。",
+    "pitch": "ピッチ",
+    "snippetNothingRead": "まだ朗読していません",
+    "snippetNothingReadDescription": "まずドキュメントの再生を開始してください — 取得操作では直前に朗読した範囲が残ります。",
+    "snippetExtendStart": "前の1文も含める",
+    "snippetShrinkStart": "最初の1文を除く",
+    "snippetShrinkEnd": "最後の1文を除く",
+    "snippetExtendEnd": "次の1文も含める",
+    "openSnippetHint": "ダブルクリックでスニペットファイルを開く",
+    "snippetFileHint": "ディスクに保存されたスニペットの内容",
+    "mixedLanguage": "混在",
+    "exports": "エクスポート",
+    "emptyExports": "まだエクスポートはありません。",
+    "exportToMp3": "MP3 をエクスポート",
+    "exportStarted": "エクスポートを開始しました。",
+    "exportSaved": "{{name}} を保存しました",
+    "exportCancel": "エクスポートをキャンセル",
+    "exportDownload": "MP3 をダウンロード",
+    "exportDelete": "エクスポートを削除",
+    "exportStatus": {
+      "pending": "待機中",
+      "running": "合成中",
+      "done": "完了",
+      "failed": "失敗",
+      "cancelled": "キャンセル済み"
+    },
+    "exportTranslationMp3": "翻訳をエクスポート"
+  },
+  "translation": {
+    "toggle": "翻訳",
+    "source": "原文の言語",
+    "target": "翻訳先の言語",
+    "autoDetect": "自動判別",
+    "autoDetected": "{{language}}(自動)",
+    "apply": "翻訳",
+    "retranslate": "再翻訳",
+    "clear": "原文に戻す",
+    "restore": "原文に戻す",
+    "done": "翻訳が完了しました",
+    "errorTitle": "翻訳に失敗しました",
+    "appliedTo": "{{language}} に翻訳済み",
+    "voiceSwitched": "「{{name}}」に切り替えました",
+    "voiceSwitchedDescription": "以前のボイスでは {{language}} を読み上げられないため、別のボイスに切り替えました。",
+    "model": {
+      "placeholder": "翻訳モデルを選択",
+      "anyPair": "任意の言語ペア",
+      "shared": "共用"
+    },
+    "download": {
+      "title": "翻訳モデルをダウンロードする必要があります",
+      "description": "「{{name}}」はまだディスクになく、約 {{size}} の空き容量が必要です。今ダウンロードしますか?",
+      "cancel": "キャンセル",
+      "confirm": "ダウンロードして続行",
+      "downloading": "ダウンロード中…"
+    },
+    "capture": {
+      "action": "翻訳",
+      "done": "転写を翻訳しました"
+    },
+    "modelsHint": "翻訳に使うモデルです。Qwen3 は上の言語モデルと重みを共有するため、ダウンロードは一度だけで済みます。",
+    "multilingual": "多言語モデル",
+    "singlePair": "単一言語ペアのモデル (Marian)",
+    "noPair": "この言語ペア専用の小さなモデルはありません。上の多言語モデルを使ってください。",
+    "noModel": "利用可能な翻訳モデルがありません"
   }
 }
