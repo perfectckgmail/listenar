@@ -55,12 +55,20 @@ def set_data_dir(path: str | Path):
     """
     Set the data directory path.
 
+    The folder holds the database with the user's cloud token and LLM key, so
+    it is created for the owner only; the default umask would leave it
+    readable by every account on the machine.
+
     Args:
         path: Path to the data directory
     """
     global _data_dir
     _data_dir = Path(path).resolve()
     _data_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        _data_dir.chmod(0o700)
+    except OSError as e:
+        logger.warning("Could not tighten permissions on %s: %s", _data_dir, e)
     logger.info("Data directory set to: %s", _data_dir)
 
 

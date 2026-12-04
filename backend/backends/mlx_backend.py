@@ -235,7 +235,7 @@ class MLXTTSBackend:
         Returns:
             Tuple of (audio_array, sample_rate)
         """
-        logger.info("Generating audio for text: %s", text)
+        logger.info("Generating audio for %d characters", len(text))
 
         def _generate_sync():
             """Run synchronous generation in thread pool."""

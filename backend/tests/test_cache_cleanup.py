@@ -165,7 +165,7 @@ class TestAppTemp:
         """A build that was killed leaves its unpacked folder behind."""
         stale = isolated.temp / "_MEI000001"
         stale.mkdir()
-        (stale / "library.so").write_bytes(b"0" * 8192)
+        (stale / "listenar-server").write_bytes(b"0" * 8192)
         _backdate(stale)
 
         entries = cache_cleanup.scan_cache()
@@ -176,11 +176,21 @@ class TestAppTemp:
         cache_cleanup.clean_cache()
         assert not stale.exists()
 
+    def test_another_applications_folder_is_left_alone(self, isolated: SimpleNamespace):
+        """Every PyInstaller app unpacks into the same temp directory."""
+        foreign = isolated.temp / "_MEI000003"
+        foreign.mkdir()
+        (foreign / "some-other-app").write_bytes(b"0" * 8192)
+        _backdate(foreign)
+
+        assert cache_cleanup.scan_cache() == []
+        assert foreign.exists()
+
     def test_folder_in_use_is_left_alone(self, isolated: SimpleNamespace, monkeypatch: pytest.MonkeyPatch):
         """The running build's own folder must survive the cleanup."""
         live = isolated.temp / "_MEI000002"
         live.mkdir()
-        (live / "library.so").write_bytes(b"0" * 8192)
+        (live / "listenar-server").write_bytes(b"0" * 8192)
         monkeypatch.setattr(cache_cleanup.sys, "_MEIPASS", str(live), raising=False)
 
         assert cache_cleanup.scan_cache() == []

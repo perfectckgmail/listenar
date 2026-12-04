@@ -59,6 +59,21 @@ def init_db() -> None:
     run_migrations(engine)
     Base.metadata.create_all(bind=engine)
 
+    # The database holds the cloud token and the custom-LLM key in plaintext,
+    # and SQLite creates the file under the process umask, which on a shared
+    # machine leaves it readable by every account. The data directory is
+    # already 0700; tighten the files themselves for the copies that live
+    # elsewhere.
+    for suffix in ("", "-wal", "-shm"):
+        candidate = _db_path.with_name(_db_path.name + suffix)
+        if candidate.exists():
+            try:
+                candidate.chmod(0o600)
+            except OSError as e:
+                logging.getLogger(__name__).warning(
+                    "Could not tighten permissions on %s: %s", candidate, e
+                )
+
     # Create default audio channel if it doesn't exist
     db = SessionLocal()
     try:

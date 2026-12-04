@@ -43,6 +43,10 @@ LIVE_TEMP_DIR_AGE_SECONDS = 300
 # The name HuggingFace gives a cached repo, with the separators swapped out.
 REPO_DIR_PREFIX = "models--"
 
+# The entry points a frozen build of this app carries, which is what tells its
+# unpacked temp folder apart from another PyInstaller application's.
+OUR_BUILD_MARKERS = ("listenar-server", "listenar-mcp")
+
 
 @dataclass
 class CacheEntry:
@@ -207,6 +211,20 @@ def _scan_model_cache() -> list[CacheEntry]:
     return entries
 
 
+def _looks_like_our_build(path: Path) -> bool:
+    """Whether an unpacked temp folder holds this app's frozen build.
+
+    Every PyInstaller one-file app unpacks into a ``_MEI*`` folder in the same
+    temp directory, so a folder's name says nothing about whose it is. Only a
+    folder that carries one of our own entry points may be reclaimed: deleting
+    another application's runtime out from under it breaks that application.
+    """
+    try:
+        return any(child.name.startswith(OUR_BUILD_MARKERS) for child in path.iterdir())
+    except OSError:
+        return False
+
+
 def _scan_app_temp() -> list[CacheEntry]:
     """The unpacked folders a frozen build left in the temp directory."""
     entries: list[CacheEntry] = []
@@ -227,6 +245,8 @@ def _scan_app_temp() -> list[CacheEntry]:
                     continue
             except OSError:
                 pass
+        if not _looks_like_our_build(path):
+            continue
         size, newest = _dir_size_and_newest(path)
         if newest and now - newest < LIVE_TEMP_DIR_AGE_SECONDS:
             continue

@@ -12,6 +12,8 @@ scripts/*
 
 # Dependencies & build artifacts (rebuilt in Docker)
 node_modules/
+venv/
+**/venv/
 __pycache__/
 *.pyc
 *.pyo
