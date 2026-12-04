@@ -80,6 +80,8 @@ ignore = [
 "tests/test_profile_export_import.py" = ["RUF001", "RUF003"]
 # The progress tests use Chinese sentences with full-width punctuation.
 "tests/test_generation_progress.py" = ["RUF001", "RUF003"]
+# The unload-guard tests use Chinese sentences with full-width punctuation.
+"tests/test_model_unload_guard.py" = ["RUF001", "RUF003"]
 # The mixed-language splitter works on Chinese prose with full-width punctuation.
 "utils/language_runs.py" = ["RUF001", "RUF002", "RUF003"]
 "tests/test_language_runs.py" = ["RUF001", "RUF003"]

@@ -116,7 +116,7 @@ async def unload_model(request: models.ModelLoadRequest | None = None):
     ``model_name`` unloads the default Qwen TTS model, as it always has; a
     supplied-but-empty name is a bad request.
     """
-    from ..backends import unload_model_by_config
+    from ..backends import ModelInUseError, ensure_engine_idle, unload_model_by_config
     from ..services import tts
 
     requested_name = request.model_name if request else None
@@ -125,6 +125,8 @@ async def unload_model(request: models.ModelLoadRequest | None = None):
         config = _resolve_model_config(requested_name)
         try:
             was_loaded = unload_model_by_config(config)
+        except ModelInUseError as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) from e
         if not was_loaded:
@@ -132,8 +134,11 @@ async def unload_model(request: models.ModelLoadRequest | None = None):
         return {"message": f"Model {config.model_name} unloaded successfully"}
 
     try:
+        ensure_engine_idle("qwen", "Qwen TTS")
         tts.unload_tts_model()
         return {"message": "Model unloaded successfully"}
+    except ModelInUseError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
 
@@ -141,7 +146,7 @@ async def unload_model(request: models.ModelLoadRequest | None = None):
 @router.post("/models/{model_name}/unload")
 async def unload_model_by_name(model_name: str):
     """Unload a specific model from memory without deleting it from disk."""
-    from ..backends import get_model_config, unload_model_by_config
+    from ..backends import ModelInUseError, get_model_config, unload_model_by_config
 
     config = get_model_config(model_name)
     if not config:
@@ -152,6 +157,8 @@ async def unload_model_by_name(model_name: str):
         if not was_loaded:
             return {"message": f"Model {model_name} is not loaded"}
         return {"message": f"Model {model_name} unloaded successfully"}
+    except ModelInUseError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
 

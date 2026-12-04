@@ -863,11 +863,59 @@ async def ensure_model_cached_or_raise(engine: str, model_size: str = "default")
             )
 
 
+class ModelInUseError(RuntimeError):
+    """Raised when a model cannot be released because a generation needs it."""
+
+
+def ensure_engine_idle(engine: str, display_name: str | None = None) -> None:
+    """Refuse to release a model while a generation is still using it.
+
+    Unloading mid-generation leaves the backend without the weights it is
+    about to reach for.  The PyTorch engines raise on ``None``; the Kokoro
+    engine rebuilds its pipeline around ``model=None`` and synthesizes one
+    second of silence, which is then saved as a perfectly valid-looking clip.
+
+    The in-memory task manager is consulted first, so an idle app never
+    pays for a database round trip.
+
+    Args:
+        engine: The engine the caller wants to release.
+        display_name: What the user sees for that engine.
+
+    Raises:
+        ModelInUseError: When a queued or running generation uses the engine.
+    """
+    from ..database import Generation as DBGeneration, get_db
+    from ..utils.tasks import get_task_manager
+
+    active_ids = [task.task_id for task in get_task_manager().get_active_generations()]
+    if not active_ids:
+        return
+
+    db = next(get_db())
+    try:
+        busy = (
+            db.query(DBGeneration.id)
+            .filter(DBGeneration.id.in_(active_ids), DBGeneration.engine == engine)
+            .first()
+        )
+    finally:
+        db.close()
+
+    if busy is not None:
+        raise ModelInUseError(
+            f"{display_name or engine} is being used by a generation. "
+            "Wait for it to finish, or cancel it, before unloading."
+        )
+
+
 def unload_model_by_config(config: ModelConfig) -> bool:
     """Unload a model given its config. Returns True if it was loaded, False otherwise."""
     from . import get_tts_backend_for_engine
     from ..services import tts, transcribe
     from ..utils.cache import clear_voice_prompt_memory_cache
+
+    ensure_engine_idle(config.engine, getattr(config, "display_name", None))
 
     if config.engine == "whisper":
         whisper_model = transcribe.get_whisper_model()
