@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
-import { Edit2, Mic, Monitor, Music, Sparkles, Upload, X } from 'lucide-react';
+import { Download, Edit2, Mic, Monitor, Music, Sparkles, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -50,6 +50,7 @@ import {
   useCreateProfile,
   useDeleteAvatar,
   useDeleteProfile,
+  useExportProfile,
   useProfile,
   useUpdateProfile,
   useUploadAvatar,
@@ -57,6 +58,7 @@ import {
 import { useSystemAudioCapture } from '@/lib/hooks/useSystemAudioCapture';
 import { useTranscription } from '@/lib/hooks/useTranscription';
 import { convertToWav, formatAudioDuration, getAudioDuration } from '@/lib/utils/audio';
+import { canExportVoice } from '@/lib/utils/voiceArchive';
 import { usePlatform } from '@/platform/PlatformContext';
 import { useServerStore } from '@/stores/serverStore';
 import { type ProfileFormDraft, useUIStore } from '@/stores/uiStore';
@@ -174,6 +176,7 @@ export function ProfileForm() {
   const updateProfile = useUpdateProfile();
   const addSample = useAddSample();
   const deleteProfile = useDeleteProfile();
+  const exportProfile = useExportProfile();
   const uploadAvatar = useUploadAvatar();
   const deleteAvatar = useDeleteAvatar();
   const transcribe = useTranscription();
@@ -1538,6 +1541,21 @@ export function ProfileForm() {
               </div>
 
               <div className="flex gap-2 justify-end pt-3 border-t shrink-0">
+                {editingProfileId && editingProfile && canExportVoice(editingProfile) && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="mr-auto"
+                    onClick={() =>
+                      exportProfile.mutate({ id: editingProfileId, name: editingProfile.name })
+                    }
+                    disabled={exportProfile.isPending}
+                    title={t('profileForm.actions.exportProfile')}
+                  >
+                    <Download className="mr-2 h-4 w-4" />
+                    {t('profileForm.actions.exportProfile')}
+                  </Button>
+                )}
                 <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
                   {t('common.cancel')}
                 </Button>

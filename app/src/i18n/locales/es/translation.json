@@ -290,7 +290,8 @@
     "actions": {
       "saving": "Guardando…",
       "saveChanges": "Guardar cambios",
-      "createProfile": "Crear perfil"
+      "createProfile": "Crear perfil",
+      "exportProfile": "Exportar perfil"
     },
     "validation": {
       "nameRequired": "El nombre es obligatorio",
@@ -414,6 +415,14 @@
       "delete": "Eliminar perfil",
       "selectLabel": "{{name}}, {{language}}. Seleccionar como voz para la generación.",
       "selectLabelSelected": "{{name}}, {{language}}. Seleccionada como voz para la generación."
+    },
+    "export": {
+      "successTitle": "Perfil de voz exportado",
+      "successDescription": "Guardado como {{filename}}. Impórtalo en el otro ordenador para seguir usando esta voz.",
+      "failedTitle": "Error al exportar el perfil de voz",
+      "cancelledTitle": "Exportación cancelada",
+      "cancelledDescription": "No se guardó ningún archivo.",
+      "emptyDescription": "Esta voz todavía no tiene audio de referencia. Graba o sube una muestra antes de exportarla."
     },
     "list": {
       "errorLoading": "Error al cargar los perfiles: {{message}}",
@@ -747,7 +756,7 @@
       "invalidTitle": "Tipo de archivo no válido",
       "invalidDescription": "Selecciona un archivo .listenar.zip válido",
       "successTitle": "Perfil importado",
-      "successDescription": "Perfil de voz importado correctamente",
+      "successDescription": "Perfil de voz «{{name}}» importado",
       "failedTitle": "Error al importar el perfil",
       "dialogTitle": "Importar perfil",
       "dialogDescription": "Importa el perfil de \"{{name}}\". Se creará un nuevo perfil con todas las muestras.",

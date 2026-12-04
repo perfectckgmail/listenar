@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
 import type { VoiceProfileCreate } from '@/lib/api/types';
+import { buildVoiceArchiveName } from '@/lib/utils/voiceArchive';
 import { usePlatform } from '@/platform/PlatformContext';
 import { useUIStore } from '@/stores/uiStore';
 
@@ -158,24 +161,42 @@ export function useUpdateSample() {
 
 export function useExportProfile() {
   const platform = usePlatform();
+  const { t } = useTranslation();
+  const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (profileId: string) => {
-      const blob = await apiClient.exportProfile(profileId);
+    mutationFn: async ({ id, name }: { id: string; name: string }) => {
+      const blob = await apiClient.exportProfile(id);
+      const filename = buildVoiceArchiveName(name);
 
-      // Get profile name for filename
-      const profile = await apiClient.getProfile(profileId);
-      const safeName = profile.name.replace(/[^a-z0-9]/gi, '-').toLowerCase();
-      const filename = `profile-${safeName}.listenar.zip`;
-
-      await platform.filesystem.saveFile(filename, blob, [
+      const saved = await platform.filesystem.saveFile(filename, blob, [
         {
           name: '豆芽儿·聆章 音色档案',
           extensions: ['zip'],
         },
       ]);
 
-      return blob;
+      return { filename, saved };
+    },
+    onSuccess: ({ filename, saved }) => {
+      if (!saved) {
+        toast({
+          title: t('profiles.export.cancelledTitle'),
+          description: t('profiles.export.cancelledDescription'),
+        });
+        return;
+      }
+      toast({
+        title: t('profiles.export.successTitle'),
+        description: t('profiles.export.successDescription', { filename }),
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: t('profiles.export.failedTitle'),
+        description: error.message,
+        variant: 'destructive',
+      });
     },
   });
 }

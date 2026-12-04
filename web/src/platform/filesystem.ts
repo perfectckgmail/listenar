@@ -11,6 +11,7 @@ export const webFilesystem: PlatformFilesystem = {
     a.click();
     window.URL.revokeObjectURL(url);
     document.body.removeChild(a);
+    return true;
   },
 
   async openAppFolder(_folder: AppFolder) {

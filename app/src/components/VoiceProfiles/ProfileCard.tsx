@@ -6,6 +6,7 @@ import { CircleButton } from '@/components/ui/circle-button';
 import type { VoiceProfileResponse } from '@/lib/api/types';
 import { useExportProfile } from '@/lib/hooks/useProfiles';
 import { cn } from '@/lib/utils/cn';
+import { canExportVoice } from '@/lib/utils/voiceArchive';
 import { useUIStore } from '@/stores/uiStore';
 import { DeleteVoiceButton } from './DeleteVoiceButton';
 
@@ -32,6 +33,10 @@ export function ProfileCard({ profile, disabled }: ProfileCardProps) {
 
   const isSelected = selectedProfileId === profile.id;
 
+  // A cloned voice without reference audio has nothing to carry to the
+  // other machine, so the export is offered but explains itself.
+  const canExport = canExportVoice(profile);
+
   const handleSelect = () => {
     if (disabled && isSelected) {
       setSelectedProfileId(null);
@@ -48,7 +53,7 @@ export function ProfileCard({ profile, disabled }: ProfileCardProps) {
 
   const handleExport = (e: React.MouseEvent) => {
     e.stopPropagation();
-    exportProfile.mutate(profile.id);
+    exportProfile.mutate({ id: profile.id, name: profile.name });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -110,12 +115,14 @@ export function ProfileCard({ profile, disabled }: ProfileCardProps) {
           {profile.personality?.trim() && <Wand2 className="h-3.5 w-3.5 text-accent" />}
         </div>
         <div className="flex gap-0.5 justify-end items-end mt-auto">
-          <CircleButton
-            icon={Download}
-            onClick={handleExport}
-            disabled={exportProfile.isPending}
-            aria-label={t('profiles.card.export')}
-          />
+          <span title={canExport ? t('profiles.card.export') : t('profiles.export.emptyDescription')}>
+            <CircleButton
+              icon={Download}
+              onClick={handleExport}
+              disabled={exportProfile.isPending || !canExport}
+              aria-label={t('profiles.card.export')}
+            />
+          </span>
           <CircleButton
             icon={Edit}
             onClick={(e) => {

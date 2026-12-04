@@ -5,7 +5,6 @@ import logging
 import shutil
 import uuid
 from datetime import UTC, datetime
-from pathlib import Path
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -74,6 +73,26 @@ def _profile_to_response(
         created_at=profile.created_at,
         updated_at=profile.updated_at,
     )
+
+
+def _counts_for_profile(profile_id: str, db: Session) -> tuple[int, int]:
+    """
+    Count the generations and the samples that belong to a profile.
+
+    Args:
+        profile_id: Profile ID
+        db: Database session
+
+    Returns:
+        The generation count and the sample count
+    """
+    generation_count = (
+        db.query(func.count(DBGeneration.id)).filter(DBGeneration.profile_id == profile_id).scalar() or 0
+    )
+    sample_count = (
+        db.query(func.count(DBProfileSample.id)).filter(DBProfileSample.profile_id == profile_id).scalar() or 0
+    )
+    return generation_count, sample_count
 
 
 def _get_preset_voice_ids(engine: str) -> set[str]:
@@ -416,7 +435,8 @@ async def get_profile(
     if not profile:
         return None
 
-    return _profile_to_response(profile)
+    generation_count, sample_count = _counts_for_profile(profile_id, db)
+    return _profile_to_response(profile, generation_count=generation_count, sample_count=sample_count)
 
 
 def get_profile_orm_by_name_or_id(
@@ -556,7 +576,8 @@ async def update_profile(
     db.commit()
     db.refresh(profile)
 
-    return _profile_to_response(profile)
+    generation_count, sample_count = _counts_for_profile(profile_id, db)
+    return _profile_to_response(profile, generation_count=generation_count, sample_count=sample_count)
 
 
 async def delete_profile(
@@ -841,7 +862,8 @@ async def upload_avatar(
     db.commit()
     db.refresh(profile)
 
-    return _profile_to_response(profile)
+    generation_count, sample_count = _counts_for_profile(profile.id, db)
+    return _profile_to_response(profile, generation_count=generation_count, sample_count=sample_count)
 
 
 async def delete_avatar(

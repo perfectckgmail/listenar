@@ -11,7 +11,11 @@ export interface FileFilter {
 export type AppFolder = 'generations' | 'captures' | 'models';
 
 export interface PlatformFilesystem {
-  saveFile(filename: string, blob: Blob, filters?: FileFilter[]): Promise<void>;
+  /**
+   * Write the blob to disk.  Resolves to false when the user dismissed the
+   * save dialog, so the caller can tell "cancelled" from "saved".
+   */
+  saveFile(filename: string, blob: Blob, filters?: FileFilter[]): Promise<boolean>;
   openAppFolder(folder: AppFolder): Promise<void>;
   pickDirectory(title: string): Promise<string | null>;
 }

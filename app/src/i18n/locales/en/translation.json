@@ -295,7 +295,8 @@
     "actions": {
       "saving": "Saving…",
       "saveChanges": "Save Changes",
-      "createProfile": "Create Profile"
+      "createProfile": "Create Profile",
+      "exportProfile": "Export profile"
     },
     "validation": {
       "nameRequired": "Name is required",
@@ -434,6 +435,14 @@
       "delete": "Delete profile",
       "selectLabel": "{{name}}, {{language}}. Select as voice for generation.",
       "selectLabelSelected": "{{name}}, {{language}}. Selected as voice for generation."
+    },
+    "export": {
+      "successTitle": "Voice profile exported",
+      "successDescription": "Saved as {{filename}}. Import it on the other computer to keep using this voice.",
+      "failedTitle": "Could not export the voice profile",
+      "cancelledTitle": "Export cancelled",
+      "cancelledDescription": "Nothing was saved.",
+      "emptyDescription": "This voice has no reference audio yet. Record or upload a sample first, then export it."
     },
     "list": {
       "errorLoading": "Error loading profiles: {{message}}",
@@ -807,7 +816,7 @@
       "invalidTitle": "Invalid file type",
       "invalidDescription": "Please select a valid .listenar.zip file",
       "successTitle": "Profile imported",
-      "successDescription": "Voice profile imported successfully",
+      "successDescription": "Voice profile \"{{name}}\" imported",
       "failedTitle": "Failed to import profile",
       "dialogTitle": "Import Profile",
       "dialogDescription": "Import the profile from \"{{name}}\". This will create a new profile with all samples.",

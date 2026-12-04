@@ -1,272 +1,442 @@
-"""
-Voice profile export/import module.
+"""Voice profile and generation export/import.
 
 Handles exporting profiles to ZIP archives and importing them back.
 Also handles exporting individual generations.
 """
 
-import json
-import zipfile
 import io
+import json
+import logging
+import shutil
+import tempfile
+import uuid
+import zipfile
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional
+
 from sqlalchemy.orm import Session
 
-from ..models import VoiceProfileResponse
-from ..database import VoiceProfile as DBVoiceProfile, ProfileSample as DBProfileSample, Generation as DBGeneration, GenerationVersion as DBGenerationVersion
-from .profiles import create_profile, add_profile_sample
-from ..models import VoiceProfileCreate
 from .. import config
+from ..database import (
+    Generation as DBGeneration,
+    GenerationVersion as DBGenerationVersion,
+    ProfileSample as DBProfileSample,
+    VoiceProfile as DBVoiceProfile,
+)
+from ..models import VoiceProfileCreate, VoiceProfileResponse
+from .profiles import add_profile_sample, create_profile, get_profile, upload_avatar
+
+logger = logging.getLogger(__name__)
+
+# The manifest of a voice archive.  Version 1.0 carried the name, the
+# description and the language only.  1.1 adds the voice type and the
+# metadata that describes it, so a preset or a designed voice survives the
+# trip to the other machine as well.
+MANIFEST_VERSION = "1.1"
+SUPPORTED_MANIFEST_VERSIONS = ("1.0", "1.1")
+
+# The languages a profile may declare.  Anything else in an archive is
+# dropped rather than rejected, because a single odd language should not
+# cost the user the reference audio that travels with it.
+PROFILE_LANGUAGES = {
+    "auto",
+    "zh",
+    "en",
+    "ja",
+    "ko",
+    "de",
+    "fr",
+    "ru",
+    "pt",
+    "es",
+    "it",
+    "he",
+    "ar",
+    "da",
+    "el",
+    "fi",
+    "hi",
+    "ms",
+    "nl",
+    "no",
+    "pl",
+    "sv",
+    "sw",
+    "tr",
+}
 
 
 def _get_unique_profile_name(name: str, db: Session) -> str:
     """
     Get a unique profile name by appending a number if needed.
-    
+
     Args:
         name: Original profile name
         db: Database session
-        
+
     Returns:
         Unique profile name
     """
     base_name = name
     counter = 1
-    
+
     while True:
         existing = db.query(DBVoiceProfile).filter_by(name=name).first()
         if not existing:
             return name
-        
+
         name = f"{base_name} ({counter})"
         counter += 1
+
+
+def _profile_manifest(profile: DBVoiceProfile) -> dict:
+    """
+    Collect everything a profile carries into a manifest entry.
+
+    Args:
+        profile: Profile row
+
+    Returns:
+        Manifest entry for the profile
+    """
+    effects_chain = None
+    if profile.effects_chain:
+        try:
+            effects_chain = json.loads(profile.effects_chain)
+        except (json.JSONDecodeError, TypeError):
+            effects_chain = None
+
+    return {
+        "name": profile.name,
+        "description": profile.description,
+        "language": profile.language,
+        "voice_type": getattr(profile, "voice_type", None) or "cloned",
+        "preset_engine": profile.preset_engine,
+        "preset_voice_id": profile.preset_voice_id,
+        "design_prompt": profile.design_prompt,
+        "default_engine": profile.default_engine,
+        "personality": profile.personality,
+        "effects_chain": effects_chain,
+    }
 
 
 def export_profile_to_zip(profile_id: str, db: Session) -> bytes:
     """
     Export a voice profile to a ZIP archive.
-    
+
+    A cloned voice is made of its reference audio, so it needs at least one
+    sample.  A preset or a designed voice is described by its metadata
+    alone and travels without any audio.
+
     Args:
         profile_id: Profile ID to export
         db: Database session
-        
+
     Returns:
         ZIP file contents as bytes
-        
+
     Raises:
-        ValueError: If profile not found or has no samples
+        ValueError: If profile not found or a cloned profile has no samples
     """
-    # Get profile
     profile = db.query(DBVoiceProfile).filter_by(id=profile_id).first()
     if not profile:
         raise ValueError(f"Profile {profile_id} not found")
-    
-    # Get all samples
+
+    voice_type = getattr(profile, "voice_type", None) or "cloned"
     samples = db.query(DBProfileSample).filter_by(profile_id=profile_id).all()
-    if not samples:
-        raise ValueError(f"Profile {profile_id} has no samples")
-    
-    # Create ZIP in memory
+    if voice_type == "cloned" and not samples:
+        raise ValueError("This voice has no reference audio yet, so there is nothing to export")
+
     zip_buffer = io.BytesIO()
-    
-    with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zip_file:
-        # Check if profile has avatar
+
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
         has_avatar = False
         if profile.avatar_path:
             avatar_path = config.resolve_storage_path(profile.avatar_path)
             if avatar_path is not None and avatar_path.exists():
                 has_avatar = True
-                # Add avatar to ZIP root with original extension
-                avatar_ext = avatar_path.suffix
-                zip_file.write(avatar_path, f"avatar{avatar_ext}")
+                zip_file.write(avatar_path, f"avatar{avatar_path.suffix}")
 
-        # Create manifest.json
         manifest = {
-            "version": "1.0",
-            "profile": {
-                "name": profile.name,
-                "description": profile.description,
-                "language": profile.language,
-            },
+            "version": MANIFEST_VERSION,
+            "profile": _profile_manifest(profile),
             "has_avatar": has_avatar,
+            "sample_count": len(samples),
         }
-        zip_file.writestr("manifest.json", json.dumps(manifest, indent=2))
+        zip_file.writestr("manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False))
 
-        # Create samples.json mapping
         samples_data = {}
-        profile_dir = config.get_profiles_dir() / profile_id
-
         for sample in samples:
-            # Get filename from audio_path (should be {sample_id}.wav)
             audio_path = config.resolve_storage_path(sample.audio_path)
-            if audio_path is None:
+            if audio_path is None or not audio_path.exists():
                 raise ValueError(f"Audio file not found: {sample.audio_path}")
+
             filename = audio_path.name
-
-            # Read audio file
-            if not audio_path.exists():
-                raise ValueError(f"Audio file not found: {audio_path}")
-
-            # Add to samples directory in ZIP
-            zip_path = f"samples/{filename}"
-            zip_file.write(audio_path, zip_path)
-
-            # Map filename to reference text
+            zip_file.write(audio_path, f"samples/{filename}")
             samples_data[filename] = sample.reference_text
 
-        zip_file.writestr("samples.json", json.dumps(samples_data, indent=2))
-    
+        zip_file.writestr("samples.json", json.dumps(samples_data, indent=2, ensure_ascii=False))
+
     zip_buffer.seek(0)
     return zip_buffer.read()
+
+
+def _read_manifest(zip_file: zipfile.ZipFile) -> dict:
+    """
+    Read and validate the manifest of a voice archive.
+
+    Args:
+        zip_file: Open archive
+
+    Returns:
+        The manifest entry of the profile
+
+    Raises:
+        ValueError: If the manifest is missing or malformed
+    """
+    namelist = zip_file.namelist()
+    if "manifest.json" not in namelist:
+        raise ValueError("ZIP archive missing manifest.json")
+
+    manifest_data = json.loads(zip_file.read("manifest.json"))
+    if not isinstance(manifest_data, dict):
+        raise ValueError("Invalid manifest.json: must be an object")
+    if "version" not in manifest_data:
+        raise ValueError("Invalid manifest.json: missing version")
+
+    version = str(manifest_data["version"])
+    if version not in SUPPORTED_MANIFEST_VERSIONS:
+        raise ValueError(f"Unsupported archive version: {version}")
+
+    if "profile" not in manifest_data:
+        raise ValueError("Invalid manifest.json: missing profile")
+
+    profile_data = manifest_data["profile"]
+    if not isinstance(profile_data, dict):
+        raise ValueError("Invalid manifest.json: profile must be an object")
+
+    return profile_data
+
+
+def _read_samples(zip_file: zipfile.ZipFile) -> dict:
+    """
+    Read the sample mapping of a voice archive.
+
+    Args:
+        zip_file: Open archive
+
+    Returns:
+        Mapping of sample filename to reference text
+
+    Raises:
+        ValueError: If the mapping is missing or malformed
+    """
+    if "samples.json" not in zip_file.namelist():
+        return {}
+
+    samples_data = json.loads(zip_file.read("samples.json"))
+    if not isinstance(samples_data, dict):
+        raise ValueError("Invalid samples.json: must be a dictionary")
+    return samples_data
+
+
+def _build_profile_payload(profile_data: dict, name: str) -> VoiceProfileCreate:
+    """
+    Turn a manifest entry into a create payload.
+
+    Args:
+        profile_data: Manifest entry of the profile
+        name: Name to store the profile under
+
+    Returns:
+        Payload for creating the profile
+    """
+    language = profile_data.get("language") or "en"
+    if language not in PROFILE_LANGUAGES:
+        language = "en"
+
+    voice_type = profile_data.get("voice_type") or "cloned"
+    if voice_type not in ("cloned", "preset", "designed"):
+        voice_type = "cloned"
+
+    description = profile_data.get("description")
+    if description:
+        description = description[:500]
+
+    personality = profile_data.get("personality")
+    if personality:
+        personality = personality[:2000]
+
+    return VoiceProfileCreate(
+        name=name[:100],
+        description=description,
+        language=language,
+        voice_type=voice_type,
+        preset_engine=profile_data.get("preset_engine"),
+        preset_voice_id=profile_data.get("preset_voice_id"),
+        design_prompt=profile_data.get("design_prompt"),
+        default_engine=profile_data.get("default_engine"),
+        personality=personality,
+    )
+
+
+def _drop_failed_import(profile_id: str | None, db: Session) -> None:
+    """
+    Remove the profile a failed import had already created.
+
+    Args:
+        profile_id: Profile to remove, or None when none was created yet
+        db: Database session
+    """
+    if not profile_id:
+        return
+    _drop_profile(profile_id, db)
+
+
+def _drop_profile(profile_id: str, db: Session) -> None:
+    """
+    Remove a profile that was created by a failed import.
+
+    Args:
+        profile_id: Profile to remove
+        db: Database session
+    """
+    # A sample that failed halfway through may have left the session holding
+    # a pending change.  Dropping it first keeps the deletes below clean.
+    db.rollback()
+    db.query(DBProfileSample).filter_by(profile_id=profile_id).delete()
+    db.query(DBVoiceProfile).filter_by(id=profile_id).delete()
+    db.commit()
+
+    profile_dir = config.get_profiles_dir() / profile_id
+    if profile_dir.exists():
+        shutil.rmtree(profile_dir, ignore_errors=True)
 
 
 async def import_profile_from_zip(file_bytes: bytes, db: Session) -> VoiceProfileResponse:
     """
     Import a voice profile from a ZIP archive.
-    
+
     Args:
         file_bytes: ZIP file contents
         db: Database session
-        
+
     Returns:
         Created profile
-        
+
     Raises:
         ValueError: If ZIP is invalid or missing required files
     """
     zip_buffer = io.BytesIO(file_bytes)
-    
+    created_profile_id = None
+
     try:
-        with zipfile.ZipFile(zip_buffer, 'r') as zip_file:
-            # Validate ZIP structure
-            namelist = zip_file.namelist()
-            
-            if "manifest.json" not in namelist:
-                raise ValueError("ZIP archive missing manifest.json")
-            
-            if "samples.json" not in namelist:
-                raise ValueError("ZIP archive missing samples.json")
-            
-            # Read manifest
-            manifest_data = json.loads(zip_file.read("manifest.json"))
-            
-            if "version" not in manifest_data:
-                raise ValueError("Invalid manifest.json: missing version")
-            
-            if "profile" not in manifest_data:
-                raise ValueError("Invalid manifest.json: missing profile")
-            
-            profile_data = manifest_data["profile"]
-            
-            # Read samples mapping
-            samples_data = json.loads(zip_file.read("samples.json"))
-            
-            if not isinstance(samples_data, dict):
-                raise ValueError("Invalid samples.json: must be a dictionary")
-            
-            # Get unique profile name
-            original_name = profile_data.get("name", "Imported Profile")
+        with zipfile.ZipFile(zip_buffer, "r") as zip_file:
+            profile_data = _read_manifest(zip_file)
+            samples_data = _read_samples(zip_file)
+
+            voice_type = profile_data.get("voice_type") or "cloned"
+            if voice_type == "cloned" and not samples_data:
+                raise ValueError("The archive holds no reference audio, so the voice cannot be imported")
+
+            original_name = profile_data.get("name") or "Imported Profile"
             unique_name = _get_unique_profile_name(original_name, db)
-            
-            # Create profile
-            profile_create = VoiceProfileCreate(
-                name=unique_name,
-                description=profile_data.get("description"),
-                language=profile_data.get("language", "en"),
-            )
-            
-            profile = await create_profile(profile_create, db)
+            payload = _build_profile_payload(profile_data, unique_name)
 
-            # Extract and add samples
-            profile_dir = config.get_profiles_dir() / profile.id
-            profile_dir.mkdir(parents=True, exist_ok=True)
+            try:
+                profile = await create_profile(payload, db)
+            except ValueError:
+                # The engine of the source machine may be unknown here, for
+                # instance when the archive came from a newer build.  The
+                # voice itself is still worth keeping, so drop the engine
+                # hint and let the target machine pick one of its own.
+                if not payload.default_engine:
+                    raise
+                payload = _build_profile_payload(profile_data, unique_name)
+                payload.default_engine = None
+                profile = await create_profile(payload, db)
 
-            # Handle avatar if present
-            avatar_files = [f for f in namelist if f.startswith("avatar.")]
+            created_profile_id = profile.id
+
+            effects_chain = profile_data.get("effects_chain")
+            if effects_chain:
+                row = db.query(DBVoiceProfile).filter_by(id=profile.id).first()
+                if row is not None:
+                    row.effects_chain = json.dumps(effects_chain)
+                    db.commit()
+
+            avatar_files = [name for name in zip_file.namelist() if name.startswith("avatar.")]
             if avatar_files:
-                try:
-                    avatar_file = avatar_files[0]
-                    # Extract to temporary file
-                    import tempfile
-                    with tempfile.NamedTemporaryFile(suffix=Path(avatar_file).suffix, delete=False) as tmp:
-                        tmp.write(zip_file.read(avatar_file))
-                        tmp_path = tmp.name
+                with tempfile.NamedTemporaryFile(suffix=Path(avatar_files[0]).suffix, delete=False) as tmp:
+                    tmp.write(zip_file.read(avatar_files[0]))
+                    tmp_path = tmp.name
 
-                    try:
-                        from .profiles import upload_avatar
-                        await upload_avatar(profile.id, tmp_path, db)
-                    finally:
-                        Path(tmp_path).unlink(missing_ok=True)
-                except Exception as e:
-                    # Avatar import is optional - continue even if it fails
-                    pass
+                try:
+                    await upload_avatar(profile.id, tmp_path, db)
+                except Exception as exc:
+                    # The avatar is a decoration.  A picture that will not
+                    # load must not cost the user the voice itself.
+                    logger.warning("Could not import the avatar of profile %s: %s", profile.id, exc)
+                finally:
+                    Path(tmp_path).unlink(missing_ok=True)
 
             for filename, reference_text in samples_data.items():
-                # Validate filename
-                if not filename.endswith('.wav'):
+                if not filename.endswith(".wav"):
                     raise ValueError(f"Invalid sample filename: {filename} (must be .wav)")
-                
-                # Extract audio file to temp location
+
                 zip_path = f"samples/{filename}"
-                
-                if zip_path not in namelist:
+                if zip_path not in zip_file.namelist():
                     raise ValueError(f"Sample file not found in ZIP: {zip_path}")
-                
-                # Extract to temporary file
-                import tempfile
+
                 with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
                     tmp.write(zip_file.read(zip_path))
                     tmp_path = tmp.name
-                
+
                 try:
-                    # Add sample to profile
-                    await add_profile_sample(
-                        profile.id,
-                        tmp_path,
-                        reference_text,
-                        db,
-                    )
+                    await add_profile_sample(profile.id, tmp_path, reference_text, db)
                 finally:
-                    # Clean up temp file
                     Path(tmp_path).unlink(missing_ok=True)
-            
-            return profile
-            
-    except zipfile.BadZipFile:
-        raise ValueError("Invalid ZIP file")
-    except json.JSONDecodeError as e:
-        raise ValueError(f"Invalid JSON in archive: {e}")
-    except Exception as e:
-        if isinstance(e, ValueError):
-            raise
-        raise ValueError(f"Error importing profile: {str(e)}")
+
+            # The profile that came back from create_profile still carries the
+            # counts it had before the samples arrived, so read it again.
+            return await get_profile(profile.id, db) or profile
+
+    except zipfile.BadZipFile as exc:
+        _drop_failed_import(created_profile_id, db)
+        raise ValueError("Invalid ZIP file") from exc
+    except json.JSONDecodeError as exc:
+        _drop_failed_import(created_profile_id, db)
+        raise ValueError(f"Invalid JSON in archive: {exc}") from exc
+    except ValueError:
+        _drop_failed_import(created_profile_id, db)
+        raise
+    except Exception as exc:
+        _drop_failed_import(created_profile_id, db)
+        raise ValueError(f"Error importing profile: {exc!s}") from exc
 
 
 def export_generation_to_zip(generation_id: str, db: Session) -> bytes:
     """
     Export a generation to a ZIP archive.
-    
+
     Args:
         generation_id: Generation ID to export
         db: Database session
-        
+
     Returns:
         ZIP file contents as bytes
-        
+
     Raises:
         ValueError: If generation not found
     """
-    # Get generation
     generation = db.query(DBGeneration).filter_by(id=generation_id).first()
     if not generation:
         raise ValueError(f"Generation {generation_id} not found")
-    
-    # Get profile info
+
     profile = db.query(DBVoiceProfile).filter_by(id=generation.profile_id).first()
     if not profile:
         raise ValueError(f"Profile {generation.profile_id} not found")
-    
-    # Get all versions for this generation
+
     versions = (
         db.query(DBGenerationVersion)
         .filter_by(generation_id=generation_id)
@@ -274,23 +444,21 @@ def export_generation_to_zip(generation_id: str, db: Session) -> bytes:
         .all()
     )
 
-    # Create ZIP in memory
     zip_buffer = io.BytesIO()
-    
-    with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zip_file:
-        # Build version manifest entries
+
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
         version_entries = []
-        for v in versions:
-            v_path = config.resolve_storage_path(v.audio_path)
+        for version in versions:
+            version_path = config.resolve_storage_path(version.audio_path)
             effects_chain = None
-            if v.effects_chain:
-                effects_chain = json.loads(v.effects_chain)
+            if version.effects_chain:
+                effects_chain = json.loads(version.effects_chain)
             version_entries.append({
-                "id": v.id,
-                "label": v.label,
-                "is_default": v.is_default,
+                "id": version.id,
+                "label": version.label,
+                "is_default": version.is_default,
                 "effects_chain": effects_chain,
-                "filename": v_path.name,
+                "filename": version_path.name,
             })
 
         manifest = {
@@ -313,19 +481,17 @@ def export_generation_to_zip(generation_id: str, db: Session) -> bytes:
             "versions": version_entries,
         }
         zip_file.writestr("manifest.json", json.dumps(manifest, indent=2))
-        
-        # Add all version audio files
-        for v in versions:
-            v_path = config.resolve_storage_path(v.audio_path)
-            if v_path is not None and v_path.exists():
-                zip_file.write(v_path, f"audio/{v_path.name}")
 
-        # Fallback: if no versions exist, include the generation's main audio
+        for version in versions:
+            version_path = config.resolve_storage_path(version.audio_path)
+            if version_path is not None and version_path.exists():
+                zip_file.write(version_path, f"audio/{version_path.name}")
+
         if not versions:
             audio_path = config.resolve_storage_path(generation.audio_path)
             if audio_path is not None and audio_path.exists():
                 zip_file.write(audio_path, f"audio/{audio_path.name}")
-    
+
     zip_buffer.seek(0)
     return zip_buffer.read()
 
@@ -333,96 +499,75 @@ def export_generation_to_zip(generation_id: str, db: Session) -> bytes:
 async def import_generation_from_zip(file_bytes: bytes, db: Session) -> dict:
     """
     Import a generation from a ZIP archive.
-    
+
     Args:
         file_bytes: ZIP file contents
         db: Database session
-        
+
     Returns:
         Dictionary with generation ID and profile info
-        
+
     Raises:
         ValueError: If ZIP is invalid or missing required files
     """
-    from pathlib import Path
-    import tempfile
-    import shutil
-    from datetime import UTC, datetime
-    from .. import config
-    
     zip_buffer = io.BytesIO(file_bytes)
-    
+
     try:
-        with zipfile.ZipFile(zip_buffer, 'r') as zip_file:
-            # Validate ZIP structure
+        with zipfile.ZipFile(zip_buffer, "r") as zip_file:
             namelist = zip_file.namelist()
-            
+
             if "manifest.json" not in namelist:
                 raise ValueError("ZIP archive missing manifest.json")
-            
-            # Read manifest
+
             manifest_data = json.loads(zip_file.read("manifest.json"))
-            
+
             if "version" not in manifest_data:
                 raise ValueError("Invalid manifest.json: missing version")
-            
+
             if "generation" not in manifest_data:
                 raise ValueError("Invalid manifest.json: missing generation data")
-            
+
             generation_data = manifest_data["generation"]
             profile_data = manifest_data.get("profile", {})
-            
-            # Validate required fields
-            required_fields = ["text", "language", "duration"]
-            for field in required_fields:
+
+            for field in ("text", "language", "duration"):
                 if field not in generation_data:
                     raise ValueError(f"Invalid manifest.json: missing generation.{field}")
-            
-            # Find audio file in archive
-            audio_files = [f for f in namelist if f.startswith("audio/") and f.endswith(".wav")]
+
+            audio_files = [name for name in namelist if name.startswith("audio/") and name.endswith(".wav")]
             if not audio_files:
                 raise ValueError("No audio file found in ZIP archive")
-            
+
             audio_file_path = audio_files[0]
-            
-            # Check if we should match an existing profile or create metadata
+
             profile_id = None
             profile_name = profile_data.get("name", "Unknown Profile")
-            
-            # Try to find matching profile by name
+
             if profile_name and profile_name != "Unknown Profile":
                 existing_profile = db.query(DBVoiceProfile).filter_by(name=profile_name).first()
                 if existing_profile:
                     profile_id = existing_profile.id
-            
-            # If no matching profile, use a placeholder or the first available profile
+
             if not profile_id:
-                # Get any profile, or None if no profiles exist
                 any_profile = db.query(DBVoiceProfile).first()
                 if any_profile:
                     profile_id = any_profile.id
                     profile_name = any_profile.name
                 else:
                     raise ValueError("No voice profiles found. Please create a profile before importing generations.")
-            
-            # Extract audio file to temporary location
+
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
                 tmp.write(zip_file.read(audio_file_path))
                 tmp_path = tmp.name
-            
+
             try:
-                # Create generations directory
                 generations_dir = config.get_generations_dir()
                 generations_dir.mkdir(parents=True, exist_ok=True)
-                
-                # Generate new ID for this generation
-                new_generation_id = str(__import__('uuid').uuid4())
-                
-                # Copy audio to generations directory
+
+                new_generation_id = str(uuid.uuid4())
                 audio_dest = generations_dir / f"{new_generation_id}.wav"
                 shutil.copy(tmp_path, audio_dest)
-                
-                # Create generation record
+
                 db_generation = DBGeneration(
                     id=new_generation_id,
                     profile_id=profile_id,
@@ -434,28 +579,27 @@ async def import_generation_from_zip(file_bytes: bytes, db: Session) -> dict:
                     instruct=generation_data.get("instruct"),
                     created_at=datetime.now(UTC),
                 )
-                
+
                 db.add(db_generation)
                 db.commit()
                 db.refresh(db_generation)
-                
+
                 return {
                     "id": db_generation.id,
                     "profile_id": profile_id,
                     "profile_name": profile_name,
                     "text": db_generation.text,
-                    "message": f"Generation imported successfully (assigned to profile: {profile_name})"
+                    "message": f"Generation imported successfully (assigned to profile: {profile_name})",
                 }
-                
+
             finally:
-                # Clean up temp file
                 Path(tmp_path).unlink(missing_ok=True)
-            
-    except zipfile.BadZipFile:
-        raise ValueError("Invalid ZIP file")
-    except json.JSONDecodeError as e:
-        raise ValueError(f"Invalid JSON in archive: {e}")
-    except Exception as e:
-        if isinstance(e, ValueError):
-            raise
-        raise ValueError(f"Error importing generation: {str(e)}")
+
+    except zipfile.BadZipFile as exc:
+        raise ValueError("Invalid ZIP file") from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid JSON in archive: {exc}") from exc
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError(f"Error importing generation: {exc!s}") from exc

@@ -290,7 +290,8 @@
     "actions": {
       "saving": "保存中…",
       "saveChanges": "変更を保存",
-      "createProfile": "プロファイルを作成"
+      "createProfile": "プロファイルを作成",
+      "exportProfile": "プロファイルをエクスポート"
     },
     "validation": {
       "nameRequired": "名前は必須です",
@@ -414,6 +415,14 @@
       "delete": "プロファイルを削除",
       "selectLabel": "{{name}}、{{language}}。生成のボイスとして選択。",
       "selectLabelSelected": "{{name}}、{{language}}。生成のボイスとして選択済み。"
+    },
+    "export": {
+      "successTitle": "ボイスプロファイルをエクスポートしました",
+      "successDescription": "{{filename}} として保存しました。別のコンピューターでインポートすると、このボイスを引き続き使えます。",
+      "failedTitle": "ボイスプロファイルのエクスポートに失敗しました",
+      "cancelledTitle": "エクスポートをキャンセルしました",
+      "cancelledDescription": "何も保存されませんでした。",
+      "emptyDescription": "このボイスにはまだ参照音声がありません。先に録音するかアップロードしてからエクスポートしてください。"
     },
     "list": {
       "errorLoading": "プロファイルの読み込みエラー:{{message}}",
@@ -747,7 +756,7 @@
       "invalidTitle": "無効なファイル形式",
       "invalidDescription": "有効な .listenar.zip ファイルを選択してください",
       "successTitle": "プロファイルをインポートしました",
-      "successDescription": "ボイスプロファイルを正常にインポートしました",
+      "successDescription": "ボイスプロファイル「{{name}}」をインポートしました",
       "failedTitle": "プロファイルのインポートに失敗しました",
       "dialogTitle": "プロファイルをインポート",
       "dialogDescription": "「{{name}}」からプロファイルをインポートします。すべてのサンプルを含む新しいプロファイルが作成されます。",

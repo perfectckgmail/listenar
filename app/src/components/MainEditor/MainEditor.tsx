@@ -55,7 +55,7 @@ export function MainEditor() {
   const handleImportConfirm = () => {
     if (selectedFile) {
       importProfile.mutate(selectedFile, {
-        onSuccess: () => {
+        onSuccess: (profile) => {
           setImportDialogOpen(false);
           setSelectedFile(null);
           if (fileInputRef.current) {
@@ -63,7 +63,7 @@ export function MainEditor() {
           }
           toast({
             title: t('main.import.successTitle'),
-            description: t('main.import.successDescription'),
+            description: t('main.import.successDescription', { name: profile.name }),
           });
         },
         onError: (error) => {

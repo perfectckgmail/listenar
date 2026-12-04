@@ -5,12 +5,13 @@ description: "豆芽儿·聆章中声音档案管理的实现原理"
 
 ## 概览
 
-声音档案是豆芽儿·聆章中「一个已保存的声音」的基本单位。从 0.4 开始，它们支持两种类型，共用同一张 `profiles` 表：
+声音档案是豆芽儿·聆章中「一个已保存的声音」的基本单位。它们支持三种类型，共用同一张 `profiles` 表：
 
 - **克隆档案** — 存储一条或多条参考音频样本；克隆引擎在使用时生成声音嵌入
 - **预置档案** — 不存储音频，只保存一个指向引擎专属预置音色的指针（例如 Kokoro 的 `am_adam`、Qwen CustomVoice 的 `Ryan`）
+- **designed 档案** — 不存储音频，只保存一段文字描述，由设计引擎（如 Qwen VoiceDesign）据此合成
 
-表结构中还预留了第三种类型 `designed`，用于将来通过文本描述定义声音。目前没有任何随附引擎使用它。
+克隆档案是唯一必须有样本的类型；预置档案与 designed 档案由元数据描述。
 
 ## 架构
 
@@ -41,8 +42,11 @@ class VoiceProfile(Base):
     voice_type = Column(String, default="cloned")    # "cloned" | "preset" | "designed"
     preset_engine = Column(String, nullable=True)    # e.g. "kokoro" — only for preset
     preset_voice_id = Column(String, nullable=True)  # e.g. "am_adam" — only for preset
-    design_prompt = Column(Text, nullable=True)      # text description — only for designed (reserved)
+    design_prompt = Column(Text, nullable=True)      # text description — only for designed
     default_engine = Column(String, nullable=True)   # auto-selected engine, locked for preset
+
+    # Free-form character prompt describing what the voice says and how.
+    personality = Column(Text, nullable=True)
 
     created_at = Column(DateTime, default=lambda: datetime.now(UTC))
     updated_at = Column(DateTime, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))
@@ -185,17 +189,65 @@ async def create_voice_prompt_for_profile(
 
 ## 导出/导入
 
-档案可以导出为 ZIP 归档以便分享：
+档案可以导出为 `.listenar.zip` 归档，在另一台电脑上导入后接着用。
 
 <Files>
-  <Folder name="profile_export.zip" defaultOpen>
-    <File name="profile.json" />
+  <Folder name="profile-曦仔.listenar.zip" defaultOpen>
+    <File name="manifest.json" />
+    <File name="samples.json" />
     <Folder name="samples">
-      <File name="sample_1.wav" />
-      <File name="sample_1.json" />
+      <File name="{sample_id}.wav" />
     </Folder>
+    <File name="avatar.png" />
   </Folder>
 </Files>
+
+### manifest.json
+
+清单当前版本为 `1.1`，`profile` 段带着档案的全部元数据：
+
+```json
+{
+  "version": "1.1",
+  "profile": {
+    "name": "曦仔",
+    "description": "",
+    "language": "zh",
+    "voice_type": "cloned",
+    "preset_engine": null,
+    "preset_voice_id": null,
+    "design_prompt": null,
+    "default_engine": null,
+    "personality": null,
+    "effects_chain": null
+  },
+  "has_avatar": false,
+  "sample_count": 1
+}
+```
+
+`samples.json` 把样本文件名对应到参考文字：
+
+```json
+{
+  "{sample_id}.wav": "这是参考文本。"
+}
+```
+
+### 版本兼容
+
+- **1.1** — 当前版本，带上档案类型与全部元数据
+- **1.0** — 只有名字、描述和语言；导入时按克隆档案处理
+
+导入 1.0 的旧归档不会报错，克隆档案照常还原。
+
+### 三种档案都能搬
+
+克隆档案由参考音频构成，没有样本就没有东西可搬，导出时会被拒绝。预置档案和 designed 档案由元数据描述，没有音频也能导出。
+
+导入时按 `voice_type` 还原：预置档案保留引擎与音色 ID，designed 档案保留 `design_prompt`，克隆档案带回全部样本、参考文字和头像。档案名字撞上了会自动加序号（原名、原名 (1)、原名 (2)），不会覆盖已有的那一个。
+
+导入中途失败（比如归档里缺了某段录音）会把已经建好的档案整个撤回，不留下空壳档案。
 
 ## API 端点
 

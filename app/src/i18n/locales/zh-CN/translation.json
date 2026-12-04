@@ -295,7 +295,8 @@
     "actions": {
       "saving": "保存中…",
       "saveChanges": "保存更改",
-      "createProfile": "创建档案"
+      "createProfile": "创建档案",
+      "exportProfile": "导出声音档案"
     },
     "validation": {
       "nameRequired": "请输入名称",
@@ -434,6 +435,14 @@
       "delete": "删除声音档案",
       "selectLabel": "{{name}},{{language}}。选择用于生成的声音。",
       "selectLabelSelected": "{{name}},{{language}}。已选为用于生成的声音。"
+    },
+    "export": {
+      "successTitle": "声音档案已导出",
+      "successDescription": "已保存为 {{filename}}，拿到另一台电脑上导入，就能继续用这个声音。",
+      "failedTitle": "导出声音档案失败",
+      "cancelledTitle": "已取消导出",
+      "cancelledDescription": "没有保存文件。",
+      "emptyDescription": "这个声音还没有参考音频。先录一段或上传一段，再来导出。"
     },
     "list": {
       "errorLoading": "加载声音档案时出错:{{message}}",
@@ -807,7 +816,7 @@
       "invalidTitle": "文件类型无效",
       "invalidDescription": "请选择有效的 .listenar.zip 文件",
       "successTitle": "声音已导入",
-      "successDescription": "成功导入声音档案",
+      "successDescription": "声音档案「{{name}}」已导入",
       "failedTitle": "导入声音档案失败",
       "dialogTitle": "导入声音档案",
       "dialogDescription": "从 \"{{name}}\" 导入声音档案。这将创建一个新的声音档案,包含所有样本。",
