@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
 import type {
   CaptureSettings,
@@ -17,6 +19,8 @@ const GENERATION_SETTINGS_KEY = ['settings', 'generation'] as const;
  */
 export function useCaptureSettings() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { t } = useTranslation();
 
   const query = useQuery({
     queryKey: CAPTURE_SETTINGS_KEY,
@@ -37,10 +41,17 @@ export function useCaptureSettings() {
       }
       return { previous };
     },
-    onError: (_err, _patch, ctx) => {
+    onError: (err, _patch, ctx) => {
+      // The optimistic write is rolled back below, and without this the switch
+      // just snaps back with no explanation of why.
       if (ctx?.previous) {
         queryClient.setQueryData(CAPTURE_SETTINGS_KEY, ctx.previous);
       }
+      toast({
+        title: t('settings.saveFailed.title'),
+        description: err instanceof Error ? err.message : String(err),
+        variant: 'destructive',
+      });
     },
     onSettled: (data, _err, patch) => {
       if (data) queryClient.setQueryData(CAPTURE_SETTINGS_KEY, data);
@@ -73,6 +84,8 @@ export function useCaptureSettings() {
  */
 export function useGenerationSettings() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { t } = useTranslation();
 
   const query = useQuery({
     queryKey: GENERATION_SETTINGS_KEY,
@@ -94,10 +107,15 @@ export function useGenerationSettings() {
       }
       return { previous };
     },
-    onError: (_err, _patch, ctx) => {
+    onError: (err, _patch, ctx) => {
       if (ctx?.previous) {
         queryClient.setQueryData(GENERATION_SETTINGS_KEY, ctx.previous);
       }
+      toast({
+        title: t('settings.saveFailed.title'),
+        description: err instanceof Error ? err.message : String(err),
+        variant: 'destructive',
+      });
     },
     onSettled: (data) => {
       if (data) queryClient.setQueryData(GENERATION_SETTINGS_KEY, data);

@@ -1378,6 +1378,9 @@
         "empty": "沒有可清理的內容",
         "total": "合計"
       }
+    },
+    "saveFailed": {
+      "title": "設定沒能儲存"
     }
   },
   "models": {

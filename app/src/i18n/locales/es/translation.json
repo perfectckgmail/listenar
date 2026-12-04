@@ -1378,6 +1378,9 @@
         "empty": "No hay nada que liberar",
         "total": "Total"
       }
+    },
+    "saveFailed": {
+      "title": "No se pudo guardar la configuración"
     }
   },
   "models": {

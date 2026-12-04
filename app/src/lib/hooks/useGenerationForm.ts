@@ -399,6 +399,10 @@ export function useGenerationForm(options: UseGenerationFormOptions = {}) {
     form,
     handleSubmit,
     isPending: generation.isPending,
+    // The mutation only starts after the model check round-trip, so the button
+    // has to look at the form's own submitting state too: otherwise a second
+    // click in that window starts a second identical generation.
+    isSubmitting: form.formState.isSubmitting,
     missingModel,
     useLocalModel,
     downloadMissingModel,

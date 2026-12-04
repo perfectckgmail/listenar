@@ -1378,6 +1378,9 @@
         "empty": "Rien à libérer",
         "total": "Total"
       }
+    },
+    "saveFailed": {
+      "title": "Impossible d'enregistrer le réglage"
     }
   },
   "models": {

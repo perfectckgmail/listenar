@@ -121,6 +121,7 @@ export function FloatingGenerateBox({
     form,
     handleSubmit,
     isPending,
+    isSubmitting,
     missingModel,
     useLocalModel,
     downloadMissingModel,
@@ -644,9 +645,15 @@ export function FloatingGenerateBox({
                           size="icon"
                           disabled={composeMutation.isPending || !selectedProfileId}
                           onClick={async () => {
-                            const result = await composeMutation.mutateAsync();
-                            form.setValue('text', result.text, { shouldDirty: true });
-                            setIsExpanded(true);
+                            // The mutation's own onError shows the toast; this
+                            // catch keeps the rejection from escaping.
+                            try {
+                              const result = await composeMutation.mutateAsync();
+                              form.setValue('text', result.text, { shouldDirty: true });
+                              setIsExpanded(true);
+                            } catch {
+                              // already reported by the mutation
+                            }
                           }}
                           className="h-10 w-10 rounded-full bg-card border border-border hover:bg-background/50 transition-all duration-200"
                           aria-label={t('generation.compose.ariaLabel')}
@@ -787,7 +794,7 @@ export function FloatingGenerateBox({
                 <div className="group relative">
                   <Button
                     type="submit"
-                    disabled={isPending || !selectedProfileId}
+                    disabled={isPending || isSubmitting || !selectedProfileId}
                     className="h-10 w-10 rounded-full bg-accent hover:bg-accent/90 hover:scale-105 text-accent-foreground shadow-lg hover:shadow-accent/50 transition-all duration-200"
                     size="icon"
                     aria-label={

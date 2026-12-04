@@ -151,11 +151,16 @@ export function HistoryTable() {
         // Reset to first page
         setAllHistory(historyData.items);
       } else {
-        // Append new items, avoiding duplicates
         setAllHistory((prev) => {
+          // A row already on screen is replaced, not kept: a mutation's
+          // refetch has to be able to change the row the user is looking at,
+          // or a favourite or a new version never shows up once the list has
+          // been scrolled past the first page.
+          const incoming = new Map(historyData.items.map((item) => [item.id, item]));
+          const merged = prev.map((item) => incoming.get(item.id) ?? item);
           const existingIds = new Set(prev.map((item) => item.id));
-          const newItems = historyData.items.filter((item) => !existingIds.has(item.id));
-          return [...prev, ...newItems];
+          const appended = historyData.items.filter((item) => !existingIds.has(item.id));
+          return [...merged, ...appended];
         });
       }
     }
@@ -165,11 +170,21 @@ export function HistoryTable() {
   const pendingCount = useGenerationStore((state) => state.pendingGenerationIds.size);
   const prevPendingCountRef = useRef(pendingCount);
   useEffect(() => {
-    if (deleteGeneration.isSuccess || importGeneration.isSuccess || clearFailed.isSuccess) {
+    if (
+      deleteGeneration.isSuccess ||
+      deleteGenerations.isSuccess ||
+      importGeneration.isSuccess ||
+      clearFailed.isSuccess
+    ) {
       setPage(0);
       setAllHistory([]);
     }
-  }, [deleteGeneration.isSuccess, importGeneration.isSuccess, clearFailed.isSuccess]);
+  }, [
+    deleteGeneration.isSuccess,
+    deleteGenerations.isSuccess,
+    importGeneration.isSuccess,
+    clearFailed.isSuccess,
+  ]);
 
   useEffect(() => {
     // A generation finished (pending count decreased) — scroll back to show it

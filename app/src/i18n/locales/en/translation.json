@@ -1438,6 +1438,9 @@
         "partial": "Some data could not be read; the backend may not be running."
       },
       "offlineNote": "Models, audio and transcripts stay on your machine — nothing is uploaded."
+    },
+    "saveFailed": {
+      "title": "Could not save the setting"
     }
   },
   "models": {

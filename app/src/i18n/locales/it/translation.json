@@ -1378,6 +1378,9 @@
         "empty": "Non c'è nulla da liberare",
         "total": "Totale"
       }
+    },
+    "saveFailed": {
+      "title": "Impossibile salvare l'impostazione"
     }
   },
   "models": {
