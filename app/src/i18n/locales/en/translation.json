@@ -1613,7 +1613,9 @@
       "failed": "Failed",
       "cancelled": "Cancelled"
     },
-    "exportTranslationMp3": "Export the translation"
+    "exportTranslationMp3": "Export the translation",
+    "buffering": "Synthesizing the next part…",
+    "slowEngine": "This voice synthesizes at {{ratio}}× real time, so the reading pauses between parts."
   },
   "translation": {
     "toggle": "Translate",

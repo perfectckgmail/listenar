@@ -36,7 +36,7 @@ from ..utils.text_segmentation import (
 
 logger = logging.getLogger(__name__)
 
-MAX_CHUNK_CHARS = 300
+MAX_CHUNK_CHARS = 600
 MIN_CHUNK_CHARS = 60
 
 # The file types the reader advertises in its picker and accepts on drop.

@@ -18,7 +18,8 @@ interface ChunkAudio {
  * time and the reading stutters. The backend serializes the synthesis itself,
  * so a deeper queue just keeps its pipeline full.
  */
-const PREFETCH_AHEAD = 3;
+const MIN_PREFETCH_AHEAD = 3;
+const MAX_PREFETCH_AHEAD = 8;
 
 interface ScheduledChunk {
   chunkIndex: number;
@@ -48,6 +49,10 @@ export interface DocumentPlayerOptions {
 export interface DocumentPlayer {
   isPlaying: boolean;
   isLoading: boolean;
+  /** True while the reader waits for a chunk the engine has not finished. */
+  isBuffering: boolean;
+  /** How many times faster than real time the engine synthesizes; under 1 means gaps. */
+  headroom: number | null;
   activeSentence: number;
   activeChunk: number;
   progressMs: number;
@@ -103,6 +108,14 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
   // Elapsed audio time (ms) at the start of each chunk, so a sentence can be
   // placed on the document's timeline.
   const chunkElapsedRef = useRef<Map<number, number>>(new Map());
+  // Measured speeds, in milliseconds per character: how long the engine took
+  // to synthesize a chunk, and how long that chunk takes to play. Their ratio
+  // is what decides how far ahead the reader has to synthesize to keep the
+  // reading continuous.
+  const synthMsPerCharRef = useRef<number | null>(null);
+  const playMsPerCharRef = useRef<number | null>(null);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [headroom, setHeadroom] = useState<number | null>(null);
 
   // Scheduling and advancing call each other; the refs break the cycle so
   // neither callback has to be declared before the other.
@@ -131,6 +144,37 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
     return contextRef.current;
   }, []);
 
+  const prefetchDepthRef = useRef(MIN_PREFETCH_AHEAD);
+
+  const recordSpeeds = useCallback(
+    (currentSession: DocumentSession, chunkIndex: number, synthMs: number, playSeconds: number) => {
+      const chunk = currentSession.chunks[chunkIndex];
+      const chars = chunk?.text.length ?? 0;
+      if (chars < 20) return;
+
+      const synthPerChar = synthMs / chars;
+      const playPerChar = (playSeconds * 1000) / chars;
+      if (synthPerChar <= 0 || playPerChar <= 0) return;
+
+      // A running average, so one slow chunk does not swing the estimate.
+      const blend = (previous: number | null, next: number) =>
+        previous === null ? next : previous * 0.6 + next * 0.4;
+      synthMsPerCharRef.current = blend(synthMsPerCharRef.current, synthPerChar);
+      playMsPerCharRef.current = blend(playMsPerCharRef.current, playPerChar);
+
+      // Above 1 the engine synthesizes faster than the text is spoken and a
+      // few chunks of runway are enough. Below it the buffer drains, so ask
+      // for as much as memory comfortably allows and let the reader say so.
+      const ratio = playMsPerCharRef.current / synthMsPerCharRef.current;
+      prefetchDepthRef.current = Math.min(
+        MAX_PREFETCH_AHEAD,
+        Math.max(MIN_PREFETCH_AHEAD, Math.ceil(2 / ratio) + 1),
+      );
+      setHeadroom(ratio);
+    },
+    [],
+  );
+
   const loadChunk = useCallback(
     async (chunkIndex: number): Promise<ChunkAudio> => {
       const cached = cacheRef.current.get(chunkIndex);
@@ -148,6 +192,7 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
         const currentSession = optionsRef.current.session;
         if (!currentSession) throw new Error('No document is open.');
 
+        const startedAt = performance.now();
         const result = await apiClient.speakChunk({
           doc_id: currentSession.doc_id,
           chunk_index: chunkIndex,
@@ -163,6 +208,7 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
           durationMs: result.durationMs,
           pitch: optionsRef.current.pitch ?? 0,
         };
+        recordSpeeds(currentSession, chunkIndex, performance.now() - startedAt, buffer.duration);
         // A chunk that arrives after the reader moved on must not land in
         // the new document's cache.
         if (activeDocIdRef.current === currentSession.doc_id) {
@@ -178,13 +224,14 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
     } finally {
       pendingRef.current.delete(chunkIndex);
     }
-  }, [ensureContext]);
+  }, [ensureContext, recordSpeeds]);
 
   const prefetchFrom = useCallback(
     (firstIndex: number, total: number) => {
       // Best effort: a chunk that fails to arrive early only costs a pause
       // when the reading reaches it.
-      for (let index = firstIndex; index < Math.min(firstIndex + PREFETCH_AHEAD, total); index += 1) {
+      const depth = prefetchDepthRef.current;
+      for (let index = firstIndex; index < Math.min(firstIndex + depth, total); index += 1) {
         void loadChunk(index).catch(() => {});
       }
     },
@@ -304,6 +351,9 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
 
     let audio = cacheRef.current.get(nextIndex);
     if (!audio) {
+      // The pipeline ran dry: the engine is not keeping up with the reading.
+      // Say so instead of leaving a silent gap.
+      setIsBuffering(true);
       try {
         audio = await loadChunk(nextIndex);
       } catch (error) {
@@ -313,6 +363,8 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
           error instanceof Error ? error.message : 'Could not synthesize the next chunk.',
         );
         return;
+      } finally {
+        setIsBuffering(false);
       }
     }
 
@@ -581,6 +633,10 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
   return {
     isPlaying,
     isLoading,
+    /** True while the reader waits for a chunk the engine has not finished. */
+    isBuffering,
+    /** How many times faster than real time the engine synthesizes; under 1 means gaps. */
+    headroom,
     activeSentence,
     activeChunk,
     progressMs,

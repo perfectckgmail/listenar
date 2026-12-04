@@ -1613,7 +1613,9 @@
       "failed": "Fallida",
       "cancelled": "Cancelada"
     },
-    "exportTranslationMp3": "Exportar la traducción"
+    "exportTranslationMp3": "Exportar la traducción",
+    "buffering": "Sintetizando la siguiente parte…",
+    "slowEngine": "Esta voz sintetiza a {{ratio}}× el tiempo real, así que la lectura se detiene entre partes."
   },
   "translation": {
     "toggle": "Traducir",

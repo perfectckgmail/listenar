@@ -1613,7 +1613,9 @@
       "failed": "실패",
       "cancelled": "취소됨"
     },
-    "exportTranslationMp3": "번역 내보내기"
+    "exportTranslationMp3": "번역 내보내기",
+    "buffering": "다음 부분을 합성하는 중…",
+    "slowEngine": "이 목소리는 실시간의 {{ratio}}배 속도로만 합성되어 부분 사이에 멈춤이 있습니다."
   },
   "translation": {
     "toggle": "번역",

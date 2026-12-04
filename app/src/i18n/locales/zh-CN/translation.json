@@ -1613,7 +1613,9 @@
       "failed": "失败",
       "cancelled": "已取消"
     },
-    "exportTranslationMp3": "导出译文 MP3"
+    "exportTranslationMp3": "导出译文 MP3",
+    "buffering": "正在合成下一段…",
+    "slowEngine": "这个声音的合成速度只有实时的 {{ratio}} 倍，所以段落之间会停顿。"
   },
   "translation": {
     "toggle": "翻译",

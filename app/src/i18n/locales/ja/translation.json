@@ -1613,7 +1613,9 @@
       "failed": "失敗",
       "cancelled": "キャンセル済み"
     },
-    "exportTranslationMp3": "翻訳をエクスポート"
+    "exportTranslationMp3": "翻訳をエクスポート",
+    "buffering": "次の部分を合成中…",
+    "slowEngine": "この声は実時間の {{ratio}} 倍の速さでしか合成できないため、部分の合間に間が入ります。"
   },
   "translation": {
     "toggle": "翻訳",

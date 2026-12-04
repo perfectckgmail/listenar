@@ -536,6 +536,20 @@ export function DocumentsTab() {
                   )}
                 </Button>
 
+                {/* The engine fell behind the reading: say so instead of
+                    leaving a silent gap between two chunks. */}
+                {player.isBuffering && (
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    {t('documents.buffering')}
+                  </span>
+                )}
+                {!player.isBuffering && player.isPlaying && player.headroom !== null && player.headroom < 1 && (
+                  <span className="text-xs text-muted-foreground">
+                    {t('documents.slowEngine', { ratio: player.headroom.toFixed(1) })}
+                  </span>
+                )}
+
                 <Select
                   value={profileId ?? ''}
                   onValueChange={(value) => {
