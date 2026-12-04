@@ -881,7 +881,8 @@
         "description": "Makes the server accessible from other devices on your network. Restart the app after changing.",
         "updatedTitle": "Setting updated",
         "enabled": "Network access enabled. Restart the app to apply.",
-        "disabled": "Network access disabled. Restart the app to apply."
+        "disabled": "Network access disabled. Restart the app to apply.",
+        "warning": "The API has no sign-in. Anyone on your network can read your documents and history, and delete models. Use it with a firewall or a VPN."
       },
       "connection": {
         "connecting": "Connecting",

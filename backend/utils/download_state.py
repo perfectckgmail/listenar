@@ -51,17 +51,42 @@ def has_incomplete_download(repo_dir: Path) -> bool:
     revision, because a repo may hold them in different folders after the
     rename.
     """
-    revisions = {
+    return bool(_marker_revisions(repo_dir) - _verified_revisions(repo_dir))
+
+
+def has_verified_download(repo_dir: Path) -> bool:
+    """Whether any revision of this repo was verified as complete.
+
+    A repo can hold a usable revision next to a marker for one that was
+    cancelled, and reclaiming the whole folder would take the usable weights
+    with it.
+    """
+    return bool(_verified_revisions(repo_dir))
+
+
+def _marker_revisions(repo_dir: Path) -> set[str]:
+    return {
         path.name[len(_MARKER_PREFIX) :]
         for folder in state_dirs(repo_dir)
         for path in folder.glob(f"{_MARKER_PREFIX}*")
     }
-    verified = {
+
+
+def _verified_revisions(repo_dir: Path) -> set[str]:
+    return {
         path.name[len(_RECORD_PREFIX) : -len(_RECORD_SUFFIX)]
         for folder in state_dirs(repo_dir)
         for path in folder.glob(f"{_RECORD_PREFIX}*{_RECORD_SUFFIX}")
     }
-    return bool(revisions - verified)
+
+
+def clear_download_marker(hf_repo: str, revision: str = DEFAULT_REVISION) -> None:
+    """Forget a download that was cancelled or failed.
+
+    The marker is what marks a repo as abandoned, so leaving it behind would
+    make the next cache cleanup delete the whole folder.
+    """
+    _marker_path(hf_repo, revision).unlink(missing_ok=True)
 
 
 def _find_marker(repo_dir: Path, revision: str) -> Path | None:

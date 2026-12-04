@@ -39,6 +39,25 @@ logger = logging.getLogger(__name__)
 MAX_CHUNK_CHARS = 300
 MIN_CHUNK_CHARS = 60
 
+# The file types the reader advertises in its picker and accepts on drop.
+# Kept in step with DOCUMENT_EXTENSIONS in app/src/lib/constants/documents.ts.
+READABLE_EXTENSIONS = frozenset(
+    {
+        "md",
+        "markdown",
+        "txt",
+        "text",
+        "pdf",
+        "docx",
+        "doc",
+        "pptx",
+        "epub",
+        "html",
+        "htm",
+        "rtf",
+    }
+)
+
 # Sessions are cached so the speak endpoint does not re-parse the file for
 # every chunk.  The cache is bounded; a document reader rarely keeps more
 # than a handful open at a time.
@@ -339,6 +358,11 @@ def _convert_to_markdown(file_path: Path) -> str:
 def extract_document(path: str) -> DocumentSession:
     """Open a document and prepare it for reading.
 
+    Only the file types the reader advertises are accepted. The endpoint is
+    reachable by anything that can reach the port, and the path it is handed
+    is not one the user necessarily picked, so a file type it has no business
+    reading is refused before anything is opened.
+
     Args:
         path: The path of the document.
 
@@ -347,13 +371,16 @@ def extract_document(path: str) -> DocumentSession:
 
     Raises:
         FileNotFoundError: If the document does not exist.
-        ValueError: If the document cannot be converted.
+        ValueError: If the document cannot be converted, or is not a file type
+            the reader opens.
     """
     file_path = Path(path).expanduser().resolve()
     if not file_path.exists():
         raise FileNotFoundError(f"Document not found: {path}")
     if not file_path.is_file():
         raise ValueError(f"Not a file: {path}")
+    if file_path.suffix.lower().lstrip(".") not in READABLE_EXTENSIONS:
+        raise ValueError(f"{file_path.name} is not a document the reader can open")
 
     doc_id = document_identity(file_path)
     markdown = _convert_to_markdown(file_path)

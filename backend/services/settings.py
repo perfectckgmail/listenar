@@ -94,9 +94,27 @@ def update_capture_settings(db: Session, patch: dict[str, Any]) -> DBCaptureSett
     endpoint into the backend module state via
     :func:`_sync_llm_backend_config` so subsequent refinement /
     personality calls route to the new URL without needing a restart.
+
+    Args:
+        db: Database session.
+        patch: The fields the caller set, and nothing else.
+
+    Returns:
+        The updated row.
     """
     row = _get_or_create_capture_row(db)
+    previous_endpoint = row.custom_llm_endpoint
     _apply_patch(row, patch)
+
+    # An API key belongs to the endpoint it was typed for. Pointing the app at
+    # a different host without handing it a new key would send the stored
+    # credential to whoever owns that host.
+    endpoint_changed = (
+        "custom_llm_endpoint" in patch and patch["custom_llm_endpoint"] != previous_endpoint
+    )
+    if endpoint_changed and "custom_llm_api_key" not in patch:
+        row.custom_llm_api_key = None
+
     db.commit()
     db.refresh(row)
     _sync_llm_backend_config(row)

@@ -821,7 +821,8 @@
         "description": "Rende il server accessibile da altri dispositivi sulla tua rete. Riavvia l'app dopo la modifica.",
         "updatedTitle": "Impostazione aggiornata",
         "enabled": "Accesso alla rete abilitato. Riavvia l'app per applicare le modifiche.",
-        "disabled": "Accesso alla rete disabilitato. Riavvia l'app per applicare le modifiche."
+        "disabled": "Accesso alla rete disabilitato. Riavvia l'app per applicare le modifiche.",
+        "warning": "L'API non ha autenticazione. Chiunque sulla tua rete può leggere i tuoi documenti e la cronologia, ed eliminare i modelli. Usala con un firewall o una VPN."
       },
       "connection": {
         "connecting": "Connessione in corso",

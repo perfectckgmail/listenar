@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import config
-from ..utils.download_state import has_incomplete_download
+from ..utils.download_state import has_incomplete_download, has_verified_download
 
 logger = logging.getLogger(__name__)
 
@@ -154,6 +154,11 @@ def _scan_model_cache() -> list[CacheEntry]:
             continue
 
         if _repo_is_abandoned(repo_dir):
+            if has_verified_download(repo_dir):
+                # Another revision of this repo is still loadable. Deleting the
+                # folder would take its weights with it, so leave the repo and
+                # let the blob scan below reclaim only what nothing points at.
+                continue
             size, _ = _dir_size_and_newest(repo_dir)
             entries.append(
                 CacheEntry(

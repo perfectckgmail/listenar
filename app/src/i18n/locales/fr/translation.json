@@ -821,7 +821,8 @@
         "description": "Rend le serveur accessible depuis d'autres appareils sur votre réseau. Redémarrez l'application après modification.",
         "updatedTitle": "Paramètre mis à jour",
         "enabled": "Accès réseau activé. Redémarrez l'application pour appliquer.",
-        "disabled": "Accès réseau désactivé. Redémarrez l'application pour appliquer."
+        "disabled": "Accès réseau désactivé. Redémarrez l'application pour appliquer.",
+        "warning": "L'API n'a pas d'authentification. Toute personne sur votre réseau peut lire vos documents et votre historique, et supprimer des modèles. À utiliser avec un pare-feu ou un VPN."
       },
       "connection": {
         "connecting": "Connexion",

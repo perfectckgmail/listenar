@@ -147,26 +147,33 @@ export function GeneralPage() {
           />
 
           {platform.metadata.isTauri && (
-            <SettingRow
-              title={t('settings.general.networkAccess.title')}
-              description={t('settings.general.networkAccess.description')}
-              htmlFor="allowNetworkAccess"
-              action={
-                <Toggle
-                  id="allowNetworkAccess"
-                  checked={mode === 'remote'}
-                  onCheckedChange={(checked: boolean) => {
-                    setMode(checked ? 'remote' : 'local');
-                    toast({
-                      title: t('settings.general.networkAccess.updatedTitle'),
-                      description: checked
-                        ? t('settings.general.networkAccess.enabled')
-                        : t('settings.general.networkAccess.disabled'),
-                    });
-                  }}
-                />
-              }
-            />
+            <>
+              <SettingRow
+                title={t('settings.general.networkAccess.title')}
+                description={t('settings.general.networkAccess.description')}
+                htmlFor="allowNetworkAccess"
+                action={
+                  <Toggle
+                    id="allowNetworkAccess"
+                    checked={mode === 'remote'}
+                    onCheckedChange={(checked: boolean) => {
+                      setMode(checked ? 'remote' : 'local');
+                      toast({
+                        title: t('settings.general.networkAccess.updatedTitle'),
+                        description: checked
+                          ? t('settings.general.networkAccess.enabled')
+                          : t('settings.general.networkAccess.disabled'),
+                      });
+                    }}
+                  />
+                }
+              />
+              {mode === 'remote' && (
+                <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+                  {t('settings.general.networkAccess.warning')}
+                </p>
+              )}
+            </>
           )}
 
           <SettingRow

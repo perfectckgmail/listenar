@@ -25,9 +25,13 @@ from backend.backends import ModelConfig, track_model_download
 from backend.backends.base import is_model_cached, model_load_progress
 from backend.routes.models import router as models_router
 from backend.utils.download_state import (
+    clear_download_marker,
+    has_incomplete_download,
+    has_verified_download,
     is_download_in_progress,
     mark_download_started,
     mark_download_verified,
+    repo_cache_dir,
     verified_snapshot_complete,
 )
 
@@ -118,6 +122,30 @@ def test_marker_present_means_not_installed_until_verified(hf_cache):
     assert mark_download_verified(REPO) is True
     assert is_download_in_progress(REPO) is False
     assert is_model_cached(REPO) is True
+
+
+def test_a_cancelled_download_leaves_nothing_behind(hf_cache):
+    """The marker is what makes cache cleanup delete the whole repo folder."""
+    _write_snapshot(hf_cache, FULL_SNAPSHOT)
+    mark_download_started(REPO)
+
+    clear_download_marker(REPO)
+
+    assert is_download_in_progress(REPO) is False
+    assert has_incomplete_download(repo_cache_dir(REPO)) is False
+
+
+def test_a_repo_with_a_verified_revision_is_not_abandoned(hf_cache):
+    """A cancelled second download must not cost the revision already there."""
+    _write_snapshot(hf_cache, FULL_SNAPSHOT)
+    mark_download_verified(REPO)
+    repo_dir = repo_cache_dir(REPO)
+
+    # A later attempt at another revision that never finished.
+    (repo_dir / ".listenar" / "downloading-v2").touch()
+
+    assert has_incomplete_download(repo_dir) is True
+    assert has_verified_download(repo_dir) is True
 
 
 def test_verification_without_a_snapshot_keeps_the_marker(hf_cache):

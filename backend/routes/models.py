@@ -459,6 +459,9 @@ async def trigger_model_download(request: models.ModelDownloadRequest):
 @router.post("/models/download/cancel")
 async def cancel_model_download(request: models.ModelDownloadRequest):
     """Cancel or dismiss an errored/stale download task."""
+    from ..backends import get_model_config
+    from ..utils.download_state import clear_download_marker
+
     task_manager = get_task_manager()
     progress_manager = get_progress_manager()
 
@@ -469,6 +472,13 @@ async def cancel_model_download(request: models.ModelDownloadRequest):
         if request.model_name in progress_manager._progress:
             del progress_manager._progress[request.model_name]
             progress_removed = True
+
+    # The in-progress marker is what marks the repo as abandoned, so it has to
+    # go with the task. Left behind, the next cache cleanup would delete the
+    # whole repo folder, including revisions that were already verified.
+    config = get_model_config(request.model_name)
+    if config is not None:
+        clear_download_marker(config.hf_repo_id)
 
     if removed or progress_removed:
         return {"message": f"Download task for {request.model_name} cancelled"}

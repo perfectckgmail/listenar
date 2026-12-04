@@ -821,7 +821,8 @@
         "description": "Hace que el servidor sea accesible desde otros dispositivos de tu red. Reinicia la app después de cambiarlo.",
         "updatedTitle": "Ajuste actualizado",
         "enabled": "Acceso de red habilitado. Reinicia la app para aplicarlo.",
-        "disabled": "Acceso de red deshabilitado. Reinicia la app para aplicarlo."
+        "disabled": "Acceso de red deshabilitado. Reinicia la app para aplicarlo.",
+        "warning": "La API no tiene autenticación. Cualquiera en tu red puede leer tus documentos e historial, y borrar modelos. Úsala con un firewall o una VPN."
       },
       "connection": {
         "connecting": "Conectando",

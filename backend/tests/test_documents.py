@@ -212,6 +212,29 @@ class TestDocumentSession:
         with pytest.raises(FileNotFoundError):
             documents.extract_document(str(tmp_path / "nope.md"))
 
+    def test_a_file_the_reader_does_not_open_is_refused(self, tmp_path):
+        """The endpoint is reachable from anywhere, so it must not read anything."""
+        secret = tmp_path / "credentials.env"
+        secret.write_text("TOKEN=hunter2\n", encoding="utf-8")
+
+        with pytest.raises(ValueError, match="not a document the reader can open"):
+            documents.extract_document(str(secret))
+
+    def test_a_key_file_without_an_extension_is_refused(self, tmp_path):
+        key = tmp_path / "id_rsa"
+        key.write_text("-----BEGIN OPENSSH PRIVATE KEY-----\n", encoding="utf-8")
+
+        with pytest.raises(ValueError, match="not a document the reader can open"):
+            documents.extract_document(str(key))
+
+    def test_a_document_extension_is_accepted(self, tmp_path):
+        note = tmp_path / "note.md"
+        note.write_text("# 标题\n\n正文。\n", encoding="utf-8")
+
+        session = documents.extract_document(str(note))
+
+        assert session.title == "note"
+
 
 class TestDistributeTimings:
     def test_timings_are_monotonic_and_end_exactly_on_the_duration(self):

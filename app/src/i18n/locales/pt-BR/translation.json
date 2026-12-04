@@ -821,7 +821,8 @@
         "description": "Torna o servidor acessível a partir de outros dispositivos na sua rede. Reinicie o app após alterar.",
         "updatedTitle": "Configuração atualizada",
         "enabled": "Acesso à rede ativado. Reinicie o app para aplicar.",
-        "disabled": "Acesso à rede desativado. Reinicie o app para aplicar."
+        "disabled": "Acesso à rede desativado. Reinicie o app para aplicar.",
+        "warning": "A API não tem autenticação. Qualquer pessoa na sua rede pode ler seus documentos e histórico, e excluir modelos. Use com um firewall ou VPN."
       },
       "connection": {
         "connecting": "Conectando",
