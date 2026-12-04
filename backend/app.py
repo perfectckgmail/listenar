@@ -111,6 +111,7 @@ from .services import tts, transcribe, llm
 from .database import get_db
 from .utils.platform_detect import get_backend_type
 from .utils.progress import get_progress_manager
+from .utils.request_guards import LoopbackHostMiddleware, OriginGuardMiddleware
 # Re-exported for backwards compatibility with callers importing it from here.
 from .utils.http import safe_content_disposition as safe_content_disposition
 from .services.task_queue import create_background_task, init_queue
@@ -179,6 +180,11 @@ def _configure_cors(application: FastAPI) -> None:
     ]
     env_origins = os.environ.get("LISTENAR_CORS_ORIGINS", "")
     all_origins = default_origins + [o.strip() for o in env_origins.split(",") if o.strip()]
+
+    # These two run before CORS so a rebound or foreign page is refused before
+    # any handler sees the request.
+    application.add_middleware(OriginGuardMiddleware, allowed_origins=set(all_origins))
+    application.add_middleware(LoopbackHostMiddleware)
 
     application.add_middleware(
         CORSMiddleware,
