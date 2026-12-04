@@ -92,6 +92,22 @@ def _manifest(archive_bytes):
         return json.loads(archive.read("manifest.json"))
 
 
+def _rewrite_manifest(archive_bytes, profile_updates):
+    """Return the archive with some profile fields replaced in its manifest."""
+    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+        members = {name: archive.read(name) for name in archive.namelist()}
+
+    manifest = json.loads(members["manifest.json"])
+    manifest["profile"].update(profile_updates)
+    members["manifest.json"] = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in members.items():
+            archive.writestr(name, data)
+    return buffer.getvalue()
+
+
 class TestProfileExport:
     async def test_manifest_carries_every_field_of_the_voice(self, db):
         """The manifest has to describe the voice, not just name it."""
@@ -197,6 +213,49 @@ class TestProfileImport:
         assert imported.preset_engine == "kokoro"
         assert imported.preset_voice_id == "af_heart"
         assert imported.default_engine == "kokoro"
+
+    async def test_a_preset_voice_this_build_does_not_list_still_imports(self, db):
+        """An archive from a newer build carries a voice id this one has never heard of."""
+        profile = await profiles.create_profile(
+            VoiceProfileCreate(
+                name="未来音色",
+                language="en",
+                voice_type="preset",
+                preset_engine="kokoro",
+                preset_voice_id="af_heart",
+            ),
+            db,
+        )
+        archive_bytes = export_import.export_profile_to_zip(profile.id, db)
+        archive_bytes = _rewrite_manifest(
+            archive_bytes, {"preset_voice_id": "af_voice_from_2031"}
+        )
+
+        imported = await export_import.import_profile_from_zip(archive_bytes, db)
+
+        assert imported.voice_type == "preset"
+        assert imported.preset_voice_id == "af_voice_from_2031"
+
+    async def test_a_name_at_the_length_limit_still_gets_a_free_suffix(self, db):
+        """The uniqueness suffix has to fit inside the 100-character limit."""
+        long_name = "声" * 100
+        profile = await profiles.create_profile(
+            VoiceProfileCreate(
+                name=long_name,
+                language="en",
+                voice_type="preset",
+                preset_engine="kokoro",
+                preset_voice_id="af_heart",
+            ),
+            db,
+        )
+        archive_bytes = export_import.export_profile_to_zip(profile.id, db)
+
+        imported = await export_import.import_profile_from_zip(archive_bytes, db)
+
+        assert imported.name != long_name
+        assert len(imported.name) <= 100
+        assert imported.name.endswith(" (1)")
 
     async def test_a_designed_voice_keeps_its_prompt(self, db):
         """A voice made from a description is rebuilt from that description."""

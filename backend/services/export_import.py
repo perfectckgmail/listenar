@@ -35,6 +35,10 @@ logger = logging.getLogger(__name__)
 MANIFEST_VERSION = "1.1"
 SUPPORTED_MANIFEST_VERSIONS = ("1.0", "1.1")
 
+# The longest name the profile form accepts, and therefore the longest one an
+# archive can carry.  A uniqueness suffix has to fit inside it.
+MAX_PROFILE_NAME_LENGTH = 100
+
 # The languages a profile may declare.  Anything else in an archive is
 # dropped rather than rejected, because a single odd language should not
 # cost the user the reference audio that travels with it.
@@ -70,6 +74,11 @@ def _get_unique_profile_name(name: str, db: Session) -> str:
     """
     Get a unique profile name by appending a number if needed.
 
+    The result never exceeds :data:`MAX_PROFILE_NAME_LENGTH`, so the suffix
+    has to be carved out of the base name rather than appended to it -- a
+    100-character name would otherwise be truncated back to itself and the
+    import would fail on the duplicate.
+
     Args:
         name: Original profile name
         db: Database session
@@ -77,16 +86,50 @@ def _get_unique_profile_name(name: str, db: Session) -> str:
     Returns:
         Unique profile name
     """
-    base_name = name
+    base = name[:MAX_PROFILE_NAME_LENGTH]
+    candidate = base
     counter = 1
 
-    while True:
-        existing = db.query(DBVoiceProfile).filter_by(name=name).first()
-        if not existing:
-            return name
-
-        name = f"{base_name} ({counter})"
+    while db.query(DBVoiceProfile).filter_by(name=candidate).first():
+        suffix = f" ({counter})"
+        candidate = f"{base[: MAX_PROFILE_NAME_LENGTH - len(suffix)]}{suffix}"
         counter += 1
+
+    return candidate
+
+
+async def _create_with_fallbacks(payload: VoiceProfileCreate, db: Session) -> VoiceProfileResponse:
+    """Create the imported profile, relaxing what the target machine may reject.
+
+    An archive can come from a machine that knows more than this one: an
+    engine this build has never heard of, or a preset voice a newer engine
+    added.  The voice itself is still worth keeping, so each failure is
+    retried with one less constraint, and the last attempt accepts a preset
+    voice id this build does not list.
+
+    Args:
+        payload: The profile the archive describes.
+        db: Database session.
+
+    Returns:
+        The created profile.
+
+    Raises:
+        ValueError: When even the most relaxed attempt is rejected.
+    """
+    try:
+        return await create_profile(payload, db)
+    except ValueError:
+        if not payload.default_engine:
+            raise
+
+    relaxed = payload.model_copy(update={"default_engine": None})
+    try:
+        return await create_profile(relaxed, db)
+    except ValueError:
+        pass
+
+    return await create_profile(relaxed, db, allow_unknown_preset_voice=True)
 
 
 def _profile_manifest(profile: DBVoiceProfile) -> dict:
@@ -343,18 +386,7 @@ async def import_profile_from_zip(file_bytes: bytes, db: Session) -> VoiceProfil
             unique_name = _get_unique_profile_name(original_name, db)
             payload = _build_profile_payload(profile_data, unique_name)
 
-            try:
-                profile = await create_profile(payload, db)
-            except ValueError:
-                # The engine of the source machine may be unknown here, for
-                # instance when the archive came from a newer build.  The
-                # voice itself is still worth keeping, so drop the engine
-                # hint and let the target machine pick one of its own.
-                if not payload.default_engine:
-                    raise
-                payload = _build_profile_payload(profile_data, unique_name)
-                payload.default_engine = None
-                profile = await create_profile(payload, db)
+            profile = await _create_with_fallbacks(payload, db)
 
             created_profile_id = profile.id
 

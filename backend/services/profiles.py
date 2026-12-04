@@ -116,6 +116,7 @@ def _validate_profile_fields(
     preset_voice_id: str | None,
     design_prompt: str | None,
     default_engine: str | None,
+    allow_unknown_preset_voice: bool = False,
 ) -> str | None:
     if voice_type == "preset":
         if not preset_engine or not preset_voice_id:
@@ -124,7 +125,11 @@ def _validate_profile_fields(
             return "Preset profiles must use their preset_engine as default_engine"
 
         available_voice_ids = _get_preset_voice_ids(preset_engine)
-        if available_voice_ids and preset_voice_id not in available_voice_ids:
+        if (
+            available_voice_ids
+            and preset_voice_id not in available_voice_ids
+            and not allow_unknown_preset_voice
+        ):
             return f"Preset voice '{preset_voice_id}' is not valid for engine '{preset_engine}'"
         return None
 
@@ -295,6 +300,8 @@ def validate_profile_engine(profile, engine: str) -> None:
 async def create_profile(
     data: VoiceProfileCreate,
     db: Session,
+    *,
+    allow_unknown_preset_voice: bool = False,
 ) -> VoiceProfileResponse:
     """
     Create a new voice profile.
@@ -302,6 +309,10 @@ async def create_profile(
     Args:
         data: Profile creation data
         db: Database session
+        allow_unknown_preset_voice: Accept a preset voice id this build does not
+            list. Used when importing an archive written by a newer build: the
+            voice is worth keeping even though the local engine cannot use it
+            yet.
 
     Returns:
         Created profile
@@ -329,6 +340,7 @@ async def create_profile(
         preset_voice_id=data.preset_voice_id,
         design_prompt=data.design_prompt,
         default_engine=default_engine,
+        allow_unknown_preset_voice=allow_unknown_preset_voice,
     )
     if validation_error:
         raise ValueError(validation_error)
