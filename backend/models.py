@@ -382,7 +382,7 @@ class GenerationSettingsResponse(BaseModel):
     max_chunk_chars: int = Field(default=800, ge=100, le=5000)
     crossfade_ms: int = Field(default=50, ge=0, le=500)
     normalize_audio: bool = True
-    autoplay_on_generate: bool = True
+    autoplay_on_generate: bool = False
 
     class Config:
         from_attributes = True

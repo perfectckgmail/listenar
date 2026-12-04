@@ -34,7 +34,7 @@ export function useGenerationProgress() {
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const setAudioWithAutoPlay = usePlayerStore((s) => s.setAudioWithAutoPlay);
   const { settings: genSettings } = useGenerationSettings();
-  const autoplayOnGenerate = genSettings?.autoplay_on_generate ?? true;
+  const autoplayOnGenerate = genSettings?.autoplay_on_generate ?? false;
 
   // Keep refs to avoid stale closures in EventSource handlers
   const isPlayingRef = useRef(isPlaying);

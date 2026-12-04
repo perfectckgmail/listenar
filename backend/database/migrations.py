@@ -47,6 +47,7 @@ def run_migrations(engine) -> None:
     _migrate_mcp_bindings(engine, inspector, tables)
     _migrate_documents(engine, inspector, tables)
     _migrate_snippets(engine, inspector, tables)
+    _migrate_autoplay_default(engine, inspector, tables)
     _normalize_storage_paths(engine, tables)
     _migrate_add_indexes(engine, tables)
 
@@ -397,6 +398,56 @@ def _supports_drop_column(engine) -> bool:
     if engine.dialect.name != "sqlite":
         return True
     return tuple(int(p) for p in sqlite3.sqlite_version.split(".")[:3]) >= (3, 35, 0)
+
+
+def _migrate_autoplay_default(engine, inspector, tables: set[str]) -> None:
+    """Turn autoplay off once, for the installs that never chose a default.
+
+    Autoplay used to ship switched on, and every install that has opened the
+    app since carries that value in its settings row.  The default is off
+    now, so the stored value has to follow — but only once: a user who turns
+    autoplay back on has made a choice, and the migration must not take it
+    away on the next start.
+
+    The marker column records that the switch already happened for this
+    database, so the migration is idempotent and stays out of the way.
+    """
+    if "generation_settings" not in tables:
+        return
+
+    columns = _get_columns(inspector, "generation_settings")
+    if "autoplay_default_applied" not in columns:
+        _add_column(
+            engine,
+            "generation_settings",
+            "autoplay_default_applied BOOLEAN NOT NULL DEFAULT 0",
+            "autoplay_default_applied",
+        )
+
+    with engine.connect() as conn:
+        pending = (
+            conn.execute(
+                text(
+                    "SELECT COUNT(*) FROM generation_settings "
+                    "WHERE autoplay_default_applied = 0 AND autoplay_on_generate = 1"
+                )
+            ).scalar()
+            or 0
+        )
+        if pending:
+            conn.execute(
+                text(
+                    "UPDATE generation_settings SET autoplay_on_generate = 0 "
+                    "WHERE autoplay_default_applied = 0"
+                )
+            )
+        # Mark the database as handled either way, so the next start has
+        # nothing left to do.
+        conn.execute(text("UPDATE generation_settings SET autoplay_default_applied = 1"))
+        conn.commit()
+
+    if pending:
+        logger.info("Turned autoplay off for %d generation settings row(s)", pending)
 
 
 def _migrate_add_indexes(engine, tables: set[str]) -> None:
