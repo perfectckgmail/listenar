@@ -11,6 +11,7 @@ import logging
 import platform
 import re
 import subprocess
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -107,13 +108,29 @@ def _windows_pressure() -> tuple[int | None, int | None]:
         return None, None
 
 
+# How long a memory reading stays fresh. Short enough that the warning the
+# reader shows still tracks the machine, long enough that a document with
+# hundreds of chunks does not pay for hundreds of readings.
+PRESSURE_TTL_SECONDS = 2.0
+_PRESSURE_CACHE: dict[str, object] = {"value": None, "at": 0.0}
+
+
 def memory_pressure() -> dict[str, object]:
     """Describe the machine's memory pressure.
+
+    The reading path asks for this once per chunk, and a long document has
+    hundreds of chunks, so the answer is reused for a couple of seconds: it is
+    a warning indicator, not a measurement that has to be exact.
 
     Returns:
         A mapping with the free memory percentage, the swap usage and a
         short verdict the UI can show the reader.
     """
+    now = time.monotonic()
+    cached = _PRESSURE_CACHE.get("value")
+    if cached is not None and now - _PRESSURE_CACHE["at"] < PRESSURE_TTL_SECONDS:
+        return dict(cached)
+
     system = platform.system()
     if system == "Darwin":
         free_percent, swap_used = _mac_pressure()
@@ -133,9 +150,12 @@ def memory_pressure() -> dict[str, object]:
     else:
         verdict = "ok"
 
-    return {
+    result = {
         "free_percent": free_percent,
         "swap_used_mb": swap_used,
         "verdict": verdict,
         "system": system,
     }
+    _PRESSURE_CACHE["value"] = result
+    _PRESSURE_CACHE["at"] = now
+    return dict(result)

@@ -10,6 +10,16 @@ interface ChunkAudio {
   pitch: number;
 }
 
+/**
+ * How many chunks to keep synthesized ahead of the one being played.
+ *
+ * One is not enough on a slow engine: the next chunk is only requested when
+ * the current one starts, so every chunk boundary costs the full synthesis
+ * time and the reading stutters. The backend serializes the synthesis itself,
+ * so a deeper queue just keeps its pipeline full.
+ */
+const PREFETCH_AHEAD = 3;
+
 interface ScheduledChunk {
   chunkIndex: number;
   /** Audio-context time the chunk starts at. */
@@ -162,13 +172,23 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
       })();
 
       pendingRef.current.set(chunkIndex, request);
-      try {
-        return await request;
-      } finally {
-        pendingRef.current.delete(chunkIndex);
+
+    try {
+      return await request;
+    } finally {
+      pendingRef.current.delete(chunkIndex);
+    }
+  }, [ensureContext]);
+
+  const prefetchFrom = useCallback(
+    (firstIndex: number, total: number) => {
+      // Best effort: a chunk that fails to arrive early only costs a pause
+      // when the reading reaches it.
+      for (let index = firstIndex; index < Math.min(firstIndex + PREFETCH_AHEAD, total); index += 1) {
+        void loadChunk(index).catch(() => {});
       }
     },
-    [ensureContext],
+    [loadChunk],
   );
 
   const stopSources = useCallback(() => {
@@ -300,11 +320,8 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
     const endTime = scheduled.startTime + scheduled.duration / rate;
     scheduleRef.current(nextIndex, endTime);
 
-    void loadChunk(nextIndex + 1).catch(() => {
-      // The next chunk is prefetched opportunistically; failing here only
-      // costs a small pause later.
-    });
-  }, [loadChunk, rate]);
+    prefetchFrom(nextIndex + 1, currentSession.chunks.length);
+  }, [loadChunk, prefetchFrom, rate]);
 
   const startTicking = useCallback(() => {
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
@@ -349,9 +366,7 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
       setIsPlaying(true);
       pausePositionRef.current = null;
 
-      void loadChunk(chunkIndex + 1).catch(() => {
-        // Prefetching is best-effort.
-      });
+      prefetchFrom(chunkIndex + 1, currentSession.chunks.length);
 
       startTicking();
     } catch (error) {
@@ -363,7 +378,7 @@ export function useDocumentPlayer(options: DocumentPlayerOptions): DocumentPlaye
     } finally {
       setIsLoading(false);
     }
-  }, [ensureContext, loadChunk, startTicking, stopSources]);
+  }, [ensureContext, loadChunk, startTicking, stopSources, prefetchFrom]);
 
   const pause = useCallback(() => {
     const scheduled = scheduledRef.current;
