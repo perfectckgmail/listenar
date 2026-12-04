@@ -87,6 +87,8 @@
       "playAsFailed": "Error al reproducir como",
       "noVoice": "Sin perfil de voz",
       "noVoiceDescription": "Crea un perfil de voz antes de usar Reproducir como.",
+      "voiceCannotSpeak": "Esta voz no puede hablar ese idioma",
+      "voiceCannotSpeakDescription": "Una traducción a \"{{language}}\" necesita una voz que sepa hablar ese idioma.",
       "transcriptCopied": "Transcripción copiada",
       "copyFailed": "Error al copiar",
       "exportSuccess": "Exportado a {{path}}",
@@ -282,7 +284,10 @@
       "defaultEffectsHint": "Efectos aplicados automáticamente a todas las nuevas generaciones con esta voz.",
       "personalityLabel": "Personalidad",
       "personalityPlaceholder": "p. ej. \"un pirata gruñón que solo habla con metáforas náuticas\"",
-      "personalityHint": "Quién es esta voz y cómo habla. Impulsa el botón Redactar y el interruptor de reescritura en personaje de la página de generación. Déjalo en blanco para ocultar ambos."
+      "personalityHint": "Quién es esta voz y cómo habla. Impulsa el botón Redactar y el interruptor de reescritura en personaje de la página de generación. Déjalo en blanco para ocultar ambos.",
+      "referenceTextHint": "Las palabras exactas que dijiste en el audio. El modelo de clonación alinea el audio con este texto, así que una transcripción incorrecta afecta al resultado.",
+      "referenceTextFromAudio": "Desde la transcripción",
+      "referenceTextCompare": "Texto para leer en voz alta: {{text}}"
     },
     "avatar": {
       "alt": "Vista previa del avatar"
@@ -346,7 +351,22 @@
       "sampleFailed": "Error al añadir la muestra",
       "sampleFailedDescription": "Error al añadir la muestra.",
       "sampleFailedRolledBack": "Error al añadir la muestra. El perfil se ha revertido.",
-      "saveFailed": "Error al guardar el perfil"
+      "saveFailed": "Error al guardar el perfil",
+      "transcribeComplete": "Transcripción completada",
+      "transcribeCompleteDescription": "El texto de referencia está rellenado. Ponle un nombre al perfil a la derecha y pulsa Crear perfil abajo."
+    },
+    "steps": {
+      "prepare": "Preparar una muestra",
+      "align": "Transcribir y alinear",
+      "finish": "Ponle un nombre y pulsa Crear perfil abajo.",
+      "finishTitle": "Finalizar",
+      "settings": "Ajustes de la voz"
+    },
+    "phrase": {
+      "title": "Texto para leer en voz alta",
+      "next": "Otro",
+      "hint": "Lee esto en voz alta mientras grabas. La transcripción lo rellenará automáticamente en el texto de referencia de la columna siguiente.",
+      "fallbackHint": "Todavía no hay un texto integrado para este idioma, así que este está en chino. También puedes leerlo en tu propio idioma y corregir el texto de referencia después de transcribirlo."
     }
   },
   "audioSample": {
@@ -433,7 +453,11 @@
     "deleteDialog": {
       "title": "Eliminar perfil",
       "body": "¿Seguro que quieres eliminar \"{{name}}\"? También se eliminarán todas las generaciones creadas con esta voz, incluidos sus archivos de audio. Esta acción no se puede deshacer.",
-      "deleting": "Eliminando…"
+      "deleting": "Eliminando…",
+      "action": "Eliminar esta voz",
+      "deleted": "Voz eliminada",
+      "deletedDescription": "\"{{name}}\" y el audio que generó se han eliminado.",
+      "deleteFailed": "Error al eliminar"
     }
   },
   "effects": {
@@ -709,6 +733,23 @@
       "apply": "Aplicar",
       "applying": "Aplicando…"
     },
+    "translated": "Traducido",
+    "translatedFrom": "Traducido de {{language}}",
+    "original": "Original",
+    "showOriginal": "Haz clic para leer el original",
+    "showTranslation": "Haz clic para leer la traducción",
+    "selectAll": "Seleccionar todo",
+    "selectNone": "Cancelar la selección",
+    "selectRow": "Seleccionar esta generación",
+    "deleteSelected": "Eliminar la selección ({{count}})",
+    "batchDelete": {
+      "title": "Eliminar las generaciones seleccionadas",
+      "body": "Esto eliminará permanentemente {{count}} generaciones de tu historial. No se puede deshacer.",
+      "deleting": "Eliminando…",
+      "deleteAll": "Eliminar todo",
+      "done": "Se han eliminado {{count}} generaciones",
+      "failed": "No se ha podido eliminar"
+    },
     "progress": {
       "loadingModel": "Cargando modelo…",
       "generating": "Generando",
@@ -734,7 +775,8 @@
       "show": "Mostrar instrucciones de interpretación",
       "hide": "Ocultar instrucciones de interpretación",
       "tooltip": "Instrucciones de interpretación (tono, emoción, ritmo)",
-      "placeholder": "Instrucciones de interpretación — p. ej. Habla despacio y con calidez, Con autoridad y claridad…"
+      "placeholder": "Instrucciones de interpretación — p. ej. Habla despacio y con calidez, Con autoridad y claridad…",
+      "placeholderOmnivoice": "Atributos de la voz, separados por comas: p. ej. female, low pitch, british accent (vocabulario fijo: género, edad, tono, susurro, acento)"
     },
     "voiceSelector": {
       "placeholder": "Selecciona una voz…"
@@ -754,6 +796,24 @@
       "tooltipInactive": "Hablar en personaje",
       "ariaLabelActive": "Hablando en personaje",
       "ariaLabelInactive": "Hablar en personaje"
+    },
+    "profile": {
+      "noneTitle": "Ninguna voz seleccionada",
+      "noneDescription": "Elige un perfil de voz arriba antes de generar la voz.",
+      "missingTitle": "Voz no disponible",
+      "missingDescription": "Esta voz se ha eliminado o ya no está disponible. Elige otra arriba."
+    },
+    "modelMissing": {
+      "title": "Primero hay que preparar un modelo",
+      "description": "\"{{name}}\" todavía no está en el disco, así que hay que prepararlo antes de que pueda leer el texto. ¿Qué quieres hacer?",
+      "descriptionWithSize": "\"{{name}}\" todavía no está en el disco y necesita unos {{size}} de espacio libre. ¿Qué quieres hacer?",
+      "chooseLocal": "Usa un modelo que ya está en el disco:",
+      "localPlaceholder": "Elige un modelo local",
+      "noLocalModel": "Todavía no hay ningún otro modelo en el disco, así que primero hay que descargarlo.",
+      "cancel": "Cancelar",
+      "download": "Descargarlo y leer con él",
+      "useLocal": "Leer con el modelo local",
+      "downloadFailed": "La descarga falló"
     }
   },
   "main": {
@@ -1394,7 +1454,10 @@
       "languageModels": "Modelos de lenguaje"
     },
     "status": {
-      "loaded": "Cargado"
+      "loaded": "Cargado",
+      "downloaded": "Descargado",
+      "notDownloaded": "Necesita descarga",
+      "downloading": "Descargando"
     },
     "storage": {
       "location": "Ubicación de almacenamiento",
@@ -1441,6 +1504,7 @@
       "title": "Eliminar modelo",
       "body": "¿Seguro que quieres eliminar <strong>{{name}}</strong>?",
       "sizeNote": "Esto liberará {{size}} de espacio en disco. Habrá que volver a descargar el modelo si quieres usarlo de nuevo.",
+      "loadedNote": "Este modelo está cargado, así que se liberará antes de eliminar sus archivos.",
       "deleting": "Eliminando…"
     },
     "migrateDialog": {
@@ -1473,7 +1537,13 @@
       "migrationFailed": "Error de migración",
       "migrationFailedGeneric": "Error al migrar los modelos",
       "migrationConnectionLost": "Se perdió la conexión durante la migración"
-    }
+    },
+    "downloaded": {
+      "title": "Modelos descargados",
+      "total": "{{size}} en disco",
+      "hint": "Al eliminar uno se libera espacio en el disco. Tendrás que volver a descargarlo para usarlo."
+    },
+    "sections.translation": "Modelos de traducción"
   },
   "microphonePermission": {
     "title": "El acceso al micrófono está bloqueado",
@@ -1491,5 +1561,95 @@
     "retry": "Reintentar",
     "retrying": "Intentando…",
     "openSettings": "Abrir configuración de privacidad"
+  },
+  "documents": {
+    "title": "Documentos",
+    "open": "Abrir documento",
+    "history": "Recientes",
+    "emptyHistory": "Aún no has leído nada.",
+    "snippets": "Fragmentos",
+    "emptySnippets": "Aún no has capturado ningún fragmento.",
+    "emptyState": "Abre un documento para empezar a leer.",
+    "fileFilter": "Documentos",
+    "dropHint": "Suelta para abrir este documento",
+    "sentences": "frases",
+    "chunks": "bloques",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "rate": "Velocidad",
+    "volume": "Volumen",
+    "captureSnippet": "Capturar fragmento",
+    "snippetRange": "Frases",
+    "saveSnippet": "Guardar",
+    "snippetSaved": "Fragmento guardado",
+    "forget": "Quitar del historial",
+    "deleteSnippet": "Eliminar fragmento",
+    "errorTitle": "Algo salió mal",
+    "voice": "Voz",
+    "cloned": "clonada",
+    "memoryWarning": "La memoria está justa. La síntesis se ralentiza y la lectura puede retrasarse: cierra otras aplicaciones para acelerarla.",
+    "pitch": "Tono",
+    "snippetNothingRead": "Todavía no se ha leído nada",
+    "snippetNothingReadDescription": "Empieza a reproducir el documento: la captura conservará el pasaje que se acaba de leer.",
+    "snippetExtendStart": "Incluir la frase anterior",
+    "snippetShrinkStart": "Quitar la primera frase",
+    "snippetShrinkEnd": "Quitar la última frase",
+    "snippetExtendEnd": "Incluir la frase siguiente",
+    "openSnippetHint": "Haz doble clic para abrir el archivo del fragmento",
+    "snippetFileHint": "El fragmento tal como está guardado en el disco",
+    "mixedLanguage": "Mixto",
+    "exports": "Exportaciones",
+    "emptyExports": "Aún no hay exportaciones.",
+    "exportToMp3": "Exportar MP3",
+    "exportStarted": "La exportación ha comenzado.",
+    "exportSaved": "Se ha guardado {{name}}",
+    "exportCancel": "Cancelar la exportación",
+    "exportDownload": "Descargar el MP3",
+    "exportDelete": "Eliminar la exportación",
+    "exportStatus": {
+      "pending": "En cola",
+      "running": "En curso",
+      "done": "Hecho",
+      "failed": "Fallida",
+      "cancelled": "Cancelada"
+    },
+    "exportTranslationMp3": "Exportar la traducción"
+  },
+  "translation": {
+    "toggle": "Traducir",
+    "source": "Idioma de origen",
+    "target": "Idioma de destino",
+    "autoDetect": "Detectar automáticamente",
+    "autoDetected": "{{language}} (automático)",
+    "apply": "Traducir",
+    "retranslate": "Traducir de nuevo",
+    "clear": "Volver al original",
+    "restore": "Restaurar el original",
+    "done": "Traducción finalizada",
+    "errorTitle": "Error de traducción",
+    "appliedTo": "Traducido a {{language}}",
+    "voiceSwitched": "Se ha cambiado a \"{{name}}\"",
+    "voiceSwitchedDescription": "La voz que usabas no puede leer {{language}}, así que ha entrado otra en su lugar.",
+    "model": {
+      "placeholder": "Elige un modelo de traducción",
+      "anyPair": "Cualquier par",
+      "shared": "Compartido"
+    },
+    "download": {
+      "title": "Hay que descargar el modelo de traducción",
+      "description": "\"{{name}}\" todavía no está en el disco y necesita unos {{size}} de espacio libre. ¿Descargar ahora?",
+      "cancel": "Cancelar",
+      "confirm": "Descargar y continuar",
+      "downloading": "Descargando..."
+    },
+    "capture": {
+      "action": "Traducir",
+      "done": "Transcripción traducida"
+    },
+    "modelsHint": "Los modelos que traducen. Qwen3 comparte sus pesos con los modelos de lenguaje de arriba, así que solo se descarga una vez.",
+    "multilingual": "Modelos multilingües",
+    "singlePair": "Modelos de un solo par (Marian)",
+    "noPair": "No hay un modelo pequeño para este par; usa uno de los modelos multilingües de arriba.",
+    "noModel": "No hay ningún modelo de traducción disponible"
   }
 }
