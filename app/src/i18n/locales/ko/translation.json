@@ -708,6 +708,13 @@
       "sourcePlaceholder": "소스 버전 선택",
       "apply": "적용",
       "applying": "적용 중…"
+    },
+    "progress": {
+      "loadingModel": "모델 불러오는 중…",
+      "generating": "생성 중",
+      "finalizing": "마무리 중",
+      "percent": "{{percent}}%",
+      "chunk": "{{index}}/{{total}} 청크"
     }
   },
   "generation": {

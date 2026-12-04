@@ -5,7 +5,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { apiClient } from '@/lib/api/client';
 import { useGenerationSettings } from '@/lib/hooks/useSettings';
 import { condenseError } from '@/lib/utils/errorText';
-import { useGenerationStore } from '@/stores/generationStore';
+import { useGenerationStore, type GenerationStage } from '@/stores/generationStore';
 import { usePlayerStore } from '@/stores/playerStore';
 
 interface GenerationStatusEvent {
@@ -14,11 +14,24 @@ interface GenerationStatusEvent {
   duration?: number;
   error?: string;
   source?: string;
+  /** Overall completion in percent, 0-100. Absent when the backend cannot tell. */
+  progress?: number;
+  /** Which stage the generation is in. */
+  progress_stage?: string;
+  /** Chunks of the text already synthesized. */
+  chunk_index?: number;
+  /** Number of chunks the text was split into. */
+  chunk_total?: number;
 }
 
 // Agent-initiated generations are played by the floating pill, not the
 // main-window AudioPlayer. Skip autoplay here to avoid double-playback.
 const AGENT_SOURCES = new Set(['mcp', 'rest']);
+
+function toStage(stage: string | undefined): GenerationStage {
+  if (stage === 'loading_model' || stage === 'finalizing') return stage;
+  return 'generating';
+}
 
 /**
  * Subscribes to SSE for all pending generations. When a generation completes,
@@ -31,6 +44,7 @@ export function useGenerationProgress() {
   const pendingIds = useGenerationStore((s) => s.pendingGenerationIds);
   const removePendingGeneration = useGenerationStore((s) => s.removePendingGeneration);
   const removePendingStoryAdd = useGenerationStore((s) => s.removePendingStoryAdd);
+  const setProgress = useGenerationStore((s) => s.setProgress);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const setAudioWithAutoPlay = usePlayerStore((s) => s.setAudioWithAutoPlay);
   const { settings: genSettings } = useGenerationSettings();
@@ -77,6 +91,17 @@ export function useGenerationProgress() {
       source.onmessage = (event) => {
         try {
           const data: GenerationStatusEvent = JSON.parse(event.data);
+
+          // The backend reports how far through the text it is, so a long
+          // read does not look like a frozen spinner.
+          if (typeof data.progress === 'number' && data.status !== 'completed') {
+            setProgress(id, {
+              percent: Math.max(0, Math.min(100, Math.round(data.progress))),
+              stage: toStage(data.progress_stage),
+              chunkIndex: data.chunk_index ?? 0,
+              chunkTotal: data.chunk_total ?? 0,
+            });
+          }
 
           if (data.status === 'completed') {
             source.close();
@@ -191,6 +216,7 @@ export function useGenerationProgress() {
     removePendingGeneration,
     removePendingStoryAdd,
     queryClient,
+    setProgress,
     toast,
     setAudioWithAutoPlay,
   ]);

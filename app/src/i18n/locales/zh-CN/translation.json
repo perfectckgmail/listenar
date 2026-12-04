@@ -749,6 +749,13 @@
       "deleteAll": "全部删除",
       "done": "已删除 {{count}} 条生成",
       "failed": "删除失败"
+    },
+    "progress": {
+      "loadingModel": "加载模型…",
+      "generating": "生成中",
+      "finalizing": "收尾中",
+      "percent": "{{percent}}%",
+      "chunk": "第 {{index}}/{{total}} 段"
     }
   },
   "generation": {

@@ -708,6 +708,13 @@
       "sourcePlaceholder": "Selecione a versão de origem",
       "apply": "Aplicar",
       "applying": "Aplicando…"
+    },
+    "progress": {
+      "loadingModel": "Carregando modelo…",
+      "generating": "Gerando",
+      "finalizing": "Finalizando",
+      "percent": "{{percent}} %",
+      "chunk": "{{index}}/{{total}} trechos"
     }
   },
   "generation": {

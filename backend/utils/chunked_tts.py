@@ -11,6 +11,7 @@ overhead.
 
 import logging
 import re
+from collections.abc import Callable
 from typing import List, Tuple
 
 import numpy as np
@@ -214,6 +215,7 @@ async def generate_chunked(
     crossfade_ms: int = 50,
     trim_fn=None,
     runaway_detector=None,
+    progress_callback: Callable[[int, int], None] | None = None,
 ) -> Tuple[np.ndarray, int]:
     """Generate audio with automatic chunking for long text.
 
@@ -245,6 +247,11 @@ async def generate_chunked(
     runaway_detector : callable | None
         Optional ``(audio, sample_rate) -> bool`` detector. When it flags
         unstable output, the affected text is split in half and retried.
+    progress_callback : callable | None
+        Optional ``(chunks_done, chunks_total) -> None`` reporter, called
+        after every finished chunk.  The count is based on the top-level
+        split, so a chunk that had to be retried in smaller pieces still
+        counts as one.
 
     Returns
     -------
@@ -316,10 +323,17 @@ async def generate_chunked(
         return np.asarray(chunk_audio, dtype=np.float32), chunk_sr
 
     chunks = split_text_into_chunks(text, max_chunk_chars)
+    total_chunks = max(1, len(chunks))
+
+    if progress_callback is not None:
+        progress_callback(0, total_chunks)
 
     if len(chunks) <= 1:
         # Short text — single-shot fast path
-        return await generate_one(text, seed)
+        audio = await generate_one(text, seed)
+        if progress_callback is not None:
+            progress_callback(1, total_chunks)
+        return audio
 
     # Long text — chunked generation
     logger.info(
@@ -347,6 +361,9 @@ async def generate_chunked(
             chunk_text,
             chunk_seed,
         )
+
+        if progress_callback is not None:
+            progress_callback(i + 1, total_chunks)
 
         audio_chunks.append(chunk_audio)
         if sample_rate is None:

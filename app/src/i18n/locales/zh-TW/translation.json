@@ -708,6 +708,13 @@
       "sourcePlaceholder": "選擇來源版本",
       "apply": "套用",
       "applying": "套用中…"
+    },
+    "progress": {
+      "loadingModel": "載入模型…",
+      "generating": "生成中",
+      "finalizing": "收尾中",
+      "percent": "{{percent}}%",
+      "chunk": "第 {{index}}/{{total}} 段"
     }
   },
   "generation": {

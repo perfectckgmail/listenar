@@ -24,7 +24,14 @@ from typing import Literal, Optional
 from .. import config
 from . import history, profiles
 from ..database import get_db
+from ..utils.generation_progress import get_generation_progress_tracker
 from ..utils.tasks import get_task_manager
+
+# The progress bar is split between the one-off model load and the actual
+# synthesis, which is the part that grows with the length of the text.
+MODEL_LOAD_PERCENT = 5
+SYNTHESIS_PERCENT = 90
+FINALIZE_PERCENT = 95
 
 
 def release_generation_memory(tts_model) -> None:
@@ -77,10 +84,23 @@ async def run_generation(
     task_manager = get_task_manager()
     bg_db = next(get_db())
     tts_model = None
+    progress = get_generation_progress_tracker()
+
+    def report_progress(chunks_done: int, chunks_total: int) -> None:
+        """Publish how much of the text has been synthesized so far."""
+        ratio = chunks_done / chunks_total if chunks_total else 0.0
+        progress.update(
+            generation_id,
+            percent=MODEL_LOAD_PERCENT + int(SYNTHESIS_PERCENT * ratio),
+            stage="generating",
+            chunk_index=chunks_done,
+            chunk_total=chunks_total,
+        )
 
     try:
         tts_model = get_tts_backend_for_engine(engine)
 
+        progress.update(generation_id, percent=0, stage="loading_model")
         if not tts_model.is_loaded():
             await history.update_generation_status(generation_id, "loading_model", bg_db)
 
@@ -93,6 +113,7 @@ async def run_generation(
             engine=engine,
         )
 
+        progress.update(generation_id, percent=MODEL_LOAD_PERCENT, stage="generating")
         await history.update_generation_status(generation_id, "generating", bg_db)
         trim_fn = trim_tts_output if engine_needs_trim(engine) else None
         runaway_detector = has_tts_runaway if engine_retries_runaway(engine) else None
@@ -103,6 +124,7 @@ async def run_generation(
             instruct=instruct,
             trim_fn=trim_fn,
             runaway_detector=runaway_detector,
+            progress_callback=report_progress,
         )
         if max_chunk_chars is not None:
             gen_kwargs["max_chunk_chars"] = max_chunk_chars
@@ -116,6 +138,7 @@ async def run_generation(
             audio = normalize_audio(audio)
 
         duration = len(audio) / sample_rate
+        progress.update(generation_id, percent=FINALIZE_PERCENT, stage="finalizing")
 
         # --- Persist audio and update status -----------------------------
         if mode == "generate":
@@ -173,6 +196,7 @@ async def run_generation(
         _notify_speak_end(generation_id, status="completed")
     finally:
         task_manager.complete_generation(generation_id)
+        progress.clear(generation_id)
         bg_db.close()
         release_generation_memory(tts_model)
 

@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AudioBars } from '@/components/AudioBars';
 import { EffectsChainEditor } from '@/components/Effects/EffectsChainEditor';
+import { GenerationProgressLabel } from '@/components/History/GenerationProgressLabel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -699,9 +700,7 @@ export function HistoryTable() {
                       </div>
                       <div className="text-xs text-muted-foreground">
                         {isInProgress ? (
-                          <span className="text-accent">
-                            {gen.status === 'loading_model' ? 'Loading model...' : 'Generating...'}
-                          </span>
+                          <GenerationProgressLabel generationId={gen.id} status={gen.status} />
                         ) : (
                           formatDate(gen.created_at)
                         )}

@@ -708,6 +708,13 @@
       "sourcePlaceholder": "ソースバージョンを選択",
       "apply": "適用",
       "applying": "適用中…"
+    },
+    "progress": {
+      "loadingModel": "モデルを読み込み中…",
+      "generating": "生成中",
+      "finalizing": "仕上げ中",
+      "percent": "{{percent}}%",
+      "chunk": "{{index}}/{{total}} チャンク"
     }
   },
   "generation": {

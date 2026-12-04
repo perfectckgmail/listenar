@@ -749,6 +749,13 @@
       "deleteAll": "Delete all",
       "done": "Deleted {{count}} generations",
       "failed": "Could not delete"
+    },
+    "progress": {
+      "loadingModel": "Loading model…",
+      "generating": "Generating",
+      "finalizing": "Finishing up",
+      "percent": "{{percent}}%",
+      "chunk": "{{index}}/{{total}} chunks"
     }
   },
   "generation": {

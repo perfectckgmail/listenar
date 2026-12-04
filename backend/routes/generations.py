@@ -15,6 +15,7 @@ from ..database import Generation as DBGeneration, VoiceProfile as DBVoiceProfil
 from ..services.generation import release_generation_memory, run_generation
 from ..services.task_queue import cancel_generation as cancel_generation_job, enqueue_generation
 from ..utils.audio import load_audio
+from ..utils.generation_progress import get_generation_progress_tracker
 from ..utils.tasks import get_task_manager
 
 logger = logging.getLogger(__name__)
@@ -287,6 +288,8 @@ async def get_generation_status(generation_id: str, db: Session = Depends(get_db
     """SSE endpoint that streams generation status updates."""
     import json
 
+    progress_tracker = get_generation_progress_tracker()
+
     async def event_stream():
         try:
             while True:
@@ -296,18 +299,33 @@ async def get_generation_status(generation_id: str, db: Session = Depends(get_db
                     yield f"data: {json.dumps({'status': 'not_found', 'id': generation_id})}\n\n"
                     return
 
+                status = gen.status or "completed"
                 payload = {
                     "id": gen.id,
-                    "status": gen.status or "completed",
+                    "status": status,
                     "duration": gen.duration,
                     "error": gen.error,
                     # Agent-originated sources ("mcp", "rest") skip main-window
                     # autoplay — the floating pill plays those directly.
                     "source": gen.source,
                 }
+
+                # The database only knows "generating"; the tracker knows how
+                # far through the text the synthesis already is.
+                if status == "completed":
+                    payload["progress"] = 100
+                    payload["progress_stage"] = "completed"
+                else:
+                    live = progress_tracker.get(generation_id)
+                    if live is not None:
+                        payload["progress"] = live.percent
+                        payload["progress_stage"] = live.stage
+                        payload["chunk_index"] = live.chunk_index
+                        payload["chunk_total"] = live.chunk_total
+
                 yield f"data: {json.dumps(payload)}\n\n"
 
-                if (gen.status or "completed") in ("completed", "failed"):
+                if status in ("completed", "failed"):
                     return
 
                 await asyncio.sleep(1)
