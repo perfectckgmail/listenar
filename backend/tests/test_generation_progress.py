@@ -12,7 +12,7 @@ from sqlalchemy.orm import sessionmaker
 
 from backend.database import Base, Generation, get_db
 from backend.routes.generations import router as generations_router
-from backend.utils.chunked_tts import generate_chunked
+from backend.utils.chunked_tts import GenerationStoppedError, generate_chunked
 from backend.utils.generation_progress import GenerationProgressTracker
 
 SAMPLE_RATE = 1000
@@ -110,6 +110,32 @@ async def test_short_text_reports_a_single_chunk():
     )
 
     assert reported == [(0, 1), (1, 1)]
+
+
+@pytest.mark.asyncio
+async def test_a_stop_request_ends_the_synthesis_between_chunks():
+    """Cancelling the task cannot reach the thread, so the flag is the stop."""
+    backend = FakeBackend()
+    calls = {"count": 0}
+
+    def should_stop():
+        calls["count"] += 1
+        return calls["count"] > 2
+
+    text = " ".join(f"第{i}句话。" for i in range(40))
+    with pytest.raises(GenerationStoppedError):
+        await generate_chunked(
+            backend,
+            text,
+            {},
+            max_chunk_chars=100,
+            crossfade_ms=0,
+            should_stop=should_stop,
+        )
+
+    # The check runs once up front and once before every chunk, so a request
+    # that arrives after the first chunk ends the synthesis there.
+    assert len(backend.calls) == 1
 
 
 @pytest.mark.asyncio

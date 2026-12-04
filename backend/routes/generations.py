@@ -7,13 +7,14 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from .. import config, models
 from ..services import history, personality, profiles, tts
 from ..database import Generation as DBGeneration, VoiceProfile as DBVoiceProfile, get_db
 from ..services.generation import release_generation_memory, run_generation
 from ..services.task_queue import cancel_generation as cancel_generation_job, enqueue_generation
+from ..services.task_queue import run_in_queue
 from ..utils.audio import load_audio
 from ..utils.generation_progress import get_generation_progress_tracker
 from ..utils.tasks import get_task_manager
@@ -283,6 +284,39 @@ async def cancel_generation(generation_id: str, db: Session = Depends(get_db)):
     return {"message": "Generation cancellation requested"}
 
 
+def _read_generation_snapshot(engine, generation_id: str) -> dict | None:
+    """Read one generation row in a session of its own.
+
+    The status stream polls once a second for as long as the generation runs,
+    and the frontend opens one stream per pending generation. Holding the
+    request-scoped session for the whole stream would pin one pooled
+    connection per client, and the pool runs out long before the app does.
+
+    Args:
+        engine: The database the request's own session was bound to.
+        generation_id: The generation to read.
+
+    Returns:
+        The row's fields, or ``None`` when there is no such row.
+    """
+    session = sessionmaker(bind=engine)()
+    try:
+        gen = session.query(DBGeneration).filter_by(id=generation_id).first()
+        if gen is None:
+            return None
+        return {
+            "id": gen.id,
+            "status": gen.status or "completed",
+            "duration": gen.duration,
+            "error": gen.error,
+            # Agent-originated sources ("mcp", "rest") skip main-window
+            # autoplay — the floating pill plays those directly.
+            "source": gen.source,
+        }
+    finally:
+        session.close()
+
+
 @router.get("/generate/{generation_id}/status")
 async def get_generation_status(generation_id: str, db: Session = Depends(get_db)):
     """SSE endpoint that streams generation status updates."""
@@ -290,25 +324,20 @@ async def get_generation_status(generation_id: str, db: Session = Depends(get_db
 
     progress_tracker = get_generation_progress_tracker()
 
+    # The request's session is only needed for the engine it is bound to, so
+    # it goes back to the pool before the stream starts.
+    engine = db.get_bind()
+    db.close()
+
     async def event_stream():
         try:
             while True:
-                db.expire_all()
-                gen = db.query(DBGeneration).filter_by(id=generation_id).first()
-                if not gen:
+                payload = await asyncio.to_thread(_read_generation_snapshot, engine, generation_id)
+                if payload is None:
                     yield f"data: {json.dumps({'status': 'not_found', 'id': generation_id})}\n\n"
                     return
 
-                status = gen.status or "completed"
-                payload = {
-                    "id": gen.id,
-                    "status": status,
-                    "duration": gen.duration,
-                    "error": gen.error,
-                    # Agent-originated sources ("mcp", "rest") skip main-window
-                    # autoplay — the floating pill plays those directly.
-                    "source": gen.source,
-                }
+                status = payload["status"]
 
                 # The database only knows "generating"; the tracker knows how
                 # far through the text the synthesis already is.
@@ -370,7 +399,6 @@ async def stream_speech(
     model_size = data.model_size or "1.7B"
 
     await ensure_model_cached_or_raise(engine, model_size)
-    await load_engine_model(engine, model_size)
 
     voice_prompt = await profiles.create_voice_prompt_for_profile(
         data.profile_id,
@@ -391,21 +419,29 @@ async def stream_speech(
 
         runaway_detector = has_tts_runaway
 
-    try:
-        audio, sample_rate = await generate_chunked(
-            tts_model,
-            data.text,
-            voice_prompt,
-            language=data.language,
-            seed=data.seed,
-            instruct=data.instruct,
-            max_chunk_chars=data.max_chunk_chars,
-            crossfade_ms=data.crossfade_ms,
-            trim_fn=trim_fn,
-            runaway_detector=runaway_detector,
-        )
-    finally:
-        release_generation_memory(tts_model)
+    async def synthesize():
+        """The inference itself, run alone so it cannot fight the worker's job."""
+        await load_engine_model(engine, model_size)
+        try:
+            return await generate_chunked(
+                tts_model,
+                data.text,
+                voice_prompt,
+                language=data.language,
+                seed=data.seed,
+                instruct=data.instruct,
+                max_chunk_chars=data.max_chunk_chars,
+                crossfade_ms=data.crossfade_ms,
+                trim_fn=trim_fn,
+                runaway_detector=runaway_detector,
+            )
+        finally:
+            release_generation_memory(tts_model)
+
+    # This endpoint answers with the audio instead of writing a generation
+    # row, so it has no id of its own -- but the inference still has to wait
+    # its turn behind whatever the worker is synthesizing.
+    audio, sample_rate = await run_in_queue(f"stream-{uuid.uuid4()}", synthesize())
 
     effects_chain_config = None
     if data.effects_chain is not None:

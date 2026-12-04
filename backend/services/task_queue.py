@@ -26,6 +26,7 @@ _generation_worker_task: asyncio.Task | None = None
 _queued_generation_ids: set[str] = set()
 _running_generation_tasks: dict[str, asyncio.Task] = {}
 _cancelled_generation_ids: set[str] = set()
+_stop_requested: set[str] = set()
 
 
 def create_background_task(coro) -> asyncio.Task:
@@ -63,6 +64,7 @@ async def _generation_worker():
         finally:
             _running_generation_tasks.pop(job.generation_id, None)
             _queued_generation_ids.discard(job.generation_id)
+            _stop_requested.discard(job.generation_id)
             _generation_queue.task_done()
 
 
@@ -102,11 +104,60 @@ def enqueue_generation(generation_id: str, coro):
     _generation_queue.put_nowait(GenerationJob(generation_id=generation_id, coro=coro))
 
 
+async def run_in_queue(job_id: str, coro):
+    """Run *coro* through the serial queue and return what it returns.
+
+    Used by the callers that answer with audio in the HTTP response instead of
+    writing a generation row: they still must not run inference next to the
+    job the worker is on.
+
+    Args:
+        job_id: A label for the queue bookkeeping. Nothing else uses it.
+        coro: The coroutine to run.
+
+    Returns:
+        Whatever *coro* returns.
+
+    Raises:
+        Exception: Whatever *coro* raised.
+    """
+    if _generation_queue is None:
+        raise RuntimeError("Generation queue has not been initialized")
+
+    loop = asyncio.get_running_loop()
+    result: asyncio.Future = loop.create_future()
+
+    async def job():
+        try:
+            value = await coro
+        except BaseException as exc:
+            if not result.done():
+                result.set_exception(exc)
+            raise
+        if not result.done():
+            result.set_result(value)
+
+    enqueue_generation(job_id, job())
+    return await result
+
+
 def cancel_generation(generation_id: str) -> Literal["queued", "running"] | None:
-    """Cancel a queued or running generation if it is still active."""
-    running_task = _running_generation_tasks.get(generation_id)
-    if running_task is not None:
-        running_task.cancel()
+    """Ask a queued or running generation to stop.
+
+    A running generation is asked to stop rather than cancelled outright: the
+    synthesis runs inside a worker thread, and cancelling the asyncio task
+    leaves that thread finishing its chunk while the queue moves on to the
+    next job. The stop request is honoured at the next chunk boundary, so the
+    worker returns only after the thread is done.
+
+    Args:
+        generation_id: The generation to stop.
+
+    Returns:
+        ``"queued"``, ``"running"``, or ``None`` when it is no longer active.
+    """
+    if generation_id in _running_generation_tasks:
+        _stop_requested.add(generation_id)
         return "running"
 
     if generation_id in _queued_generation_ids:
@@ -117,6 +168,16 @@ def cancel_generation(generation_id: str) -> Literal["queued", "running"] | None
     return None
 
 
+def is_stop_requested(generation_id: str) -> bool:
+    """Whether the generation was asked to stop at the next chunk boundary."""
+    return generation_id in _stop_requested
+
+
+def clear_stop_request(generation_id: str) -> None:
+    """Forget a stop request once the job it belonged to is over."""
+    _stop_requested.discard(generation_id)
+
+
 def init_queue(force: bool = False):
     """Initialize the generation queue and start the worker.
 
@@ -124,6 +185,7 @@ def init_queue(force: bool = False):
     """
     global _generation_queue, _generation_worker_task
     global _queued_generation_ids, _running_generation_tasks, _cancelled_generation_ids
+    global _stop_requested
 
     if _generation_worker_task is not None and not _generation_worker_task.done():
         if not force:
@@ -136,4 +198,5 @@ def init_queue(force: bool = False):
     _queued_generation_ids = set()
     _running_generation_tasks = {}
     _cancelled_generation_ids = set()
+    _stop_requested = set()
     _generation_worker_task = create_background_task(_generation_worker())

@@ -233,6 +233,21 @@ _stt_backend: Optional[STTBackend] = None
 _llm_backends: dict[str, LLMBackend] = {}
 _llm_backends_lock = threading.Lock()
 
+# One lock per engine, so a load requested from the models page cannot run
+# alongside the load the generation worker is doing for the same engine.
+_load_locks: dict[str, "asyncio.Lock"] = {}
+_load_locks_guard = threading.Lock()
+
+
+def _load_lock_for(engine: str) -> "asyncio.Lock":
+    """The lock that serializes loads of *engine*."""
+    with _load_locks_guard:
+        lock = _load_locks.get(engine)
+        if lock is None:
+            lock = asyncio.Lock()
+            _load_locks[engine] = lock
+        return lock
+
 # The resident Marian checkpoint.  It stays None until a translation asks
 # for one, so the models page can report "not loaded" without paying for
 # the transformers import.
@@ -793,20 +808,29 @@ async def track_model_download(config: ModelConfig, load, *, force: bool = False
 
 
 async def load_engine_model(engine: str, model_size: str = "default") -> None:
-    """Load a model for the given engine, handling engines with multiple model sizes."""
-    backend = get_tts_backend_for_engine(engine)
-    if engine in ("qwen", "qwen_custom_voice"):
-        load = partial(backend.load_model_async, model_size)
-    elif engine == "tada":
-        load = partial(backend.load_model, model_size)
-    else:
-        load = backend.load_model
+    """Load a model for the given engine, handling engines with multiple model sizes.
 
-    config = find_model_config(get_tts_model_configs(), engine, model_size)
-    if config is None:
-        await load()
-        return
-    await track_model_download(config, load)
+    The load runs under a per-engine lock. A backend only assigns its model
+    attribute once the load has finished, so two callers that both see "not
+    loaded" would each allocate a full copy -- twice the weights resident at
+    once, which is enough to run a machine sized for one copy out of memory.
+    """
+    async with _load_lock_for(engine):
+        backend = get_tts_backend_for_engine(engine)
+        if backend.is_loaded():
+            return
+        if engine in ("qwen", "qwen_custom_voice"):
+            load = partial(backend.load_model_async, model_size)
+        elif engine == "tada":
+            load = partial(backend.load_model, model_size)
+        else:
+            load = backend.load_model
+
+        config = find_model_config(get_tts_model_configs(), engine, model_size)
+        if config is None:
+            await load()
+            return
+        await track_model_download(config, load)
 
 
 async def load_stt_model(backend: STTBackend, model_size: str) -> None:

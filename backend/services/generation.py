@@ -78,8 +78,9 @@ async def run_generation(
         get_tts_backend_for_engine,
         load_engine_model,
     )
-    from ..utils.chunked_tts import generate_chunked
+    from ..utils.chunked_tts import GenerationStoppedError, generate_chunked
     from ..utils.audio import has_tts_runaway, normalize_audio, save_audio, trim_tts_output
+    from . import task_queue
 
     task_manager = get_task_manager()
     bg_db = next(get_db())
@@ -125,6 +126,7 @@ async def run_generation(
             trim_fn=trim_fn,
             runaway_detector=runaway_detector,
             progress_callback=report_progress,
+            should_stop=lambda: task_queue.is_stop_requested(generation_id),
         )
         if max_chunk_chars is not None:
             gen_kwargs["max_chunk_chars"] = max_chunk_chars
@@ -176,6 +178,17 @@ async def run_generation(
         )
 
     except asyncio.CancelledError:
+        await history.update_generation_status(
+            generation_id=generation_id,
+            status="failed",
+            db=bg_db,
+            error="Generation cancelled",
+        )
+        _notify_speak_end(generation_id, status="cancelled")
+    except GenerationStoppedError:
+        # The cancel route asked for this at a chunk boundary, so the thread
+        # that was synthesizing has already returned and nothing is left
+        # running for the queue to race with.
         await history.update_generation_status(
             generation_id=generation_id,
             status="failed",

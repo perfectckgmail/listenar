@@ -61,6 +61,10 @@ _ABBREVIATIONS = frozenset(
 _PARA_TAG_RE = re.compile(r"\[[^\]]*\]")
 
 
+class GenerationStoppedError(Exception):
+    """Raised between chunks when the caller asked the synthesis to stop."""
+
+
 def split_text_into_chunks(text: str, max_chars: int = DEFAULT_MAX_CHUNK_CHARS) -> List[str]:
     """Split *text* at natural boundaries into chunks of at most *max_chars*.
 
@@ -216,6 +220,7 @@ async def generate_chunked(
     trim_fn=None,
     runaway_detector=None,
     progress_callback: Callable[[int, int], None] | None = None,
+    should_stop: Callable[[], bool] | None = None,
 ) -> Tuple[np.ndarray, int]:
     """Generate audio with automatic chunking for long text.
 
@@ -252,10 +257,20 @@ async def generate_chunked(
         after every finished chunk.  The count is based on the top-level
         split, so a chunk that had to be retried in smaller pieces still
         counts as one.
+    should_stop : callable | None
+        Optional ``() -> bool`` consulted before every chunk.  Cancelling the
+        asyncio task cannot interrupt the thread a chunk runs in, so a stop
+        request is honoured here instead: the synthesis ends at the next
+        chunk boundary, leaving no thread behind for the queue to race with.
 
     Returns
     -------
     (audio, sample_rate) : Tuple[np.ndarray, int]
+
+    Raises
+    ------
+    GenerationStoppedError
+        When *should_stop* asked for the synthesis to end.
     """
     async def generate_one(
         chunk_text: str,
@@ -325,8 +340,14 @@ async def generate_chunked(
     chunks = split_text_into_chunks(text, max_chunk_chars)
     total_chunks = max(1, len(chunks))
 
+    def check_stop() -> None:
+        if should_stop is not None and should_stop():
+            raise GenerationStoppedError("Generation stopped at the caller's request")
+
     if progress_callback is not None:
         progress_callback(0, total_chunks)
+
+    check_stop()
 
     if len(chunks) <= 1:
         # Short text — single-shot fast path
@@ -346,6 +367,7 @@ async def generate_chunked(
     sample_rate: int | None = None
 
     for i, chunk_text in enumerate(chunks):
+        check_stop()
         logger.info(
             "Generating chunk %d/%d (%d chars)",
             i + 1,
