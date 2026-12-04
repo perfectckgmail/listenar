@@ -86,7 +86,7 @@
 
 | 平台                  | 下载                                                        |
 | --------------------- | ----------------------------------------------------------- |
-| macOS（Apple 芯片）   | [下载 DMG](https://github.com/perfectckgmail/listenar/releases/latest/download/listenar_aarch64.dmg) |
+| macOS（Apple 芯片）   | [下载 DMG](https://github.com/perfectckgmail/listenar/releases/latest/download/Listenar-macOS-arm64.dmg) |
 | Windows               | [下载 setup.exe](https://github.com/perfectckgmail/listenar/releases/latest/download/Listenar-Windows-x64-setup.exe) |
 | Docker                | `docker compose up`                                        |
 

@@ -16,7 +16,6 @@ import pathlib
 import sys
 
 REPO = "perfectckgmail/listenar"
-TAG = "v0.6.1"
 CONFIG = pathlib.Path(__file__).resolve().parent.parent / "tauri" / "src-tauri" / "tauri.conf.json"
 
 

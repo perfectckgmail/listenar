@@ -202,7 +202,8 @@ jobs:
 
       - name: Install Codesigning Certificate
         if: matrix.platform == 'macos-latest' || matrix.platform == 'macos-15-intel'
-        uses: apple-actions/import-codesign-certs@v3
+        # Pinned: this step receives the Apple certificate.
+        uses: apple-actions/import-codesign-certs@63fff01cd422d4b7b855d40ca1e9d34d2de9427d  # v3
         with:
           p12-file-base64: ${{ secrets.APPLE_CERTIFICATE }}
           p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -253,7 +254,8 @@ jobs:
       # Cap the step at 30 min so we get logs instead of waiting out the 6hr
       # job timeout. Other platforms historically complete in ~25 min, so 45
       # is comfortable.
-      - uses: tauri-apps/tauri-action@v0.6
+      # Pinned: this step receives the updater signing key.
+      - uses: tauri-apps/tauri-action@4d285e1880165511a32eafd8616624dd75d05513  # v0.6
         timeout-minutes: ${{ (contains(matrix.platform, 'ubuntu') || contains(matrix.platform, 'namespace')) && 30 || 45 }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -343,6 +345,36 @@ jobs:
               --repo "${GITHUB_REPOSITORY}"
             echo "::endgroup::"
           done
+
+      # The DMG is named after the product, which is Chinese. Ship a second
+      # copy under a stable ASCII name so the file survives being passed around
+      # in mail and chat clients, and so the download link in README.md keeps
+      # working from release to release -- the same reason the Windows step
+      # above exists.
+      - name: Publish the macOS DMG under an ASCII name
+        if: (matrix.platform == 'macos-latest' || matrix.platform == 'macos-15-intel') && startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TARGET=$(echo "${{ matrix.args }}" | sed -n 's/.*--target \([a-z0-9_-]*\).*/\1/p')
+          DMG_DIR="tauri/src-tauri/target/${TARGET}/release/bundle/dmg"
+          RELEASE_TAG="v$(jq -r '.version' tauri/src-tauri/tauri.conf.json)"
+          shopt -s nullglob
+          dmgs=("${DMG_DIR}"/*.dmg)
+          if [ ${#dmgs[@]} -eq 0 ]; then
+            echo "::error::No DMGs found in ${DMG_DIR}"
+            exit 1
+          fi
+          if [ "${{ matrix.platform }}" = "macos-latest" ]; then
+            ASCII_NAME="Listenar-macOS-arm64.dmg"
+          else
+            ASCII_NAME="Listenar-macOS-x64.dmg"
+          fi
+          cp "${dmgs[0]}" "${DMG_DIR}/${ASCII_NAME}"
+          gh release upload "${RELEASE_TAG}" "${DMG_DIR}/${ASCII_NAME}" --clobber \
+            --repo "${GITHUB_REPOSITORY}"
 
   build-cuda-windows:
     runs-on: windows-latest
@@ -568,3 +600,50 @@ jobs:
           name: listenar-server-rocm-windows
           path: backend/dist/listenar-server-rocm/
           retention-days: 7
+
+  updater-feed:
+    # tauri-action writes one latest.json per platform and uploads each under
+    # the same asset name, so whichever leg finishes last wins and the other
+    # platforms never see an update. Merge them into the single file the app
+    # polls, then publish the draft.
+    needs: [release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    if: startsWith(github.ref, 'refs/tags/')
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Merge the per-platform feeds and publish the release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v$(jq -r '.version' tauri/src-tauri/tauri.conf.json)"
+          mkdir -p feed
+          gh release download "${TAG}" --dir feed --repo "${GITHUB_REPOSITORY}" \
+            --pattern '*.app.tar.gz.sig' --pattern '*nsis.zip.sig' || true
+
+          MAC_SIG=$(ls feed/*.app.tar.gz.sig 2>/dev/null | head -1 || true)
+          WIN_SIG=$(ls feed/*nsis.zip.sig 2>/dev/null | head -1 || true)
+
+          if [ -z "${MAC_SIG}" ]; then
+            echo "::warning::No macOS updater signature on ${TAG}; leaving the feed as tauri-action wrote it"
+          else
+            MAC_ASSET=$(basename "${MAC_SIG}" .sig)
+            MAC_URL=$(python3 -c "import sys,urllib.parse;print('https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/'+urllib.parse.quote(sys.argv[1]))" "${MAC_ASSET}")
+            args=(--macos-sig "${MAC_SIG}" --macos-url "${MAC_URL}")
+            if [ -n "${WIN_SIG}" ]; then
+              WIN_ASSET=$(basename "${WIN_SIG}" .sig)
+              WIN_URL=$(python3 -c "import sys,urllib.parse;print('https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/'+urllib.parse.quote(sys.argv[1]))" "${WIN_ASSET}")
+              args+=(--windows-sig "${WIN_SIG}" --windows-url "${WIN_URL}")
+            fi
+            python3 scripts/build-updater-feed.py "${args[@]}" --out feed/latest.json
+            gh release upload "${TAG}" feed/latest.json --clobber --repo "${GITHUB_REPOSITORY}"
+          fi
+
+          # Nothing in the workflow published the draft, and the updater
+          # endpoint skips drafts, so every client got a 404 until a human
+          # remembered.
+          gh release edit "${TAG}" --draft=false --repo "${GITHUB_REPOSITORY}"
