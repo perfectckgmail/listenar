@@ -49,10 +49,15 @@ def _get_or_create_generation_row(db: Session) -> DBGenerationSettings:
 
     Symmetric counterpart to :func:`_get_or_create_capture_row` for the
     long-form generation defaults (chunk sizer, crossfade, normalize).
+
+    A row created here never carried the old autoplay default, so it is
+    marked as already handled by the one-shot flip in
+    ``_migrate_autoplay_default``.  Without that, a user who turns autoplay
+    on would have it switched back off on the next start.
     """
     row = db.query(DBGenerationSettings).filter(DBGenerationSettings.id == SINGLETON_ID).first()
     if row is None:
-        row = DBGenerationSettings(id=SINGLETON_ID)
+        row = DBGenerationSettings(id=SINGLETON_ID, autoplay_default_applied=True)
         db.add(row)
         db.commit()
         db.refresh(row)

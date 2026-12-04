@@ -411,6 +411,11 @@ def _migrate_autoplay_default(engine, inspector, tables: set[str]) -> None:
 
     The marker column records that the switch already happened for this
     database, so the migration is idempotent and stays out of the way.
+
+    ``services.settings._get_or_create_generation_row`` creates new rows with
+    the marker already set: a row that appears after this migration ran never
+    carried the old default, and treating it as pending would switch off a
+    choice the user makes later.
     """
     if "generation_settings" not in tables:
         return

@@ -2,6 +2,7 @@
 
 import pytest
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.orm import sessionmaker
 
 from backend.database.migrations import run_migrations
 
@@ -124,3 +125,38 @@ def test_the_new_default_is_off(tmp_path, autoplay):
     run_migrations(engine)
 
     assert _autoplay(engine) == 0
+
+
+def test_a_fresh_install_keeps_the_choice_it_makes_later(tmp_path):
+    """A row created after the schema exists must not be flipped on the next start.
+
+    On a fresh database the migration runs before ``create_all`` builds the
+    table, so it never marks anything. The settings row appears later, and
+    without the marker it would be treated as still pending the flip.
+    """
+    from backend.database import Base
+    from backend.database.models import GenerationSettings as DBGenerationSettings
+    from backend.services.settings import _get_or_create_generation_row
+
+    engine = create_engine(
+        f"sqlite:///{tmp_path / 'fresh.db'}", connect_args={"check_same_thread": False}
+    )
+    run_migrations(engine)
+    Base.metadata.create_all(bind=engine)
+
+    session_factory = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    db = session_factory()
+    try:
+        row = _get_or_create_generation_row(db)
+        row.autoplay_on_generate = True
+        db.commit()
+    finally:
+        db.close()
+
+    run_migrations(engine)
+
+    db = session_factory()
+    try:
+        assert db.query(DBGenerationSettings).first().autoplay_on_generate is True
+    finally:
+        db.close()
