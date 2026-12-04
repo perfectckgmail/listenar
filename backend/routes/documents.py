@@ -15,6 +15,7 @@ chunk while the current one plays, and two engines writing at the same time
 would corrupt each other's output.
 """
 
+import asyncio
 import json
 import logging
 from datetime import UTC, datetime
@@ -92,8 +93,12 @@ async def extract_document(
     Returns the sentence queue the highlight follows, the chunk queue the
     engine synthesizes, and the heading outline for navigation.
     """
+    # The conversion is synchronous and the first one of a session costs tens
+    # of seconds while the converter loads its models. Run it off the event
+    # loop, or every other request -- health, generation status, the UI's own
+    # polling -- waits behind it and the app looks frozen.
     try:
-        session = documents.extract_document(data.path)
+        session = await asyncio.to_thread(documents.extract_document, data.path)
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except ValueError as e:
