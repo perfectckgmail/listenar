@@ -332,6 +332,22 @@ async def translate_session(
     return translated
 
 
+def warm_converter() -> None:
+    """Import the document converter and run it once on a throwaway file.
+
+    The first conversion of a session pays for importing a large dependency
+    tree and loading the converter's models. Paying that when the reader
+    opens a document makes the first open look like a freeze, so the app does
+    it in the background during startup instead.
+    """
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "warm-up.md"
+        path.write_text("# 预热\n\n正文。\n", encoding="utf-8")
+        _convert_to_markdown(path)
+
+
 def _convert_to_markdown(file_path: Path) -> str:
     """Convert a document to Markdown.
 

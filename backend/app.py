@@ -277,6 +277,23 @@ def _get_gpu_status() -> str:
     return "None (CPU only)"
 
 
+async def _warm_document_converter() -> None:
+    """Run the document converter once, off the event loop, during startup.
+
+    The import it triggers is CPU-bound Python, so the event loop stays slower
+    than usual while it runs -- which is why it happens at startup rather than
+    when the reader opens a document.
+    """
+    from .services import documents
+
+    try:
+        await asyncio.to_thread(documents.warm_converter)
+    except Exception as e:
+        # A warm-up that fails is not a startup failure: the reader will
+        # report the real problem if a document cannot be converted later.
+        logger.debug("Document converter warm-up skipped: %s", e)
+
+
 async def _run_startup(application: FastAPI) -> None:
     """Database init, warnings, model-cache prep. Runs on lifespan entry."""
     import platform
@@ -363,6 +380,10 @@ async def _run_startup(application: FastAPI) -> None:
 
     create_background_task(check_and_update_cuda_binary())
     create_background_task(check_and_update_rocm_binary())
+
+    # Pay the document converter's one-time cost while the window is still
+    # coming up, so opening the first document is instant.
+    create_background_task(_warm_document_converter())
 
     try:
         progress_manager = get_progress_manager()
