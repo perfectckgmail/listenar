@@ -13,6 +13,7 @@ boundary instead of drifting through the middle of one.
 
 import hashlib
 import logging
+import threading
 from pathlib import Path
 
 from ..models import (
@@ -62,6 +63,22 @@ READABLE_EXTENSIONS = frozenset(
 # every chunk.  The cache is bounded; a document reader rarely keeps more
 # than a handful open at a time.
 MAX_CACHED_SESSIONS = 8
+
+# One converter per process, and one conversion at a time. Building it loads
+# the file-type detector's model, which costs over a second in a frozen build.
+_CONVERTER = None
+_CONVERTER_LOCK = threading.Lock()
+
+
+def _converter():
+    """The process-wide document converter, built on first use."""
+    global _CONVERTER
+    if _CONVERTER is None:
+        # lazy: markitdown pulls in a converter stack that is slow to import.
+        from markitdown import MarkItDown
+
+        _CONVERTER = MarkItDown(enable_plugins=False)
+    return _CONVERTER
 _sessions: dict[str, DocumentSession] = {}
 _session_order: list[str] = []
 
@@ -336,20 +353,36 @@ def warm_converter() -> None:
     """Import the document converter and run it once on a throwaway file.
 
     The first conversion of a session pays for importing a large dependency
-    tree and loading the converter's models. Paying that when the reader
+    tree and loading the converter's models, and in a frozen build the .docx
+    path pays for more than the plain-text one. Paying that when the reader
     opens a document makes the first open look like a freeze, so the app does
-    it in the background during startup instead.
+    it in the background during startup instead -- with a .docx, because that
+    is what the reader actually opens.
     """
     import tempfile
 
     with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "warm-up.md"
-        path.write_text("# 预热\n\n正文。\n", encoding="utf-8")
+        path = Path(tmp) / "warm-up.docx"
+        try:
+            from docx import Document
+
+            document = Document()
+            document.add_paragraph("预热")
+            document.save(path)
+        except Exception:
+            # No python-docx to build a sample with: a Markdown file still
+            # warms the converter itself, just not the .docx branch.
+            path = Path(tmp) / "warm-up.md"
+            path.write_text("# 预热\n\n正文。\n", encoding="utf-8")
         _convert_to_markdown(path)
 
 
 def _convert_to_markdown(file_path: Path) -> str:
     """Convert a document to Markdown.
+
+    The converter is built once per process: constructing it loads the file
+    type detector's model, which in a frozen build costs over a second every
+    time. One conversion at a time keeps that instance safe to share.
 
     Args:
         file_path: The document to convert.
@@ -360,12 +393,9 @@ def _convert_to_markdown(file_path: Path) -> str:
     Raises:
         ValueError: If the file type cannot be converted.
     """
-    # lazy: markitdown pulls in a converter stack that is slow to import.
-    from markitdown import MarkItDown
-
-    converter = MarkItDown(enable_plugins=False)
     try:
-        result = converter.convert(str(file_path))
+        with _CONVERTER_LOCK:
+            result = _converter().convert(str(file_path))
     except Exception as exc:
         raise ValueError(f"Cannot read {file_path.name}: {exc}") from exc
     return result.text_content or ""

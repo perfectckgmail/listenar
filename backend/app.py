@@ -288,10 +288,11 @@ async def _warm_document_converter() -> None:
 
     try:
         await asyncio.to_thread(documents.warm_converter)
+        logger.info("Document converter warmed up")
     except Exception as e:
         # A warm-up that fails is not a startup failure: the reader will
         # report the real problem if a document cannot be converted later.
-        logger.debug("Document converter warm-up skipped: %s", e)
+        logger.warning("Document converter warm-up skipped: %s", e)
 
 
 async def _run_startup(application: FastAPI) -> None:
