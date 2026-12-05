@@ -44,25 +44,32 @@ def signature_of(sig_path: pathlib.Path) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--macos-sig", required=True, type=pathlib.Path)
-    parser.add_argument("--macos-url", required=True)
+    parser.add_argument("--macos-sig", type=pathlib.Path)
+    parser.add_argument("--macos-url")
     parser.add_argument("--windows-sig", type=pathlib.Path)
     parser.add_argument("--windows-url")
     parser.add_argument("--notes", type=pathlib.Path)
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args()
 
-    platforms: dict[str, dict[str, str]] = {
-        "darwin-aarch64": {
+    # A platform whose build failed simply has no entry: the app on that
+    # platform then sees no update, which is the truth, instead of the whole
+    # feed being withheld from the platforms that did build.
+    platforms: dict[str, dict[str, str]] = {}
+    if args.macos_sig and args.macos_url:
+        platforms["darwin-aarch64"] = {
             "signature": signature_of(args.macos_sig),
             "url": args.macos_url,
         }
-    }
     if args.windows_sig and args.windows_url:
         platforms["windows-x86_64"] = {
             "signature": signature_of(args.windows_sig),
             "url": args.windows_url,
         }
+
+    if not platforms:
+        print("no platform signatures were given; refusing to write an empty feed", file=sys.stderr)
+        return 1
 
     notes = "见下方更新日志。"
     if args.notes and args.notes.exists():
